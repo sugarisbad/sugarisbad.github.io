@@ -6,7 +6,7 @@ import Calculator from '../components/Calculator.astro';
 import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
 import PrivacyLink from '../components/PrivacyLink.astro';
-import { PRICING } from '../data/pricing';
+import { PRICING, CBR_RATE_URL, FALLBACK_USD_RATE } from '../data/pricing';
 import { t, type Locale } from '../i18n';
 
 interface Props {
@@ -14,6 +14,22 @@ interface Props {
 }
 const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
+// Snapshot on the build runner, never from a visitor's browser.
+let rate = FALLBACK_USD_RATE;
+let rateDate = '';
+if (locale === 'en') {
+  try {
+    const res = await fetch(CBR_RATE_URL, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const value = data.Valute?.USD?.Value / data.Valute?.USD?.Nominal;
+    if (!(Number.isFinite(value) && value > 0 && /^\d{4}-\d{2}-\d{2}T/.test(data.Date))) throw new Error('Invalid rate');
+    rate = value;
+    rateDate = data.Date.slice(0, 10);
+  } catch {
+    console.warn('Building EN services with the reference USD rate.');
+  }
+}
 
 // Каталог услуг с ценами для поисковиков.
 const offersLd = {
@@ -46,12 +62,12 @@ const offersLd = {
         <a href="#directions" class="btn btn-ghost">{dict.servicesPage.ctaDetails}</a>
       </div>
       {locale === 'en' && (
-        <p class="rate-note fx-2" id="rate-note" data-text={dict.servicesPage.rateNote}>{dict.servicesPage.rateNote}</p>
+        <p class="rate-note fx-2" id="rate-note">{rateDate ? `${dict.servicesPage.rateNote} (${rateDate})` : dict.servicesPage.rateNoteFallback} · $1 = {rate.toFixed(2)} ₽</p>
       )}
     </div>
   </section>
 
-  <Calculator locale={locale} />
+  <Calculator locale={locale} rate={rate} />
 
   <section class="section" id="directions" aria-labelledby="directions-title">
     <div class="wrap">

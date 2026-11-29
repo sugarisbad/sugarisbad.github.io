@@ -7,7 +7,7 @@ const ru = locale === 'ru';
 <aside id="analytics-choice" aria-labelledby="analytics-title" hidden>
   <span class="kicker">OPSMITH / ANALYTICS</span>
   <h2 id="analytics-title">{ru ? 'Разрешить аналитику?' : 'Allow analytics?'}</h2>
-  <p>{ru ? 'Яндекс Метрика использует cookie, а Вебвизор записывает действия на страницах. Можно отказаться — сайт будет работать.' : 'Yandex Metrica uses cookies and Webvisor records interactions on these pages. The site works without them.'}
+  <p>{ru ? 'Разрешить Яндекс Метрике использовать cookie и сведения о посещении для статистики страниц? Запись сеансов и карта кликов выключены. Можно отказаться — сайт будет работать.' : 'Allow Yandex Metrica to use cookies and visit data for page statistics? Session replay and click maps are off. The site works if you decline.'}
     <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{ru ? 'Подробнее' : 'Details'}</a>
   </p>
   <div class="cta-row">
@@ -17,10 +17,25 @@ const ru = locale === 'ru';
 </aside>
 <script is:inline>
   (() => {
-    const key = 'opsmith-analytics-v1';
+    const key = 'opsmith-analytics-v2';
     const panel = document.getElementById('analytics-choice');
     const settings = document.querySelector('[data-analytics-settings]');
     let loaded = false;
+    function clearSiteCookies() {
+      for (const part of document.cookie.split(';')) {
+        const name = part.trim().split('=')[0];
+        if (!/^_ym_[\w-]+$/.test(name)) continue;
+        for (const scope of ['', '; Domain=' + location.hostname]) {
+          document.cookie = `${name}=; Max-Age=0; Path=/${scope}`;
+        }
+      }
+    }
+    function save(value) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ choice: value, date: new Date().toISOString() }));
+        return true;
+      } catch { return false; }
+    }
     function start() {
       if (loaded) return;
       loaded = true;
@@ -29,27 +44,38 @@ const ru = locale === 'ru';
       const script = document.createElement('script');
       script.src = 'https://mc.yandex.ru/metrika/tag.js?id=110731753';
       document.head.append(script);
-      ym(110731753, 'init', { webvisor: true, clickmap: true, trackLinks: true, accurateTrackBounce: true, ecommerce: 'dataLayer' });
+      ym(110731753, 'init', { webvisor: false, clickmap: false, trackLinks: false, accurateTrackBounce: false });
     }
     let choice;
-    try { choice = localStorage.getItem(key); } catch {}
+    try {
+      const old = localStorage.getItem('opsmith-analytics-v1');
+      if (old === 'no' && !localStorage.getItem(key)) save('no');
+      if (old !== null) localStorage.removeItem('opsmith-analytics-v1');
+      choice = JSON.parse(localStorage.getItem(key))?.choice;
+    } catch {}
     panel.hidden = choice === 'yes' || choice === 'no';
     if (choice === 'yes') start();
+    else clearSiteCookies();
     if (settings) {
       settings.hidden = false;
       settings.onclick = () => { panel.hidden = false; panel.querySelector('button').focus(); };
     }
     panel.querySelectorAll('button').forEach(button => button.onclick = () => {
       const next = button.dataset.choice;
-      try { localStorage.setItem(key, next); } catch {}
+      const saved = save(next);
       panel.hidden = true;
-      if (next === 'yes') start();
-      else if (loaded) location.reload();
+      if (next === 'yes' && saved) start();
+      else {
+        if (loaded) window.ym?.(110731753, 'destruct');
+        clearSiteCookies();
+        if (loaded) location.reload();
+      }
       settings?.focus({ preventScroll: true });
     });
     window.addEventListener('storage', e => {
       if (e.key === key || e.key === null) location.reload();
     });
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   })();
 </script>
 <style>

@@ -9,19 +9,23 @@ const { locale } = Astro.props;
 const ru = locale === 'ru';
 const title = ru ? 'Политика обработки персональных данных' : 'Personal data policy';
 const description = ru ? 'Какие данные нужны для ответа на заявку, как работает аналитика и куда написать по поводу своих данных.' : 'How we handle enquiries, what analytics records and how to contact us about your data.';
-const operator = import.meta.env.PUBLIC_OPERATOR_DETAILS || 'opsmith';
+const operator = import.meta.env.PUBLIC_OPERATOR_DETAILS?.trim();
 const sections = ru ? [
   ['requests', 'Заявки и переписка', 'Чтобы ответить на вопрос и подготовить предложение, мы используем имя, обратный контакт и сведения о задаче. При обращении по почте это адрес отправителя, текст письма и вложения. Если вы просите подготовить договор, эти данные нужны для его заключения по вашей инициативе.'],
-  ['telegram', 'Заявка в Telegram', 'В заявке сохраняются Telegram ID, имя, username, описание задачи и выбранный способ связи. Телефон, почта и вложения необязательны. Бот сохраняет заявку в базе и передаёт её инженеру в Telegram. Не присылайте пароли, ключи доступа и чужие персональные данные.'],
+  ['mail', 'Где хранится почта', 'Письма на contact@opsmith.ru принимаются и хранятся на почтовом сервере в Алматы (Казахстан). Сервер арендован у российского провайдера FirstVDS. Для первого обращения достаточно кратко описать задачу: не присылайте пароли, ключи, паспортные данные или клиентские базы.'],
+  ['hosting', 'Посещение сайта', 'Страницы и шрифты размещены на GitHub Pages. При открытии сайта GitHub получает IP-адрес посетителя и сохраняет его в журналах безопасности. Это происходит и при отказе от аналитики. Калькулятор считает в браузере; выбранные услуги попадают в ссылку на Telegram при переходе к заявке.'],
+  ['telegram', 'Заявка в Telegram', 'В заявке сохраняются Telegram ID, имя, username, описание задачи и выбранный способ связи. Телефон, почта и вложения необязательны. Бот запрашивает согласие на обработку заявки, сохраняет версию и время согласия и передаёт заявку инженеру в Telegram. Для работы с обращением используются также история переписки, статус заявки и рабочие заметки.'],
   ['booking', 'Запись на созвон', 'Кнопка записи открывает Calendly. Имя, адрес почты и время встречи вы указываете на стороне этого сервиса; OPSMITH использует сведения о записи для организации созвона. Если не хотите пользоваться Calendly, напишите по почте.'],
-  ['analytics', 'Cookie и Яндекс Метрика', 'Только после выбора «Разрешить» браузер подключает Яндекс Метрику. Сервис получает адрес страницы, источник перехода, технические сведения о браузере и устройстве и использует cookie. Карта кликов и Вебвизор помогают понять, куда нажимают посетители и как перемещаются по странице. Ваш выбор по аналитике сохраняется в хранилище браузера. Изменить выбор можно внизу страницы; удалить ранее созданные cookie — в настройках браузера.'],
+  ['analytics', 'Cookie и Яндекс Метрика', 'Только после нажатия «Разрешить» сайт подключает Яндекс Метрику для статистики посещений. Сервис получает IP-адрес, сведения о странице, браузере и устройстве и может использовать идентификаторы cookie. Вебвизор, карта кликов и отслеживание переходов по ссылкам отключены в коде сайта. Выбор, его дата и версия сохраняются в этом браузере. Чтобы отозвать согласие, откройте «Настройки аналитики» внизу страницы и нажмите «Отклонить». Сайт прекратит загрузку счётчика и удалит доступные ему cookie Метрики с префиксом _ym_. Cookie доменов Яндекса можно удалить в настройках браузера. Отзыв не стирает ранее переданные сведения.'],
   ['retention', 'Хранение и защита', 'Срок обработки определяется целью: до завершения работы с обращением, исполнения договора или отзыва согласия, если нет другого законного основания. Для заявок ведутся резервные копии; административные команды бота доступны только назначенному аккаунту.'],
   ['rights', 'Доступ, исправление и отзыв', 'Чтобы узнать, какие ваши данные обрабатываются, исправить их, запросить удаление или отозвать согласие, напишите по адресу ниже. Укажите канал обращения и номер заявки, если он есть. Не прикладывайте паспорт или другие документы без запроса.'],
 ] : [
   ['requests', 'Enquiries and email', 'We use your name, contact details and project description to answer your question and prepare a proposal. Email includes the sender address, message and attachments. If you ask us to prepare a contract, we use these details to take steps at your request.'],
-  ['telegram', 'Telegram enquiries', 'The bot stores your Telegram ID, name, username, project description and preferred contact method. Phone, email and attachments are optional. The bot saves the enquiry in a database and sends it to an engineer via Telegram. Do not include passwords, access keys or other people’s personal data.'],
+  ['mail', 'Where email is stored', 'Messages to contact@opsmith.ru are received and stored on a mail server in Almaty, Kazakhstan, rented from the Russian provider FirstVDS. A short description is enough for a first enquiry. Please do not send passwords, keys, passport details or customer databases.'],
+  ['hosting', 'Visiting the site', 'Pages and fonts are hosted on GitHub Pages. GitHub receives your IP address and logs it for security even if you decline analytics. The calculator runs in your browser; selected services are included in the Telegram link when you open an enquiry.'],
+  ['telegram', 'Telegram enquiries', 'The bot stores your Telegram ID, name, username, project description and preferred contact method. Phone, email and attachments are optional. The bot requests consent to process the enquiry, records its version and time, and sends the enquiry to an engineer via Telegram. The conversation history, enquiry status and internal notes are also used to manage the request.'],
   ['booking', 'Booking a call', 'The booking link opens Calendly. You enter your name, email and meeting time on that service; OPSMITH uses the booking details to arrange the call. You can email us instead.'],
-  ['analytics', 'Cookies and Yandex Metrica', 'Your browser connects to Yandex Metrica only after you choose Allow. The service receives the page URL, referrer and technical browser and device information, and uses cookies. Click maps and Webvisor help us understand clicks and navigation. Your analytics choice is kept in browser storage. Change your choice in the footer; remove existing cookies in your browser settings.'],
+  ['analytics', 'Cookies and Yandex Metrica', 'Only after you choose Allow does the site load Yandex Metrica to measure page visits. The service receives your IP address, page, browser and device information and may use cookie identifiers. Session replay, click maps and link tracking are disabled in the site code. Your choice, its date and version are stored in this browser. To withdraw, open Analytics settings in the footer and choose Decline. The site stops loading the counter and removes accessible first-party Metrica cookies starting with _ym_. You can remove cookies set on Yandex domains in your browser settings. Withdrawal does not erase information already sent.'],
   ['retention', 'Retention and safeguards', 'Processing lasts until the enquiry is resolved, the contract is fulfilled or consent is withdrawn, unless another legal basis applies. Enquiries are backed up; bot administration commands are restricted to the designated account.'],
   ['rights', 'Access, correction and withdrawal', 'To ask what data we hold, request correction or deletion, or withdraw consent, email us below. Specify the contact channel and enquiry number if available. Please do not attach identity documents unless requested.'],
 ];
@@ -35,11 +39,13 @@ const sections = ru ? [
       <p class="lead">{description}</p>
     </div></div>
     <div class="wrap legal">
-      <span class="kicker">{ru ? 'Оператор и контакт' : 'Operator and contact'}</span>
-      <p>{operator} · <a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+      <span class="kicker">{operator ? (ru ? 'Оператор и контакт' : 'Operator and contact') : (ru ? 'Контакт по персональным данным' : 'Privacy contact')}</span>
+      <p>{operator || 'OPSMITH'} · <a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+      <p><time datetime="2026-11-30">{ru ? 'Редакция от 30 ноября 2026 года' : 'Updated 30 November 2026'}</time></p>
       {sections.map(([id, heading, text], i) => <section id={id}>
         <span class="kicker">/ 0{i + 1}</span>
-        <div><h2>{heading}</h2><p>{text}</p>
+         <div><h2>{heading}</h2><p>{text}</p>
+           {id === 'hosting' && <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">{ru ? 'О журналах GitHub Pages' : 'About GitHub Pages logs'} →</a>}
           {id === 'rights' && <a href={`mailto:${contacts.email}`}>{contacts.email} →</a>}
         </div>
       </section>)}
