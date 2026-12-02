@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
+import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
 
 interface Props {
@@ -12,6 +13,11 @@ interface Props {
 }
 const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
+const { rate } = await rateFor(locale);
+const faq = dict.workPage.faq.map(({ q, a }) => ({
+  q,
+  a: a.replace(/\{([\w-]+)\}/g, (_, slug) => priceLabel(itemBySlug.get(slug)!, locale, rate)),
+}));
 const base = import.meta.env.BASE_URL;
 const p = (s: string) => localeUrl(locale, s, base);
 
@@ -22,7 +28,7 @@ const botLink = `${contacts.botUrl}?start=src-work${locale === 'en' ? '-en' : ''
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: dict.workPage.faq.map((f) => ({
+  mainEntity: faq.map((f) => ({
     '@type': 'Question',
     name: f.q,
     acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -96,7 +102,7 @@ const ctaButtons =
         <span class="faq-hint">{dict.workPage.faqHint} <a href={botLink}>{dict.workPage.faqHintLink}</a></span>
       </div>
       <div class="faq-list">
-        {dict.workPage.faq.map((f, i) => (
+        {faq.map((f, i) => (
           <details class="faq-item" name="faq" open={i === 0}>
             <summary>
               <span class="num">/ 0{i + 1}</span>

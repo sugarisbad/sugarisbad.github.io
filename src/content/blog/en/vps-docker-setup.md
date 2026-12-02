@@ -7,7 +7,7 @@ cat: vps
 tags: [vps, docker]
 minutes: 9
 ctaTitle: 'No time to do it <em>yourself</em>?'
-ctaText: "We'll set up a Docker-ready VPS turnkey — from ~$95, with a cloud-init config that stays with you."
+ctaText: "We’ll set up a Docker-ready VPS and hand over the cloud-init configuration. The calculator below shows the current setup price."
 ---
 
 ## Why cloud-init when you have hands

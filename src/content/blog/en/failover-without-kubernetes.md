@@ -49,7 +49,7 @@ monitor (external) ── catches down ──▶ standby
 total: minutes of downtime, pennies for standby
 ```
 
-For an example of the second approach, see [how we restored a website on a fresh VPS and switched traffic after a server failure](/en/cases/#case_02). In that setup, recovery starts automatically rather than waiting for an engineer to respond.
+Our [VPS recovery case study](/en/cases/vps-recovery/) covers a different approach: order the replacement after detection. Provisioning takes under a minute from command to ready server; that figure does not measure total downtime.
 
 ## Checklist
 

@@ -70,6 +70,8 @@ The `up == 0` rule is the big one: it fires when the server stops reporting metr
 
 ## Checklist
 
+For a team deployment, decide who receives each alert and who will act on it. Our [monitoring setup service](/en/services/monitoring/) explains one-off pricing and how it differs from ongoing incident response.
+
 <div class="checklist">
   <div>node_exporter, Prometheus and Grafana run from a compose file in git</div>
   <div>Monitoring ports closed from outside; access via tunnel or authed proxy</div>

@@ -6,6 +6,7 @@ import PrivacyLink from './PrivacyLink.astro';
 // EN: один курс на момент сборки для всех цен и расчётов.
 import { contacts } from '../data/site';
 import { PRICING, BUNDLES, PACKAGES } from '../data/pricing';
+import { itemBySlug, priceLabel, usd } from '../data/quotes';
 import { t, type Locale } from '../i18n';
 
 interface Props {
@@ -16,19 +17,7 @@ const { locale = 'ru', rate } = Astro.props;
 const dict = t(locale);
 const calc = dict.servicesPage.calc;
 
-const usd = (rub: number, rate: number) => Math.max(5, Math.ceil(rub / rate / 5) * 5);
-const priceLabel = (it: (typeof PRICING)[number]['items'][number]) => {
-  const from = it.from ? calc.fromPrefix : '';
-  const suffix = it.monthly ? calc.monthlySuffix : it.hourly ? calc.hourlySuffix : '';
-  const amount =
-    locale === 'ru'
-      ? `${it.rub.toLocaleString('ru-RU')} ₽`
-       : `$${usd(it.rub, rate).toLocaleString('en-US')}`;
-  return `${from}${amount}${suffix}`;
-};
-
 // Слаги связок → строки кодов: скрипту достаточно сверить коды заказа.
-const itemBySlug = new Map(PRICING.flatMap((g) => g.items.map((it) => [it.slug, it])));
 const codeBySlug = (s: string) => itemBySlug.get(s)?.code ?? '';
 const bundles = BUNDLES.map((b) => ({ codes: b.req.map(codeBySlug).join(''), save: b.save }));
 
@@ -84,24 +73,27 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
         <div class="calc-group">
           <div class="calc-group-title">{locale === 'ru' ? g.title_ru : g.title_en}</div>
           {g.items.map((it) => (
-            <label class="calc-item">
+            <label class="calc-item" id={`price-${it.slug}`}>
               <input
                 type="checkbox"
                 data-code={it.code}
-                data-rub={it.rub}
+                data-amount={locale === 'ru' ? it.rub : usd(it.rub, rate)}
                 data-monthly={it.monthly ? '1' : undefined}
               />
               <span class="calc-box" aria-hidden="true"></span>
               <span class="calc-name">
                 {locale === 'ru' ? it.name_ru : it.name_en}
                 <em>{locale === 'ru' ? it.time_ru : it.time_en}</em>
+                {it.slug === 'subscription' && <em>{locale === 'ru'
+                  ? 'Часы дежурства инженера и время реакции согласуются отдельно.'
+                  : 'Engineer coverage hours and response times are agreed separately.'}</em>}
               </span>
               <span
                 class="calc-price"
                 data-rub={it.rub}
                 data-from={it.from ? '1' : undefined}
                 data-suffix={it.monthly ? calc.monthlySuffix : it.hourly ? calc.hourlySuffix : ''}
-              >{priceLabel(it)}</span>
+              >{priceLabel(it, locale, rate)}</span>
             </label>
           ))}
         </div>
@@ -179,8 +171,6 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     const pkgs = [...root.querySelectorAll<HTMLButtonElement>('.pkg')];
     const boxByCode = new Map(boxes.map((b) => [b.dataset.code ?? '', b]));
 
-    // округление вверх до $5, минимум $5 — как в референсе
-    const usd = (rub: number) => Math.max(5, Math.ceil(rub / rate / 5) * 5);
     const fmtRub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
     const fmtUsd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
@@ -193,8 +183,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
         if (!b.checked) return;
         count++;
         codes += b.dataset.code ?? '';
-        const rub = Number(b.dataset.rub) || 0;
-        const p = locale === 'ru' ? rub : usd(rub);
+        const p = Number(b.dataset.amount) || 0;
         if (b.dataset.monthly) monthly += p;
         else total += p;
       });

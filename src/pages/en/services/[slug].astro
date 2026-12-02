@@ -1,0 +1,6 @@
+---
+import ServiceDetail from '../../../views/ServiceDetail.astro';
+import { servicePaths, type ServiceSlug } from '../../../data/service-pages';
+export const getStaticPaths = servicePaths;
+---
+<ServiceDetail slug={Astro.params.slug as ServiceSlug} locale="en" />

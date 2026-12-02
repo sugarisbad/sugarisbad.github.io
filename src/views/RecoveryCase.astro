@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { localeUrl, t, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ru = locale === 'ru';
+const p = (route: string) => localeUrl(locale, route);
+const path = 'cases/vps-recovery/';
+const title = ru ? 'Как сайт восстанавливается после потери VPS' : 'How a website recovers after losing its VPS';
+const description = ru
+  ? 'Разбор OPSMITH: мониторинг обнаруживает сбой, cloud-init разворачивает стек на новом VPS, а трафик переключается после подготовки сайта.'
+  : 'An OPSMITH case study: monitoring detects a failure, cloud-init provisions a replacement VPS and traffic switches after the site is ready.';
+const project = t(locale).casesPage.items.find(item => item.num === 'case_02')!;
+const steps = ru ? [
+  'Мониторинг обнаруживает недоступность исходного сервера и запускает восстановление. Ждать, пока дежурный вручную закажет машину, не требуется.',
+  'Скрипт заказывает новый VPS. На чистом сервере cloud-init разворачивает стек из конфигурации.',
+  'Ollama генерирует содержимое сайта. В этом проекте контент можно создать заново; для приложения с заказами или пользовательскими аккаунтами нужен отдельный способ восстановления данных.',
+  'Трафик переключается на новый экземпляр. Для посетителя сбой заканчивается, когда сайт снова отвечает по своему обычному адресу.',
+] : [
+  'Monitoring detects that the original server is unavailable and starts recovery without waiting for an engineer to order a machine.',
+  'A script orders a new VPS. On the clean server, cloud-init provisions the stack from configuration.',
+  'Ollama generates the site content. This project can recreate its content; an application with orders or user accounts needs a separate way to restore its data.',
+  'Traffic switches to the replacement. From a visitor’s perspective, the outage ends when the site responds at its usual address again.',
+];
+---
+<Base title={`${title} — OPSMITH`} description={description} path={path} locale={locale}>
+  <Header path={path} locale={locale} active="cases" />
+  <main>
+    <section class="hero-page">
+      <div class="wrap">
+        <a class="link-more" href={p('cases/')}>← {t(locale).nav.cases}</a>
+        <h1 class="h1">{title}</h1>
+        <p class="lead">{description}</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap article">
+        <h2>{ru ? 'Что нужно было восстановить?' : 'What had to recover?'}</h2>
+        <p>{project.problem}</p>
+        <p>{ru ? 'Стек' : 'Stack'}: {project.stack.join(', ')}.</p>
+        <h2>{ru ? 'Путь от сбоя до ответа сайта' : 'From outage detection to serving traffic'}</h2>
+        <ol>{steps.map(step => <li>{step}</li>)}</ol>
+        <h2>{ru ? 'Что означает «меньше минуты»?' : 'What does “under a minute” cover?'}</h2>
+        <p><strong>{project.metrics[0].value} — {project.metrics[0].label}.</strong> {ru
+          ? 'Это оценка этапа подготовки сервера. Она не включает время до обнаружения сбоя и не устанавливает срок, за который сайт снова станет доступен посетителю. Сквозной замер здесь не опубликован.'
+          : 'This is the provisioning estimate. It excludes time before detection and does not establish when the site becomes available to a visitor. No end-to-end timing is published here.'}</p>
+        <p>{ru
+          ? 'Чтобы проверить результат для своего проекта, отметьте время первого неуспешного внешнего запроса и первого успешного ответа после переключения. Отдельно проверьте, какие данные сохранились: готовый VPS ещё не означает, что восстановлены последние записи.'
+          : 'To verify recovery for your own project, record the first failed external request and the first successful response after switchover. Check which records survived separately: a ready server does not establish that the latest writes were restored.'}</p>
+        <ul>
+          <li><a href={p('blog/failover-without-kubernetes/')}>{ru ? 'Инструкция: failover без Kubernetes' : 'Guide: failover without Kubernetes'}</a></li>
+          <li><a href={p('services/monitoring/')}>{ru ? 'Настроить мониторинг и оповещения' : 'Set up monitoring and alerts'}</a></li>
+          <li><a href={p('services/#price-failover')}>{ru ? 'Стоимость автоматического failover' : 'Automatic failover pricing'}</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer locale={locale} />
+</Base>

@@ -21,7 +21,7 @@ The rough formula: parameters × bytes per parameter + 1–2 GB for context. In 
 CPU only        → same models, 5–20× slower
 ```
 
-Life without a GPU is possible: on an 8-core VPS an 8B model produces 5–10 tokens per second. Too slow for a chat with humans, fine for background text processing.
+Models also run on a CPU. Core count alone does not predict speed. Measure time to first token and generation throughput on a representative request, holding the model, quantization, context length and concurrency constant.
 
 ## Quantization: where the free lunch ends
 
@@ -50,7 +50,7 @@ OLLAMA_MAX_LOADED_MODELS=1
 
 ## When an API is cheaper after all
 
-Honest arithmetic: a VPS with a 24 GB GPU costs ~$270/mo. If you run less than a couple million tokens a day, a cloud API is most likely cheaper. Self-hosting wins when data must not leave your perimeter (healthcare, legal, personal data), when volumes are large and steady, or when you need a predictable price with no vendor surprises.
+Multiply monthly input and output tokens by their respective API prices. For example, with 20 million input tokens and 5 million output tokens, a provider charging per million would bill **20 × input rate + 5 × output rate**. Compare that with monthly GPU rental and operating costs at the same load. A requirement to keep data in your environment is a separate constraint, regardless of price.
 
 <div class="checklist">
   <div>Model picked by memory: the biggest that fits in Q4</div>

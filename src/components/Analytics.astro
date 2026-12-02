@@ -1,13 +1,14 @@
 ---
 import { localeUrl, type Locale } from '../i18n';
+import { contacts } from '../data/site';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const ru = locale === 'ru';
 ---
-<aside id="analytics-choice" aria-labelledby="analytics-title" hidden>
+<aside id="analytics-choice" aria-labelledby="analytics-title" data-bot={contacts.botUrl} data-booking={contacts.calendlyUrl} hidden>
   <span class="kicker">OPSMITH / ANALYTICS</span>
   <h2 id="analytics-title">{ru ? 'Разрешить аналитику?' : 'Allow analytics?'}</h2>
-  <p>{ru ? 'Разрешить Яндекс Метрике использовать cookie и сведения о посещении для статистики страниц? Запись сеансов и карта кликов выключены. Можно отказаться — сайт будет работать.' : 'Allow Yandex Metrica to use cookies and visit data for page statistics? Session replay and click maps are off. The site works if you decline.'}
+  <p>{ru ? 'Разрешить Яндекс Метрике использовать cookie для статистики посещений и подсчёта переходов в бот и на запись в Calendly? Запись сеансов и карта кликов выключены. Можно отказаться — сайт будет работать.' : 'Allow Yandex Metrica cookies to measure page visits and count clicks to our bot and Calendly? Session replay and click maps are off. The site works if you decline.'}
     <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{ru ? 'Подробнее' : 'Details'}</a>
   </p>
   <div class="cta-row">
@@ -17,7 +18,7 @@ const ru = locale === 'ru';
 </aside>
 <script is:inline>
   (() => {
-    const key = 'opsmith-analytics-v2';
+    const key = 'opsmith-analytics-v3';
     const panel = document.getElementById('analytics-choice');
     const settings = document.querySelector('[data-analytics-settings]');
     let loaded = false;
@@ -36,6 +37,13 @@ const ru = locale === 'ru';
         return true;
       } catch { return false; }
     }
+    function countContactClick(event) {
+      const link = event.target.closest?.('a[href]');
+      if (!link) return;
+      const destination = link.origin + link.pathname;
+      if (destination === panel.dataset.bot) window.ym(110731753, 'reachGoal', 'telegram_click');
+      if (destination === panel.dataset.booking) window.ym(110731753, 'reachGoal', 'calendly_click');
+    }
     function start() {
       if (loaded) return;
       loaded = true;
@@ -45,12 +53,15 @@ const ru = locale === 'ru';
       script.src = 'https://mc.yandex.ru/metrika/tag.js?id=110731753';
       document.head.append(script);
       ym(110731753, 'init', { webvisor: false, clickmap: false, trackLinks: false, accurateTrackBounce: false });
+      document.addEventListener('click', countContactClick);
     }
     let choice;
     try {
       const old = localStorage.getItem('opsmith-analytics-v1');
-      if (old === 'no' && !localStorage.getItem(key)) save('no');
+      const previous = JSON.parse(localStorage.getItem('opsmith-analytics-v2'))?.choice;
+      if ((previous === 'no' || old === 'no') && !localStorage.getItem(key)) save('no');
       if (old !== null) localStorage.removeItem('opsmith-analytics-v1');
+      localStorage.removeItem('opsmith-analytics-v2');
       choice = JSON.parse(localStorage.getItem(key))?.choice;
     } catch {}
     panel.hidden = choice === 'yes' || choice === 'no';
@@ -66,6 +77,7 @@ const ru = locale === 'ru';
       panel.hidden = true;
       if (next === 'yes' && saved) start();
       else {
+        document.removeEventListener('click', countContactClick);
         if (loaded) window.ym?.(110731753, 'destruct');
         clearSiteCookies();
         if (loaded) location.reload();

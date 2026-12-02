@@ -6,44 +6,23 @@ import Calculator from '../components/Calculator.astro';
 import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
 import PrivacyLink from '../components/PrivacyLink.astro';
-import { PRICING, CBR_RATE_URL, FALLBACK_USD_RATE } from '../data/pricing';
-import { t, type Locale } from '../i18n';
+import { PRICING } from '../data/pricing';
+import { offerFor, rateFor } from '../data/quotes';
+import { t, localeUrl, type Locale } from '../i18n';
 
 interface Props {
   locale?: Locale;
 }
 const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
-// Snapshot on the build runner, never from a visitor's browser.
-let rate = FALLBACK_USD_RATE;
-let rateDate = '';
-if (locale === 'en') {
-  try {
-    const res = await fetch(CBR_RATE_URL, { signal: AbortSignal.timeout(5000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const value = data.Valute?.USD?.Value / data.Valute?.USD?.Nominal;
-    if (!(Number.isFinite(value) && value > 0 && /^\d{4}-\d{2}-\d{2}T/.test(data.Date))) throw new Error('Invalid rate');
-    rate = value;
-    rateDate = data.Date.slice(0, 10);
-  } catch {
-    console.warn('Building EN services with the reference USD rate.');
-  }
-}
+const { rate, date: rateDate } = await rateFor(locale);
 
 // Каталог услуг с ценами для поисковиков.
 const offersLd = {
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
   name: dict.servicesPage.title,
-  itemListElement: PRICING.flatMap((g) =>
-    g.items.map((it) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: locale === 'ru' ? it.name_ru : it.name_en },
-      price: it.rub,
-      priceCurrency: 'RUB',
-    }))
-  ),
+  itemListElement: PRICING.flatMap(group => group.items.map(item => offerFor(item, locale, rate))),
 };
 ---
 
@@ -83,7 +62,8 @@ const offersLd = {
           <article class="principle">
             <span class="num">/ {service.num}</span>
             <h3>{service.title}</h3>
-            <p>{service.text}</p>
+             <p>{service.text}</p>
+             {service.path && <a class="link-more" href={localeUrl(locale, service.path)}>{locale === 'ru' ? 'Состав работ и цена' : 'Scope and pricing'} →</a>}
           </article>
         ))}
       </div>

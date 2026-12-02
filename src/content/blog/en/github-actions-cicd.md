@@ -59,6 +59,8 @@ $ ssh-copy-id -i deploy_key.pub deploy@server
 
 The most reliable rollback strategy for a small team is not a special button but `git revert` + push: the same pipeline ships the previous version the same way. This only works if every deploy is reproducible — images built from code, migrations reversible, config in the repository.
 
+For a team that wants help implementing this, our [CI/CD setup service](/en/services/ci-cd/) lists the scope, estimated price and handover checks.
+
 <div class="checklist">
   <div>Deploys run only from main; manual runs via workflow_dispatch</div>
   <div>Tests gate the deploy: if they fail, nothing ships</div>

@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PrivacyLink from '../components/PrivacyLink.astro';
+import { localeUrl, t, type Locale } from '../i18n';
+import { contacts } from '../data/site';
+import { servicePages, type ServiceSlug } from '../data/service-pages';
+import { itemBySlug, offerFor, priceLabel, rateFor } from '../data/quotes';
+
+interface Props { slug: ServiceSlug; locale: Locale }
+const { slug, locale } = Astro.props;
+const page = servicePages[slug];
+const copy = page[locale];
+const ru = locale === 'ru';
+const item = itemBySlug.get(page.item)!;
+const extra = itemBySlug.get(page.extra)!;
+const { rate } = await rateFor(locale);
+const path = `services/${slug}/`;
+const p = (route: string) => localeUrl(locale, route);
+const duration = ru ? item.time_ru : item.time_en;
+const service = {
+  '@context': 'https://schema.org', '@type': 'Service', name: copy.title,
+  description: copy.description, offers: offerFor(item, locale, rate),
+  provider: { '@type': 'Organization', name: 'OPSMITH', url: Astro.site?.href },
+};
+---
+<Base title={`${copy.title} — OPSMITH`} description={copy.description} locale={locale} path={path}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(service)} />
+  <Header locale={locale} path={path} active="services" />
+  <main>
+    <section class="hero-page">
+      <div class="wrap">
+        <a class="link-more" href={p('services/')}>← {t(locale).nav.services}</a>
+        <h1 class="h1">{copy.title}</h1>
+        <p class="lead">{copy.description}</p>
+        <p class="lead"><strong>{priceLabel(item, locale, rate)}</strong> · {duration}{!ru && ' · USD estimate'}</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить задачу' : 'Discuss this project'}</a>
+          <a class="btn btn-ghost" href={`${p('services/')}#price-${item.slug}`}>{ru ? 'Открыть в калькуляторе' : 'View in calculator'}</a>
+        </div>
+        <PrivacyLink locale={locale} />
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap article">
+        <h2>{ru ? 'Что нужно для оценки?' : 'What do we need for an estimate?'}</h2>
+        <p>{copy.scope}</p>
+        <h2>{ru ? 'Что вы получите и как это проверить?' : 'What will you receive and how can you verify it?'}</h2>
+        <p>{copy.result}</p>
+        <h2>{copy.question}</h2>
+        <p>{copy.answer} {copy.extraLabel}: <a href={`${p('services/')}#price-${extra.slug}`}>{priceLabel(extra, locale, rate)}</a>.</p>
+        <h2>{ru ? 'Из практики OPSMITH' : 'From our engineering team'}</h2>
+        <ul><li><a href={p(page.guide)}>{copy.guideLabel}</a></li><li><a href={p(page.example)}>{copy.caseLabel}</a></li></ul>
+      </div>
+    </section>
+  </main>
+  <Footer locale={locale} />
+</Base>
