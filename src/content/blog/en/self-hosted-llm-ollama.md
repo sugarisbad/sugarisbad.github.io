@@ -39,7 +39,7 @@ $ curl localhost:11434/api/generate \
 
 ## To production: systemd, limits, access
 
-In production Ollama runs as a systemd service or a container, listens on 127.0.0.1 only, and faces the world through a reverse proxy with a token. Do cap concurrency: two heavy requests at once on one GPU and both crawl.
+Run Ollama as a systemd service or in a container. Bind the API to 127.0.0.1 and route external requests through a reverse proxy that checks a token. Limit concurrency: two demanding requests sharing one GPU can slow each other down.
 
 ```text
 OLLAMA_HOST=127.0.0.1:11434

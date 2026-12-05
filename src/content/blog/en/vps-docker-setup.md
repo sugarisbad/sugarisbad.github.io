@@ -12,7 +12,7 @@ ctaText: "We’ll set up a Docker-ready VPS and hand over the cloud-init configu
 
 ## Why cloud-init when you have hands
 
-Manual SSH setup works right up until the second server. cloud-init runs your configuration on the first boot of a VPS — users, keys, packages — and the same file will bring up an identical server a year from now. Every major provider has a "user data" field right in the server creation form.
+To avoid repeating the same SSH setup on a second VPS, put the users, keys and package list in a cloud-init file. Major providers accept it in the “user data” field when you create the server. The VPS applies the file on first boot. Keep it for the next rebuild, even if that’s a year away.
 
 The minimal config: a dedicated `deploy` user with a key instead of a password, root login disabled, fresh packages.
 

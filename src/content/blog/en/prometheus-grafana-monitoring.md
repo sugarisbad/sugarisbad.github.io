@@ -54,7 +54,7 @@ scrape_configs:
 
 ## Alerts in Telegram
 
-A beautiful dashboard is useless if someone has to stare at it. The rule is simple: everything important comes to you in Telegram. Since Grafana 9 the Telegram contact point is built in — a bot token and chat_id are enough; you don't need Alertmanager to get started.
+Send alerts to Telegram so the on-call engineer doesn’t have to watch a dashboard. Grafana 9 and later include a Telegram contact point. Enter the bot token and chat_id; this setup works without a separate Alertmanager.
 
 Three rules that cover most incidents:
 
@@ -66,7 +66,7 @@ memory: node_memory_MemAvailable_bytes
 server silent: up == 0                      (2 min)
 ```
 
-The `up == 0` rule is the big one: it fires when the server stops reporting metrics at all — i.e., when "everything is down".
+The `up == 0` rule fires when Prometheus can’t scrape a target. Check both the server and the exporter: the alert alone doesn’t tell you which one failed.
 
 ## Checklist
 

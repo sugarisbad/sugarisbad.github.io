@@ -12,7 +12,7 @@ ctaText: "We'll set up restic with encryption, restore rehearsals and alerts —
 
 ## The 3-2-1 rule without pedantry
 
-Three copies of the data, on two different media, one off-site. In practice for a VPS this means: live data on the server, an encrypted backup in S3-compatible storage at a different provider — done. A backup on the same server (or at the same provider in the same DC) is not a copy, it's an illusion: lose the account and you lose everything.
+The 3-2-1 rule calls for three copies of your data on two types of media, with at least one copy off-site. For a VPS, we’ll cover the off-site copy: an encrypted backup in S3-compatible storage at another provider. If the server and all its backups sit in one account, losing access to that account cuts you off from every copy.
 
 ## restic: encryption and deduplication out of the box
 
@@ -37,7 +37,7 @@ $ restic backup /srv/backup
 
 ## A backup doesn't exist until it's been restored
 
-The step everyone skips: restores must be rehearsed. Not "someday, when it burns", but on a schedule. The minimum — a weekly `restic check --read-data-subset` plus restoring the dump into a temporary database and checking that it opens.
+Once a week, check the repository with `restic check --read-data-subset`. Then restore the dump into a temporary database and make sure it opens. The second check exercises the procedure you’ll need during an outage.
 
 ```bash
 # in cron, weekly:

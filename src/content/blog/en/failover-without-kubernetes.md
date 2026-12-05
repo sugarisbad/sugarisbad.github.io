@@ -16,7 +16,7 @@ ctaText: "We'll design failover for your budget: from healthcheck-driven restart
 
 ## Level 1: containers heal themselves
 
-Most incidents are not "the server burned down" but "a process hung". A couple of compose lines cover this: a healthcheck catches the hang, `restart: always` revives crashes, autoheal restarts whatever went unhealthy.
+If the process exits, `restart: always` starts the container again. A hung process is harder to spot because the container is still running. The healthcheck detects the hang and autoheal restarts the container once its status changes to unhealthy.
 
 ```yaml
 services:

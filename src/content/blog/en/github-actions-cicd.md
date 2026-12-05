@@ -57,7 +57,7 @@ $ ssh-copy-id -i deploy_key.pub deploy@server
 
 ## A rollback is a git revert
 
-The most reliable rollback strategy for a small team is not a special button but `git revert` + push: the same pipeline ships the previous version the same way. This only works if every deploy is reproducible — images built from code, migrations reversible, config in the repository.
+To roll back, run `git revert` and push the commit. The same pipeline deploys the previous version. For this to work, you need to be able to rebuild the image from source, reverse the migrations and recover the configuration from the repository.
 
 For a team that wants help implementing this, our [CI/CD setup service](/en/services/ci-cd/) lists the scope, estimated price and handover checks.
 

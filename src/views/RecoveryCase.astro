@@ -45,8 +45,8 @@ const steps = ru ? [
         <ol>{steps.map(step => <li>{step}</li>)}</ol>
         <h2>{ru ? 'Что означает «меньше минуты»?' : 'What does “under a minute” cover?'}</h2>
         <p><strong>{project.metrics[0].value} — {project.metrics[0].label}.</strong> {ru
-          ? 'Это оценка этапа подготовки сервера. Она не включает время до обнаружения сбоя и не устанавливает срок, за который сайт снова станет доступен посетителю. Сквозной замер здесь не опубликован.'
-          : 'This is the provisioning estimate. It excludes time before detection and does not establish when the site becomes available to a visitor. No end-to-end timing is published here.'}</p>
+          ? 'Отсчёт начинается с команды на развёртывание и заканчивается, когда новый VPS готов. Сбой мог начаться раньше, а трафик переключается позже. Время от первого неудачного запроса посетителя до первого успешного мы здесь не приводим.'
+          : 'The clock starts with the provisioning command and stops when the replacement VPS is ready. The outage may have started earlier, and traffic switches later. We don’t have a published time from the first failed visitor request to the first successful one.'}</p>
         <p>{ru
           ? 'Чтобы проверить результат для своего проекта, отметьте время первого неуспешного внешнего запроса и первого успешного ответа после переключения. Отдельно проверьте, какие данные сохранились: готовый VPS ещё не означает, что восстановлены последние записи.'
           : 'To verify recovery for your own project, record the first failed external request and the first successful response after switchover. Check which records survived separately: a ready server does not establish that the latest writes were restored.'}</p>

@@ -142,7 +142,7 @@ Keep configuration and DNS templates in Git, with passwords and private keys sto
 
 **Base self-hosted email setup starts at RUB 18,000.** This is the "Self-hosted email: DKIM/SPF/DMARC" item in our [price list](/en/services/), with an estimated **2–3 days** once the required access and hosting environment are ready.
 
-For a typical project, we agree on Postfix on one server, receiving and sending for a domain, SMTP submission with TLS and authentication, SPF/DKIM/DMARC, relay restriction checks and test delivery. Configuration and operating notes are handed over. Domain and mailbox counts, Dovecot, webmail and migration of existing messages are scoped before work begins.
+A typical project starts with one Postfix server sending and receiving mail for one domain. We agree on authenticated SMTP submission over TLS and the SPF/DKIM/DMARC settings. We check that the server rejects unauthorized relaying and delivers a test message, then hand over the configuration and operating notes. Before we quote, we confirm the number of domains and mailboxes, whether you need Dovecot or webmail and whether you have existing messages to migrate.
 
 Additional work uses the same published price-list items:
 
