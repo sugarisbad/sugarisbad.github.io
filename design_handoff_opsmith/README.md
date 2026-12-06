@@ -94,10 +94,10 @@ H1 «Прозрачно, *по шагам*.» / «Transparent, *step by step*.»
 - Остальное — статика
 
 ## Контакты и ссылки
-- Email: **contact@opsmith.ru** (везде; старый dk0x@proton.me и ссылка на GitHub удалены)
+- Рабочая почта: **contact@opsmith.ru**.
 - Telegram-бот: https://t.me/sugarisbad_bot (start-параметры: src-home, src-cases, src-work, custom, calc-<codes>; EN-варианты с суффиксом -en)
 - Calendly: https://calendly.com/opsmith/30min
-- Прямой Telegram-контакт (@sugarisbaddy) — удалён намеренно, не возвращать
+- Для заявок используйте бота; личные контакты в макет не добавляйте.
 
 ## Assets
 Внешних картинок нет. Шрифты — Google Fonts (Space Grotesk, Manrope, JetBrains Mono). Фон — код (SVG + CSS), не изображения.

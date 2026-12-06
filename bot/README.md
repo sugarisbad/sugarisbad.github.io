@@ -115,9 +115,9 @@ REMINDER_REPEAT_MINUTES=1440
 Вопросы: какой движок магазина? какой трафик?
 
 📇 Контакты:
-✈ Telegram: @ivan (id 123456789)
-📞 Телефон: +7 900 000-00-00
-✉ Почта: ivan@mail.ru
+✈ Telegram: <username> (id <telegram_id>)
+📞 Телефон: <номер клиента>
+✉ Почта: client@example.com
 
 🕒 04.07.2026 15:20 МСК
 ```
@@ -179,7 +179,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now tgbot
 ## Windows: фоновый запуск
 
 ```powershell
-cd C:\Users\lolki\sugarisbad.github.io\bot
+cd .\bot  # из корня репозитория
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1

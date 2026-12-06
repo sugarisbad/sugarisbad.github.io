@@ -1,106 +1,49 @@
-# DK — DevOps & AI-инфраструктура · лендинг
+# OPSMITH
 
-Одностраничный сайт-визитка на **[Astro](https://astro.build)**. Astro отдаёт статический
-HTML с нулём JS в рантайме (только крошечный скрипт меню/анимаций), поэтому страница
-грузится мгновенно и получает почти идеальные баллы Lighthouse. Идеально для GitHub Pages.
+Исходный код [opsmith.ru](https://opsmith.ru/) — сайта DevOps-студии. Здесь можно посмотреть, сколько стоят работы, собрать предварительную смету и обсудить задачу с инженером. Русская версия доступна в корне сайта, [английская](https://opsmith.ru/en/) — в `/en/`.
 
-## Структура
+## Страницы сайта
 
-```
-astro.config.mjs          конфиг (⚠️ base под GitHub Pages; i18n; sitemap)
-src/
-  data/site.ts            КОНТАКТЫ (общие для всех языков)
-  i18n/ru.ts              весь русский контент и ЦЕНЫ (правьте здесь)
-  i18n/en.ts              весь английский контент (зеркало ru.ts)
-  i18n/index.ts           локали и хелперы ссылок
-  layouts/Base.astro      HTML-обёртка: SEO (canonical, hreflang, OG, JSON-LD),
-                          фон, клиентский скрипт, подсказка языка
-  components/             шапка (с переключателем RU/EN), футер, контакты
-  views/                  разметка страниц, общая для обоих языков
-  pages/                  русские страницы (тонкие обёртки) + 404
-  pages/en/               английские страницы
-  styles/global.css       дизайн-система 2026
-public/robots.txt         robots + ссылка на sitemap
-public/og.png             превью для соцсетей (1200×630)
-bot/                      Telegram-бот приёма заявок (см. bot/README.md)
-.github/workflows/deploy.yml   авто-сборка и деплой на GitHub Pages
+| Раздел | Что в нём |
+| --- | --- |
+| [Услуги и цены](https://opsmith.ru/services/) | Прайс, пакеты и калькулятор со скидками. У [настройки CI/CD](https://opsmith.ru/services/ci-cd/) и [мониторинга](https://opsmith.ru/services/monitoring/) есть отдельные страницы с составом работ и условиями приёмки. |
+| [Кейсы](https://opsmith.ru/cases/) | Учёт GPU-часов, мониторинг оборудования и [восстановление сайта на новом VPS](https://opsmith.ru/cases/vps-recovery/). |
+| [Как мы работаем](https://opsmith.ru/work/) | Первый созвон, смета, сдача проекта, гарантия и условия сопровождения. |
+| [Блог](https://opsmith.ru/blog/) | Инженерные статьи о Linux, Docker, CI/CD, почте, мониторинге, бэкапах и локальных языковых моделях. Есть [RSS на русском](https://opsmith.ru/rss.xml) и [английском](https://opsmith.ru/en/rss.xml). |
+| [Персональные данные](https://opsmith.ru/privacy/) | Как обрабатываются обращения и как изменить согласие на аналитику. |
+
+## Локальный запуск
+
+Для разработки подойдёт Node.js 22 LTS с npm. В корне репозитория:
+
+```sh
+npm ci
+npm run dev
 ```
 
-Чтобы поменять текст, услуги или цену — редактируйте **`src/i18n/ru.ts`** и
-**`src/i18n/en.ts`** (оба файла имеют одинаковую структуру — TypeScript проверит,
-что ничего не забыто). Контакты — в `src/data/site.ts`.
+Откройте адрес, который напечатает Astro (обычно `http://localhost:4321`). Для проверки перед публикацией выполните `npm run build`, затем `npm run preview`. Команды сборки рассчитаны на оболочку с `cp`; на Windows их можно запустить в WSL или Git Bash с настроенной для npm Bash-оболочкой.
 
-## SEO: что уже сделано и что сделать руками
+## Где вносить изменения
 
-Автоматически при сборке: sitemap с hreflang-связями (`/sitemap-index.xml`),
-canonical и `hreflang` на каждой странице, Open Graph + og:image, JSON-LD
-(ProfessionalService, WebSite, FAQPage на /work), robots.txt, 404.
+| Что изменить | Файл или каталог |
+| --- | --- |
+| Тексты главной, каталога, кейсов и FAQ | [`src/i18n/ru.ts`](src/i18n/ru.ts) и [`src/i18n/en.ts`](src/i18n/en.ts) |
+| Цены, сроки, пакеты и скидки | [`src/data/pricing.ts`](src/data/pricing.ts). Базовые цены заданы в рублях. [`src/data/quotes.ts`](src/data/quotes.ts) формирует ценовые подписи и микроразметку; для английской версии используется курс на момент сборки или резервный курс. |
+| Подробные страницы CI/CD и мониторинга | [`src/data/service-pages.ts`](src/data/service-pages.ts); разбор восстановления VPS — [`src/views/RecoveryCase.astro`](src/views/RecoveryCase.astro) |
+| Статьи | [`src/content/blog/ru/`](src/content/blog/ru/) и [`src/content/blog/en/`](src/content/blog/en/). У переводов одинаковое имя файла, чтобы переключатель языка вёл на ту же статью. |
+| Контактные ссылки | [`src/data/site.ts`](src/data/site.ts) |
+| Маршруты, шаблоны и стили | [`src/pages/`](src/pages/), [`src/views/`](src/views/), [`src/components/`](src/components/) и [`src/styles/`](src/styles/) |
 
-Один раз руками:
+Калькулятор работает в браузере. При переходе в Telegram он передаёт коды выбранных услуг; заявку пользователь подтверждает уже в боте. Если меняете коды услуг или состав скидок, сверьте их с расчётом в боте. [Бот приёма заявок](bot/README.md) запускается отдельно от сайта и не входит в сборку GitHub Pages.
 
-1. **Яндекс.Вебмастер** — <https://webmaster.yandex.ru>: добавить сайт
-   `https://opsmith.ru`, проверить подтверждение прав (мета-тег
-   `yandex-verification` уже есть в `src/layouts/Base.astro`), затем
-   «Индексирование → Файлы Sitemap» → добавить `https://opsmith.ru/sitemap-index.xml`.
-2. **Google Search Console** — <https://search.google.com/search-console>: то же самое
-   для `https://opsmith.ru` с уже установленным `google-site-verification`,
-   затем «Sitemaps» → отправить `sitemap-index.xml`.
-3. После деплоя проверить разметку: <https://validator.schema.org> и
-   «Проверка ответа сервера» в Вебмастере.
+## Публикация, поиск и аналитика
 
-Семантическое ядро (какие запросы ловит каждая страница и как его поддерживать) —
-в **[docs/semantic-core.md](docs/semantic-core.md)**. Ключи уже внесены в title,
-description и тексты страниц в `src/i18n/{ru,en}.ts`.
+[GitHub Actions](.github/workflows/deploy.yml) собирает Astro при push в `main` и публикует каталог `dist/` на GitHub Pages. Настройки домена, языков и sitemap находятся в [`astro.config.mjs`](astro.config.mjs). После деплоя отдельный шаг отправляет URL в IndexNow.
 
-## Локальный запуск (нужен Node 18+)
+Страницы отдаются как статический HTML. Общий [шаблон](src/layouts/Base.astro) задаёт canonical, языковые альтернативы и превью для соцсетей. У статей, услуг и FAQ есть структурированные данные. В Google Search Console и Яндекс Вебмастер отправлена [карта сайта](https://opsmith.ru/sitemap-index.xml); файл `robots.txt` также ссылается на неё.
 
-```bash
-npm install
-npm run dev      # http://localhost:4321
-npm run build    # прод-сборка в dist/
-npm run preview  # предпросмотр прод-сборки
-```
+Яндекс Метрика подключается после согласия посетителя. Цели `telegram_click` и `calendly_click` считают переходы в бот и на страницу записи. Они не подтверждают отправку заявки или бронирование звонка.
 
-> Node можно скачать на nodejs.org. Локальная сборка **не обязательна** — GitHub Pages
-> соберёт сайт сам (см. ниже).
+## Приватные настройки
 
-## Деплой на GitHub Pages (без Node на вашей машине)
-
-1. **Настройте `astro.config.mjs`** под своё имя репозитория:
-   - репозиторий `<user>.github.io` (личная страница, наш случай) или свой домен → `base: '/'`;
-   - проектный репозиторий `<repo>` → страница `https://<user>.github.io/<repo>/`:
-     ```js
-     site: 'https://<user>.github.io',
-     base: '/<repo>/',               // ⚠️ ДОЛЖНО совпадать с именем репозитория
-     ```
-2. Создайте репозиторий на GitHub и запушьте проект в ветку **main**:
-   ```bash
-   git init
-   git add .
-   git commit -m "site: лендинг DevOps/AI на Astro"
-   git branch -M main
-   git remote add origin https://github.com/<user>/<repo>.git
-   git push -u origin main
-   ```
-3. В репозитории: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. Готово. Каждый `push` в `main` пересобирает и публикует сайт автоматически
-   (workflow `.github/workflows/deploy.yml`).
-
-## Обоснование цен (анализ рынка, середина 2026)
-
-Цены заякорены под русскоязычный/CIS-рынок с премией за полный стек «сервер + ИИ +
-автоматизация». Опорные данные:
-
-| Пакет | Цена | На чём основано (mid-2026) |
-|---|---|---|
-| Настройка VPS | от 7 000 ₽ (~$80) | RU-фриланс за базовую настройку 2 100–3 000 ₽; здесь — автоматизация cloud-init, выше базовой |
-| Self-hosted ИИ | от 20 000 ₽ (~$230) | заменяет $390–690/мес платных API; редкий, востребованный навык |
-| ИИ-агент / бот | от 40 000 ₽ (~$460) | «mid-level» чат-бот/агент на глобальном рынке $300–800 + интеграции; для RU заякорено консервативно |
-| Система под ключ | от 160 000 ₽ (~$1 850) | комплексные агентные системы стартуют от $5–15k глобально; локально — ниже |
-| Ставка / абонентка | 4 000 ₽/час · от 10 000 ₽/мес | DevOps-фриланс Восточной Европы $50–95/час; RU-администрирование от 5 000 ₽/мес |
-
-Источники: Index.dev (European developer rates 2026), Arc.dev (freelance rates 2026),
-Aalpha (DevOps consultant rates), Fiverr / Metageeks (AI-agent & chatbot cost 2026),
-Kwork / YouDo (RU-рынок администрирования), RamNode / Alpacked (self-hosted LLM).
-
-> Все суммы «от …» — стартовые. Точная смета фиксируется письменно после созвона.
+Для запуска статического сайта не нужны токен Telegram, учётные данные CRM или база заявок. Рабочие значения передаются боту через окружение; имена переменных приведены в [`bot/.env.example`](bot/.env.example). Не помещайте секреты в `public/` или переменные `PUBLIC_*`: их содержимое может оказаться в опубликованном сайте. Файлы `.env`, базы заявок, журналы и резервные копии хранятся вне Git.
