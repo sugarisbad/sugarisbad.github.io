@@ -23,6 +23,7 @@ const base = import.meta.env.BASE_URL;
        <a href={localeUrl(locale, 'privacy/')}>{locale === 'ru' ? 'Персональные данные' : 'Privacy policy'}</a>
        <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{locale === 'ru' ? 'Правила cookie' : 'Cookie policy'}</a>
        <a href={localeUrl(locale, 'terms/')}>{locale === 'ru' ? 'Правила сайта' : 'Website terms'}</a>
+       <a href={localeUrl(locale, 'offer/')}>{locale === 'ru' ? 'Цены и оферта' : 'Prices and quotation terms'}</a>
       <button hidden data-analytics-settings>{locale === 'ru' ? 'Настройки аналитики' : 'Analytics settings'}</button>
     </span>
     <span class="tag">{dict.footer.tagline}</span>

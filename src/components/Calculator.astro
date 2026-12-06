@@ -7,7 +7,7 @@ import PrivacyLink from './PrivacyLink.astro';
 import { contacts } from '../data/site';
 import { PRICING, BUNDLES, PACKAGES } from '../data/pricing';
 import { itemBySlug, priceLabel, usd } from '../data/quotes';
-import { t, type Locale } from '../i18n';
+import { t, localeUrl, type Locale } from '../i18n';
 
 interface Props {
   locale?: Locale;
@@ -143,6 +143,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       <a href={contacts.calendlyUrl} class="calc-call">{calc.btnCall}</a>
       <PrivacyLink locale={locale} />
       <p class="calc-note">{calc.note}</p>
+      <a class="link-more" href={localeUrl(locale, 'offer/')}>{locale === 'ru' ? 'Цены и условия оферты' : 'Prices and quotation terms'}</a>
     </aside>
   </div>
 </section>

@@ -1,0 +1,49 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { PRICING } from '../data/pricing';
+import { contacts } from '../data/site';
+import { localeUrl, type Locale } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ru = locale === 'ru';
+const title = ru ? 'Цены и условия оферты' : 'Prices and quotation terms';
+const description = ru
+  ? 'Сколько стоят услуги OPSMITH, как получить письменное предложение и с какого момента цена согласована.'
+  : 'OPSMITH service rates, how to get a written offer and when your price becomes binding.';
+const currency = new Intl.NumberFormat(ru ? 'ru-RU' : 'en-GB', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+---
+<Legal {locale} {title} {description} path="offer/">
+  <section>
+    <h2>{ru ? 'Как получить оферту' : 'Requesting an offer'}</h2>
+    <p>{ru ? 'Выберите услуги в калькуляторе или опишите задачу по почте. Прайс приглашает запросить смету и сам по себе не является публичной офертой (ст. 437 ГК РФ). Заявка в боте и запись на звонок бесплатны и не обязывают заказывать работы.' : 'Select services in the calculator or describe your project by email. The rates invite you to request a quote; the list itself is not a public offer (Article 437 of the Russian Civil Code). Sending an enquiry or booking an introductory call is free and does not commit you to a purchase.'}</p>
+    <a href={localeUrl(locale, 'services/') + '#calc'}>{ru ? 'Рассчитать стоимость' : 'Estimate your project'}</a>
+    {' · '}<a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+  </section>
+  <section>
+    <h2>{ru ? 'Прайс в рублях' : 'Rates in Russian rubles'}</h2>
+    <p>{ru ? '«От» означает начальную цену: итог зависит от объёма задачи. Цена без этой пометки относится к одной указанной услуге. Для почасовой работы калькулятор учитывает один час; ежемесячное сопровождение показывает отдельно. В английском калькуляторе суммы в долларах округлены и служат ориентиром.' : '“From” is a starting price; the total depends on scope. An unqualified price covers one instance of the listed service. The calculator counts one hour for hourly work and shows monthly support separately. Dollar amounts in the English calculator are rounded estimates.'}</p>
+    {PRICING.map(group => <details>
+      <summary>{ru ? group.title_ru : group.title_en}</summary>
+      <ul>{group.items.map(item => <li>
+        {ru ? item.name_ru : item.name_en} — {item.from ? (ru ? 'от ' : 'from ') : ''}{currency.format(item.rub)}{item.hourly ? (ru ? '/час' : '/hour') : item.monthly ? (ru ? '/мес.' : '/month') : ''}
+      </li>)}</ul>
+    </details>)}
+    <p>{ru ? 'Готовый пакет отмечает входящие в него услуги. Если выбраны все позиции сочетания со скидкой, калькулятор вычитает скидку автоматически. Скидки за несколько полных сочетаний складываются. Состав и сумму со скидкой фиксируем в письменном предложении.' : 'A package selects its component services. The calculator deducts a bundle discount when all qualifying services are selected and adds discounts for multiple complete bundles. The written offer records the included services and the discounted total.'}</p>
+  </section>
+  <section>
+    <h2>{ru ? 'Как согласовать цену и заключить договор' : 'Agreeing the price and forming the contract'}</h2>
+    <p>{ru ? 'После обсуждения задачи исполнитель направляет заказчику индивидуальную оферту — письменную смету со ссылкой на эту редакцию условий. В ней указываются стороны и реквизиты исполнителя, результат работ, сроки, критерии приёмки, итоговая цена с учётом применимых налогов и скидок, график платежей и срок для ответа. Для почасовой работы фиксируются ставка и согласованное количество часов или лимит; для сопровождения — месячная плата, задачи и часы поддержки.' : 'After discussing the task, the provider sends the customer an individual offer: a written quote referring to this version of the terms. It identifies both parties and the provider’s billing details, deliverables, dates, acceptance criteria, the total including applicable taxes and discounts, payment schedule and acceptance deadline. For hourly work it states the rate and agreed hours or cap; for support it specifies the monthly fee, tasks and coverage hours.'}</p>
+    <p>{ru ? 'Чтобы принять оферту, ответьте исполнителю в указанном в смете канале до истечения её срока, например: «Принимаю смету от [дата] на [сумма] полностью». Договор заключён, когда исполнитель получит полный и безоговорочный акцепт. Если в предложении предусмотрено подписание отдельного договора, применяется указанный там порядок. Чтобы изменить объём или цену, запросите новую смету до акцепта.' : 'To accept, reply through the channel named in the quote before its deadline. For example: “I accept the quote dated [date] for [amount] in full.” The contract is formed when the provider receives unconditional acceptance. If the offer calls for a separately signed contract, follow that procedure instead. Request a revised quote before accepting if the scope or price needs to change.'}</p>
+  </section>
+  <section>
+    <h2>{ru ? 'Оплата, сдача и изменение заказа' : 'Payment, handover and changes'}</h2>
+    <p>{ru ? 'Проект оплачивается по этапам: аванс до начала работ и остаток после проверки результата по смете. Сопровождение оплачивается ежемесячно. Суммы, даты и платёжные реквизиты берите из своего предложения. Изменение прайса на сайте не меняет цену уже принятой сметы. Дополнительные работы и их стоимость стороны согласуют письменно до их выполнения.' : 'For project work, an advance is due before work starts and the balance after the result is checked against the quote. Support is billed monthly. Use the amounts, dates and payment details in your offer. Later website prices do not change an accepted quote. Both parties agree extra work and its price in writing before it is carried out.'}</p>
+    <p>{ru ? 'При сдаче стороны проверяют согласованный результат. Если есть замечания, сообщите исполнителю, какой пункт сметы не выполнен. Ошибки в нашей настройке исправляются бесплатно в согласованный гарантийный срок. Для отказа от заказа или возврата платежа укажите в письме дату и предмет сметы. Порядок расчёта при прекращении договора определяется законом с учётом выполненных работ и фактически понесённых расходов; обязательные права потребителя сохраняются.' : 'At handover, both parties check the agreed result. If something is missing, tell the provider which item in the quote was not delivered. Errors in our configuration are corrected without charge during the agreed warranty period. To cancel or request a refund, email the quote date and project description. The amount due on termination is determined under applicable law, taking account of completed work and actual expenses. Mandatory consumer rights remain unaffected.'}</p>
+  </section>
+</Legal>
+<style>
+  details { max-width:75ch; padding:.6rem 0; border-bottom:1px solid var(--line); }
+  summary { cursor:pointer; }
+  li { margin:.35rem 0; }
+</style>
