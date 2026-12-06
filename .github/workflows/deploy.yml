@@ -31,8 +31,6 @@ jobs:
         run: npm install
 
       - name: Build Astro site
-        env:
-          PUBLIC_OPERATOR_DETAILS: ${{ vars.PUBLIC_OPERATOR_DETAILS }}
         run: npm run build
 
       - name: Upload Pages artifact

@@ -1,7 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import Legal from '../layouts/Legal.astro';
 import { contacts } from '../data/site';
 import type { Locale } from '../i18n';
 interface Props { locale: Locale }
@@ -9,54 +7,51 @@ const { locale } = Astro.props;
 const ru = locale === 'ru';
 const title = ru ? 'Политика обработки персональных данных' : 'Personal data policy';
 const description = ru ? 'Какие данные нужны для ответа на заявку, как работает аналитика и куда написать по поводу своих данных.' : 'How we handle enquiries, what analytics records and how to contact us about your data.';
-const operator = import.meta.env.PUBLIC_OPERATOR_DETAILS?.trim();
 const sections = ru ? [
+  ['scope', 'К кому относится политика', 'Эта политика описывает, как владелец opsmith.ru работает с данными посетителей, заказчиков и представителей компаний, которые обращаются в OPSMITH. Статьи, цены и калькулятор доступны без регистрации. Просмотр страницы сам по себе не означает согласия на аналитику или рекламу.'],
+  ['basis', 'На каком основании используются данные', 'Для заявки в боте и для необязательной аналитики основание — ваше отдельное согласие (п. 1 ч. 1 ст. 6 закона № 152-ФЗ). Для подготовки договора по вашей инициативе и его исполнения — п. 5 той же части; для обязательного по закону хранения документов — п. 2. Для ответа на обычный вопрос и связи с представителем заказчика — законный интерес вести переписку, если это не нарушает ваши права (п. 7). Используем контакты по теме обращения; заявка не оформляет подписку на рекламу.'],
   ['requests', 'Заявки и переписка', 'Чтобы ответить вам и подготовить предложение, нам нужны ваше имя, способ связи и описание задачи. Если вы пишете по почте, мы получаем адрес отправителя, текст письма и вложения. Если вы просите подготовить договор, мы используем эти данные, чтобы заключить его по вашей инициативе.'],
   ['mail', 'Где хранится почта', 'Письма на contact@opsmith.ru принимаются и хранятся на почтовом сервере в Алматы (Казахстан). Сервер арендован у российского провайдера FirstVDS. Для первого обращения достаточно кратко описать задачу: не присылайте пароли, ключи, паспортные данные или клиентские базы.'],
   ['hosting', 'Посещение сайта', 'Страницы и шрифты размещены на GitHub Pages. При открытии сайта GitHub получает IP-адрес посетителя и сохраняет его в журналах безопасности. Это происходит и при отказе от аналитики. Калькулятор считает в браузере; выбранные услуги попадают в ссылку на Telegram при переходе к заявке.'],
   ['telegram', 'Заявка в Telegram', 'Бот сохраняет ваш Telegram ID, имя, username, описание задачи и выбранный способ связи. Указывать телефон, почту и прикладывать файлы необязательно. Бот запрашивает согласие на обработку заявки, сохраняет его версию и время, затем передаёт заявку инженеру в Telegram. При работе с заявкой мы также используем историю переписки, статус обращения и рабочие заметки.'],
-  ['booking', 'Запись на созвон', 'Кнопка записи открывает Calendly. Имя, адрес почты и время встречи вы указываете на стороне этого сервиса; OPSMITH использует сведения о записи для организации созвона. Если не хотите пользоваться Calendly, напишите по почте.'],
+  ['booking', 'Запись на созвон', 'Кнопка записи открывает Calendly. Там вы указываете имя и адрес почты и выбираете время встречи. OPSMITH использует эти сведения, чтобы организовать звонок по вашему запросу. Calendly указывает, что обрабатывает данные в США и других странах присутствия своих поставщиков. Если не хотите пользоваться Calendly, можно договориться о времени по почте.'],
   ['analytics', 'Cookie и Яндекс Метрика', 'Только после нажатия «Разрешить» сайт подключает Яндекс Метрику для статистики посещений и подсчёта переходов в бот и на запись в Calendly. Цель фиксирует нажатие, а не отправку заявки: состав заказа и контактные данные в событие не включаются. Сервис получает IP-адрес, сведения о странице, браузере и устройстве и может использовать идентификаторы cookie. Вебвизор, карта кликов и автоматическое отслеживание ссылок отключены. Выбор и его дата сохраняются в этом браузере. Чтобы отозвать согласие, откройте «Настройки аналитики» внизу страницы и нажмите «Отклонить». Сайт прекратит загрузку счётчика и удалит доступные ему cookie Метрики с префиксом _ym_. Cookie доменов Яндекса можно удалить в настройках браузера. Отзыв не стирает ранее переданные сведения.'],
-  ['retention', 'Хранение и защита', 'Срок обработки определяется целью: до завершения работы с обращением, исполнения договора или отзыва согласия, если нет другого законного основания. Для заявок ведутся резервные копии; административные команды бота доступны только назначенному аккаунту.'],
+  ['storage', 'Что сохраняется в браузере', 'Выбор «Разрешить» или «Отклонить» и его дата хранятся в localStorage этого сайта под ключом opsmith-analytics-v3. У записи нет заданного срока: её можно заменить в настройках аналитики или удалить вместе с данными сайта. После разрешения Метрика может записать свои идентификаторы, например cookie _ym_uid сроком на один год. Удалить оставшиеся идентификаторы можно в настройках браузера.'],
+  ['retention', 'Сроки, защита и удаление', 'Письма и заявки нужны до завершения переписки, данные для созвона — до его проведения или отмены. Если заключён договор, необходимые для него сведения используются до исполнения, а документы обязательного учёта — в сроки, предусмотренные законом. Заявки обрабатываются электронно: бот записывает их в базу, инженер читает и обновляет запись. Для базы создаются резервные копии, административные команды доступны только назначенному аккаунту.'],
+  ['erasure', 'Когда цель достигнута или согласие отозвано', 'Если другого основания для хранения нет, данные подлежат уничтожению в срок до 30 дней: удалению из рабочей базы, почты и доступной оператору переписки. Если уничтожение в срок невозможно, данные подлежат блокированию и уничтожению не позднее шести месяцев, если федеральный закон не устанавливает иной срок (ст. 21 закона № 152-ФЗ). Это относится и к копиям, которые контролирует оператор.'],
   ['rights', 'Доступ, исправление и отзыв', 'Чтобы узнать, какие ваши данные обрабатываются, исправить их, запросить удаление или отозвать согласие, напишите по адресу ниже. Укажите канал обращения и номер заявки, если он есть. Не прикладывайте паспорт или другие документы без запроса.'],
 ] : [
+  ['scope', 'Who this policy covers', 'This policy explains how the owner of opsmith.ru handles data about visitors, customers and people contacting OPSMITH on behalf of an organisation. You can read the articles, check prices and use the calculator without an account. Viewing a page does not give permission for analytics or advertising.'],
+  ['basis', 'Legal grounds', 'Optional analytics and processing a bot enquiry each rely on your separate consent (Russian Federal Law 152-FZ, Article 6(1)(1)). Preparing a contract at your request and performing it rely on Article 6(1)(5); keeping documents required by law relies on Article 6(1)(2). Answering general questions and corresponding with a customer’s representative rely on a legitimate interest in that correspondence, subject to your rights (Article 6(1)(7)). Sending an enquiry does not subscribe you to advertising.'],
   ['requests', 'Enquiries and email', 'We use your name, contact details and project description to answer your question and prepare a proposal. If you email us, we receive your email address, message and any attachments. If you ask for a contract, we use these details to prepare and enter into it at your request.'],
   ['mail', 'Where email is stored', 'Messages to contact@opsmith.ru are received and stored on a mail server in Almaty, Kazakhstan, rented from the Russian provider FirstVDS. A short description is enough for a first enquiry. Please do not send passwords, keys, passport details or customer databases.'],
   ['hosting', 'Visiting the site', 'Pages and fonts are hosted on GitHub Pages. GitHub receives your IP address and logs it for security even if you decline analytics. The calculator runs in your browser; selected services are included in the Telegram link when you open an enquiry.'],
   ['telegram', 'Telegram enquiries', 'The bot stores your Telegram ID, name, username, project description and preferred contact method. Phone, email and attachments are optional. The bot requests consent to process the enquiry, records its version and time, and sends the enquiry to an engineer via Telegram. The conversation history, enquiry status and internal notes are also used to manage the request.'],
-  ['booking', 'Booking a call', 'The booking link opens Calendly, where you enter your name and email address and choose a time. We use those details to arrange the call. You can also book by emailing us.'],
+  ['booking', 'Booking a call', 'The booking link opens Calendly, where you enter your name and email address and choose a time. We use those details to arrange the call you requested. Calendly says it processes data in the United States and other countries where its providers operate. You can also arrange a time by email.'],
   ['analytics', 'Cookies and Yandex Metrica', 'Only after you choose Allow does the site load Yandex Metrica to measure visits and count clicks to our bot and Calendly booking page. A goal records a click, not a submitted enquiry; the event includes neither order details nor contact information. The service receives your IP address, page, browser and device information and may use cookie identifiers. Session replay, click maps and automatic link tracking are disabled. Your choice and its date are stored in this browser. To withdraw, open Analytics settings in the footer and choose Decline. The site stops loading the counter and removes accessible first-party Metrica cookies starting with _ym_. You can remove cookies set on Yandex domains in your browser settings. Withdrawal does not erase information already sent.'],
-  ['retention', 'Retention and safeguards', 'Processing lasts until the enquiry is resolved, the contract is fulfilled or consent is withdrawn, unless another legal basis applies. Enquiries are backed up; bot administration commands are restricted to the designated account.'],
+  ['storage', 'What stays in your browser', 'This site saves Allow or Decline and the date in localStorage under opsmith-analytics-v3. This entry has no set expiry. Change it in Analytics settings or clear site data to remove it. With your permission Metrica may store identifiers such as the _ym_uid cookie, which lasts one year. You can remove remaining identifiers in your browser settings.'],
+  ['retention', 'Retention and safeguards', 'Emails and enquiries are needed until the conversation is complete; booking details are needed until the call takes place or is cancelled. If you enter into a contract, the data needed to perform it is used until completion. Records required by law are kept for the statutory period. The bot records enquiries electronically; an engineer reads and updates them. The enquiry database is backed up and administration commands are restricted to the designated account.'],
+  ['erasure', 'When the purpose ends or consent is withdrawn', 'Unless another legal ground applies, data must be destroyed within 30 days by deleting records from the active database, mailbox and correspondence under the operator’s control. If destruction within that period is impossible, the data must be blocked and destroyed within six months unless federal law sets a different deadline (Article 21 of Law 152-FZ). This includes copies the operator controls.'],
   ['rights', 'Access, correction and withdrawal', 'To ask what data we hold, request correction or deletion, or withdraw consent, email us below. Specify the contact channel and enquiry number if available. Please do not attach identity documents unless requested.'],
 ];
+const providers = {
+  hosting: ['GitHub Pages', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection'],
+  telegram: ['Telegram', 'https://telegram.org/privacy'],
+  booking: ['Calendly', 'https://calendly.com/legal/privacy-notice'],
+  analytics: [ru ? 'Политика Яндекса' : 'Yandex privacy policy', 'https://yandex.ru/legal/confidential/'],
+  storage: [ru ? 'Идентификаторы Метрики и сроки' : 'Metrica identifiers and lifetimes', 'https://yandex.ru/support/metrica/ru/general/cookie-usage'],
+} as Record<string, [string, string]>;
 ---
-<Base title={`${title} — OPSMITH`} description={description} locale={locale} path="privacy/">
-  <Header locale={locale} path="privacy/" />
-  <main>
-    <div class="hero-page"><div class="wrap">
-      <span class="kicker">OPSMITH / PRIVACY</span>
-      <h1 class="h1">{title}</h1>
-      <p class="lead">{description}</p>
-    </div></div>
-    <div class="wrap legal">
-      <span class="kicker">{operator ? (ru ? 'Оператор и контакт' : 'Operator and contact') : (ru ? 'Контакт по персональным данным' : 'Privacy contact')}</span>
-      <p>{operator || 'OPSMITH'} · <a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
-      <p><time datetime="2026-12-06">{ru ? 'Редакция от 6 декабря 2026 года' : 'Updated 6 December 2026'}</time></p>
-      {sections.map(([id, heading, text], i) => <section id={id}>
-        <span class="kicker">/ 0{i + 1}</span>
-         <div><h2>{heading}</h2><p>{text}</p>
-           {id === 'hosting' && <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">{ru ? 'О журналах GitHub Pages' : 'About GitHub Pages logs'} →</a>}
-          {id === 'rights' && <a href={`mailto:${contacts.email}`}>{contacts.email} →</a>}
-        </div>
-      </section>)}
-    </div>
-  </main>
-  <Footer locale={locale} />
-</Base>
-<style>
-  h1 { max-width:18ch; overflow-wrap:break-word; }
-  section { display:grid; grid-template-columns:auto minmax(0,70ch); gap:clamp(1rem,4vw,4rem); border-top:1px solid var(--line); padding:2rem 0; scroll-margin-top:6rem; }
-  h2 { font-size:clamp(1.35rem,3vw,2rem); }
-  .legal p { margin:.65rem 0 1.25rem; line-height:1.75; }
-  a { color:var(--accent); text-decoration:underline; }
-</style>
+<Legal {locale} {title} {description} path="privacy/">
+  <nav aria-label={ru ? 'Разделы политики' : 'Policy sections'}>
+    <ul>{sections.map(([id, heading]) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
+  </nav>
+  {sections.map(([id, heading, text]) => <section id={id}>
+    <h2>{heading}</h2><p>{text}</p>
+    {providers[id] && <a href={providers[id][1]}>{providers[id][0]} ↗</a>}
+    {id === 'rights' && <>
+      <p>{ru ? 'Можно запросить источники данных, получателей и сроки хранения, потребовать блокирования данных на время проверки. На запрос о доступе оператор отвечает в течение 10 рабочих дней; продлить срок можно не более чем на 5 рабочих дней с мотивированным уведомлением. Действия оператора можно обжаловать в Роскомнадзоре или в суде.' : 'You can ask about sources, recipients and retention periods, and request that disputed records be blocked during verification. The operator has ten working days to respond to an access request, with an extension of up to five working days upon reasoned notice. You may complain to Roskomnadzor or seek review in court.'}</p>
+      <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+    </>}
+  </section>)}
+</Legal>

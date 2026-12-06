@@ -1,0 +1,31 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { contacts } from '../data/site';
+import { localeUrl, type Locale } from '../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const ru = locale === 'ru';
+const title = ru ? 'Правила пользования сайтом' : 'Website terms of use';
+const description = ru ? 'Как пользоваться материалами opsmith.ru, рассчитать стоимость работ и обратиться к инженеру.' : 'Using opsmith.ru, estimating a project and contacting an engineer.';
+---
+<Legal {title} {description} {locale} path="terms/">
+  <section>
+    <h2>{ru ? 'Услуги и стоимость' : 'Services and pricing'}</h2>
+    <p>{ru ? 'На сайте можно сравнить услуги и получить предварительную смету. Калькулятор не оформляет заказ и не списывает деньги. Когда вы отправляете заявку или записываетесь на звонок, инженер уточняет задачу. Состав работ, итоговую цену, сроки, оплату и порядок приёмки стороны согласуют отдельно до начала работ.' : 'You can compare services and estimate a project here. The calculator does not place an order or charge you. When you enquire or book a call, an engineer reviews the task with you. The scope, final price, schedule, payment and acceptance terms are agreed separately before work begins.'}</p>
+  </section>
+  <section>
+    <h2>{ru ? 'Статьи, примеры и права авторов' : 'Articles, examples and copyright'}</h2>
+    <p>{ru ? 'Инструкции в блоге описывают конкретные конфигурации. Перед применением примера проверьте версии программ и условия вашей системы. На статьи можно ссылаться. При цитировании указывайте автора, если он указан, и ссылку на источник. Для перепубликации целиком запросите разрешение правообладателя, если иное не предусмотрено законом или лицензией материала.' : 'Blog tutorials describe specific configurations. Check the software versions and assumptions against your system before using an example. You can link to articles. When quoting one, credit the named author and link to the source. To republish a work in full, ask the rights holder unless the law or the material’s licence permits it.'}</p>
+  </section>
+  <section>
+    <h2>{ru ? 'Заявки и внешние сервисы' : 'Enquiries and external services'}</h2>
+    <p>{ru ? 'Для первичной оценки достаточно описать задачу. Не отправляйте в заявке пароли, приватные ключи или выгрузки с данными клиентов. Ссылки на Telegram и Calendly открывают внешние сервисы со своими условиями. Как OPSMITH использует сведения из обращения и как отключить аналитику, описано в политике.' : 'A short description is enough for an estimate. Do not send passwords, private keys or customer records in an enquiry. Telegram and Calendly links open external services with their own terms. Our policy explains how OPSMITH uses enquiry details and how to turn analytics off.'}</p>
+    <a href={localeUrl(locale, 'privacy/')}>{ru ? 'Политика обработки персональных данных' : 'Personal data policy'}</a>
+  </section>
+  <section>
+    <h2>{ru ? 'Связь с владельцем сайта' : 'Contact the site owner'}</h2>
+    <p>{ru ? 'По вопросам об услугах, ошибках на сайте или использовании чужого материала напишите на ' : 'For questions about services, errors or use of copyrighted material, email '}
+      <a href={`mailto:${contacts.email}`}>{contacts.email}</a>.
+      {ru ? ' Если обращение касается публикации, укажите адрес страницы и опишите, что нужно проверить.' : ' If your request concerns a publication, include the page URL and explain what needs reviewing.'}</p>
+  </section>
+</Legal>

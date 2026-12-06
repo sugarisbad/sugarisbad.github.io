@@ -1,0 +1,38 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { brand, contacts } from '../data/site';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+}
+const { locale, path, title, description } = Astro.props;
+---
+<Base title={`${title} — ${brand}`} description={description} locale={locale} path={path}>
+  <Header locale={locale} path={path} />
+  <main class="legal">
+    <div class="hero-page"><div class="wrap">
+      <span class="kicker">OPSMITH / {locale === 'ru' ? 'Документы' : 'Legal'}</span>
+      <h1 class="h1">{title}</h1>
+      <p class="lead">{description}</p>
+    </div></div>
+    <article class="wrap">
+      <p><time datetime="2026-12-06">{locale === 'ru' ? 'Редакция от 6 декабря 2026 года' : 'Updated 6 December 2026'}</time>
+        · <a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+      <slot />
+    </article>
+  </main>
+  <Footer locale={locale} />
+</Base>
+<style is:global>
+  .legal h1 { max-width:24ch; overflow-wrap:break-word; }
+  .legal article section { border-top:1px solid var(--line); padding:1.5rem 0; scroll-margin-top:6rem; }
+  .legal article h2 { font-size:clamp(1.35rem,3vw,2rem); }
+  .legal article p { max-width:75ch; margin:.65rem 0 1.25rem; line-height:1.75; }
+  .legal article a { color:var(--accent); text-decoration:underline; }
+</style>
