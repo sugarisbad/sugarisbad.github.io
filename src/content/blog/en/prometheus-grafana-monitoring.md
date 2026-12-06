@@ -7,7 +7,7 @@ cat: monitoring
 tags: [monitoring, prometheus]
 minutes: 8
 ctaTitle: 'Want monitoring <em>done for you</em>?'
-ctaText: "We'll deploy Prometheus + Grafana with Telegram alerts in 2–3 days — with dashboards and rules that stay with you."
+ctaText: 'We’ll set up Prometheus and Grafana, send a test alert to your Telegram chat and hand over the dashboards and rules. Our estimate is 2–4 days.'
 ---
 
 ## Three services, zero subscriptions

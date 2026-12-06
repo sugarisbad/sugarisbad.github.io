@@ -8,7 +8,7 @@ const ru = locale === 'ru';
 <aside id="analytics-choice" aria-labelledby="analytics-title" data-bot={contacts.botUrl} data-booking={contacts.calendlyUrl} hidden>
   <span class="kicker">OPSMITH / ANALYTICS</span>
   <h2 id="analytics-title">{ru ? 'Разрешить аналитику?' : 'Allow analytics?'}</h2>
-  <p>{ru ? 'Разрешить Яндекс Метрике использовать cookie для статистики посещений и подсчёта переходов в бот и на запись в Calendly? Запись сеансов и карта кликов выключены. Можно отказаться — сайт будет работать.' : 'Allow Yandex Metrica cookies to measure page visits and count clicks to our bot and Calendly? Session replay and click maps are off. The site works if you decline.'}
+  <p>{ru ? 'С вашего согласия Яндекс Метрика использует cookie, чтобы считать посещения и переходы в Telegram и Calendly. Запись сеансов и карта кликов выключены. Если вы откажетесь, сайт продолжит работать.' : 'With your permission, Yandex Metrica uses cookies to count visits and clicks to our Telegram bot and Calendly. Session replay and click maps are off. You can use the site if you decline.'}
     <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{ru ? 'Подробнее' : 'Details'}</a>
   </p>
   <div class="cta-row">

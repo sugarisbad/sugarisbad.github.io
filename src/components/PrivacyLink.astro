@@ -5,8 +5,8 @@ const { locale } = Astro.props;
 ---
 <p class="privacy-link">
   {locale === 'ru'
-    ? 'Заявка открывается в Telegram, запись на звонок — в Calendly. Письма поступают на сервер в Алматы, Казахстан.'
-    : 'Enquiries open in Telegram and calls are booked via Calendly. Email is received on a server in Almaty, Kazakhstan.'}
+    ? 'Заявку можно оставить в Telegram, а время звонка выбрать в Calendly. Наш почтовый сервер находится в Алматы, Казахстан.'
+    : 'Send an enquiry on Telegram or choose a call time in Calendly. Our mail server is in Almaty, Kazakhstan.'}
   <a href={localeUrl(locale, 'privacy/')}>{locale === 'ru' ? 'Как мы обрабатываем данные' : 'How we handle your data'}</a>
 </p>
 <style>.privacy-link { margin-top:1rem; font-size:.85rem; color:var(--muted); } a { text-decoration:underline; }</style>

@@ -6,8 +6,8 @@ pubDate: 2026-06-15
 cat: ai
 tags: [self-hosted ai, ollama]
 minutes: 7
-ctaTitle: 'Need your own AI <em>with no data leaks</em>?'
-ctaText: "We'll deploy Ollama on your hardware with a ready HTTP API — data never leaves your perimeter, no token bills."
+ctaTitle: 'Want to run <em>Ollama on your own server</em>?'
+ctaText: 'We’ll deploy the model on your hardware and set up an HTTP API. Your application can send requests over your own network without paying an external provider per token.'
 ---
 
 ## How much memory you actually need

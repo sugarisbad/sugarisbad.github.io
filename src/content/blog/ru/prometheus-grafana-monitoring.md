@@ -7,7 +7,7 @@ cat: monitoring
 tags: [мониторинг, prometheus]
 minutes: 8
 ctaTitle: 'Хотите мониторинг <em>под ключ</em>?'
-ctaText: 'Поставим Prometheus + Grafana с алертами в Telegram за 2–3 дня — с дашбордами и правилами, которые останутся у вас.'
+ctaText: 'Настроим Prometheus и Grafana, отправим тестовый алерт в ваш Telegram и передадим дашборды и правила. Ориентир по прайсу: 2–4 дня.'
 ---
 
 ## Три сервиса, ноль подписок
