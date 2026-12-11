@@ -1,4 +1,45 @@
 export const servicePages = {
+  vps: {
+    item: 'vps-setup', extra: 'backup',
+    guide: 'blog/vps-docker-setup/', example: 'cases/vps-recovery/',
+    ru: {
+      title: 'Настройка VPS для сайта или приложения',
+      description: 'Подготовим Ubuntu или Debian к запуску: настроим SSH, сетевой экран и обновления. Посмотрите начальную цену, срок и список проверок при сдаче.',
+      scope: 'Укажите провайдера, версию Linux и приложение, которое должно работать на сервере. Для действующего сайта отдельно обсудим, кто меняет DNS и когда допустимо переключить трафик.',
+      result: 'При сдаче вы входите на VPS со своим SSH-ключом. Вместе сверяем открытые порты со списком нужных сервисов и проверяем настройки обновлений. Инструкции и доступ остаются у вашей команды.',
+      question: 'Входит ли резервное копирование в настройку VPS?',
+      answer: 'Автоматические копии считаем отдельно. Перед заказом уточним, какие данные сохранять, куда их отправлять и как проверить восстановление.',
+      extraLabel: 'Автоматическое резервное копирование', guideLabel: 'Как самостоятельно подготовить VPS для Docker', caseLabel: 'Как сайт восстановился на новом VPS',
+    },
+    en: {
+      title: 'VPS setup for websites and applications',
+      description: 'Prepare Ubuntu or Debian for launch with SSH access, firewall rules and updates. See the starting price, typical lead time and handover checks.',
+      scope: 'Tell us your provider, Linux version and what will run on the server. For a live site we also agree on who controls DNS and when traffic can move.',
+      result: 'At handover you sign in with your own SSH key. Together we check exposed ports against the required services and review update settings. Your team keeps access and the instructions.',
+      question: 'Does VPS setup include backups?', answer: 'Automated backups are priced separately. We agree on which data to save, where it goes and how to verify a restore.',
+      extraLabel: 'Automated backups', guideLabel: 'Prepare a VPS for Docker', caseLabel: 'Recovering a website on a new VPS',
+    },
+  },
+  kubernetes: {
+    item: 'k8s-cluster', extra: 'k8s-audit',
+    guide: 'blog/failover-without-kubernetes/', example: 'cases/vps-recovery/',
+    ru: {
+      title: 'Настройка кластера Kubernetes',
+      description: 'Разворачиваем Kubernetes или k3s для приложений. До начала работ согласуем требования к узлам, нагрузке и доступности. Для действующего кластера есть отдельный аудит.',
+      scope: 'Расскажите, где будут работать узлы, как выпускается приложение и где оно хранит данные. Число реплик само по себе не гарантирует доступность: для расчёта нужны требования к восстановлению и запас ресурсов на рабочих узлах.',
+      result: 'Вместе проверим состояние узлов и запуск тестовой нагрузки. Сценарий потери узла и проверку доступности приложения включаем в приёмку, если это входит в согласованный объём. Миграцию приложений и GitOps оцениваем отдельно.',
+      question: 'Что заказать, если кластер уже работает?', answer: 'Начните с аудита. Разберём настройки и нагрузку, затем предложим изменения. Повторное развёртывание кластера может не понадобиться.',
+      extraLabel: 'Аудит кластера Kubernetes', guideLabel: 'Когда для переключения трафика не нужен Kubernetes', caseLabel: 'Альтернатива для одного сайта: восстановление на VPS',
+    },
+    en: {
+      title: 'Kubernetes cluster setup',
+      description: 'Deploy Kubernetes or k3s for your applications. Agree on capacity, availability and handover checks first. Existing clusters can be audited separately.',
+      scope: 'Tell us where nodes will run, how you release the application and where it stores data. Replica count alone does not establish availability: we need recovery requirements and spare worker capacity to size the cluster.',
+      result: 'At handover we check node health and run a test workload together. A node-loss test and application availability checks can be included in the agreed scope. Application migration and GitOps are quoted separately.',
+      question: 'What if we already have a cluster?', answer: 'Start with an audit. We review the configuration and workload before recommending changes. You may not need to rebuild.',
+      extraLabel: 'Kubernetes cluster audit', guideLabel: 'When traffic failover does not need Kubernetes', caseLabel: 'An alternative for one website: VPS recovery',
+    },
+  },
   'ci-cd': {
     item: 'cicd', extra: 'dockerize',
     guide: 'blog/github-actions-cicd/', example: 'cases/vps-recovery/',

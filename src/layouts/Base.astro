@@ -47,7 +47,7 @@ const orgLd = {
   url: `${site}/`,
   logo: `${site}/icon-512.png`,
   image: ogImage,
-  email: `mailto:${contacts.email}`,
+  email: contacts.email,
   areaServed: 'Worldwide',
 };
 // Хлебные крошки для подстраниц
@@ -116,7 +116,7 @@ const breadcrumbLd =
     <meta name="google-site-verification" content="6aBHVruKpFLw0bY4eI_yQXoe3fEzUv3gnknT7Rs3Rw8" />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={path.startsWith('blog/') && path !== 'blog/' ? 'article' : 'website'} />
     <meta property="og:site_name" content={dict.seo.siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

@@ -17,10 +17,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://opsmith.ru',
   base: '/',
-  // CSS инлайнится в HTML: минус блокирующий запрос на критическом пути
-  // (GitHub Pages отдаёт статику с кэшем всего 10 минут, так что отдельный
-  // CSS-файл всё равно не кэшировался бы надолго).
-  build: { inlineStylesheets: 'always' },
+  // Let repeat visitors reuse the shared stylesheet across routes.
+  build: { inlineStylesheets: 'auto' },
   // Подсветка кода в статьях блога: тема css-variables — цвета токенов задаются
   // в global.css через --astro-code-*, т.е. палитрой Monolith в обеих темах.
   markdown: { shikiConfig: { theme: 'css-variables' } },

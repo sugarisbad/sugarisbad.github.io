@@ -6,6 +6,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { servicePages } from '../data/service-pages';
 import { contacts } from '../data/site';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -25,6 +26,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
 const slugOf = (id: string) => id.split('/')[1];
 const slug = slugOf(entry.id);
+const related = Object.entries(servicePages).find(([, page]) => page.guide === `blog/${slug}/`);
 const botLink = `${contacts.botUrl}?start=src-blog${locale === 'en' ? '-en' : ''}`;
 const rssHref = locale === 'ru' ? '/rss.xml' : '/en/rss.xml';
 
@@ -44,6 +46,7 @@ const postingLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: entry.data.title,
+  image: `${site}/og/blog${locale === 'en' ? '-en' : ''}.jpg`,
   description: entry.data.description,
   datePublished: entry.data.pubDate.toISOString().slice(0, 10),
   inLanguage: locale,
@@ -82,7 +85,10 @@ const postingLd = {
           <div class="cta-row">
             <a href={botLink} class="btn btn-primary">{dict.blogPage.ctaCardBot}</a>
             <PrivacyLink locale={locale} />
-            <a href={`${p('services/')}#calc`} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>
+            {related && <a href={p(`services/${related[0]}/`)} class="link-more">{related[1][locale].title}</a>}
+            {slug === 'postfix-production-setup'
+              ? <a href={`${p('services/')}#price-mail`} class="btn btn-ghost">{locale === 'ru' ? 'Стоимость настройки почтового сервера' : 'Mail server setup pricing'}</a>
+              : <a href={`${p('services/')}#calc`} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>}
           </div>
         </div>
       </article>

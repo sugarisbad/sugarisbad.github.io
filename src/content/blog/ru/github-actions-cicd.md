@@ -1,6 +1,5 @@
 ---
-title: 'CI/CD для маленькой команды: GitHub Actions без боли'
-titleHtml: 'CI/CD для маленькой команды: GitHub Actions <em>без боли</em>'
+title: 'Как настроить CI/CD в GitHub Actions: деплой и откат'
 description: 'Деплой по пушу в main, секреты, откаты. Один workflow-файл, который можно скопировать — без Jenkins и выделенного CI-сервера.'
 pubDate: 2026-05-30
 cat: cicd

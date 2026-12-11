@@ -1,6 +1,5 @@
 ---
-title: 'Мониторинг сервера своими руками: Prometheus + Grafana за вечер'
-titleHtml: 'Мониторинг сервера своими руками: Prometheus + Grafana <em>за вечер</em>'
+title: 'Настройка Prometheus и Grafana для мониторинга сервера'
 description: 'Метрики, дашборд и алерты в Telegram — без SaaS-подписок и лишних агентов. Один compose-файл, три сервиса, и вы узнаёте о проблеме раньше клиентов.'
 pubDate: 2026-06-28
 cat: monitoring
