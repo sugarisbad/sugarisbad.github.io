@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CaseExplorer from '../components/CaseExplorer.astro';
+import ComputeStack from '../components/ComputeStack.astro';
 import { contacts } from '../data/site';
 import { casePaths } from '../data/case-paths';
 import { t, localeUrl, type Locale } from '../i18n';
@@ -26,10 +27,13 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
   <main id="main-content" tabindex="-1">
 
   <section class="hero-page">
-    <div class="wrap">
+    <div class="wrap case-intro">
+      <div>
       <h1 class="h1 fx-1" set:html={dict.casesPage.h1} />
       <p class="lead">{locale === 'ru' ? 'Посмотрите, как платформа считает GPU-часы, что видит дежурный при сбое и сколько времени занимает подготовка нового VPS.' : 'See how the platform tracks GPU hours, what the on-call engineer receives and how long a new VPS takes to provision.'}</p>
-      <a class="btn btn-primary" href="#selected-cases">{locale === 'ru' ? 'Посмотреть схемы' : 'Explore the systems'}</a>
+      <a class="btn btn-primary" href="#selected-cases">{locale === 'ru' ? 'Попробовать сценарии' : 'Try the simulations'}</a>
+      </div>
+      <ComputeStack />
     </div>
   </section>
 
@@ -89,17 +93,33 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
   <Footer locale={locale} />
 </Base>
 <style>
+  .case-intro { display:grid; grid-template-columns:1.2fr 1fr; gap:4%; align-items:center; }
   .hero-page .btn { margin-top:24px; }
+  .case-list { gap:clamp(24px,3vw,40px); }
+  .cases-wrap { padding-bottom:clamp(36px,6vw,84px); }
   .case { border-radius:14px; overflow:hidden; grid-template-columns: minmax(0,1.8fr) minmax(280px,1fr); }
   .case:hover { background:var(--panel); }
   .case h2 a:hover { color:var(--accent); }
-  .case-side { background:#103344; color:white; border:0; align-items:start; }
+  .case-side { background:radial-gradient(ellipse at 100% 0,#16667a,transparent 72%),#0a283d; color:white; border:0; align-items:start; position:relative; isolation:isolate; }
+  .case-side::before { content:''; position:absolute; inset:0; z-index:-1; background:radial-gradient(#9affed66 1px,transparent 1.3px) 0 0/14px 14px; mask-image:linear-gradient(115deg,transparent 45%,black); }
   .case-metric b { color:#a0f1d8; font-size:clamp(2rem,4vw,3rem); font-weight:650; }
   .case-metric span { color:#e2f5f2; font-size:1rem; }
   .case-side a { color:white; border-color:#a0f1d8; }
   .case-side a:focus-visible { outline-color:white; }
-  .case-main .link-more { margin-top:20px; }
+  .case-main .link-more { display:block; width:fit-content; margin-top:24px; padding-block:4px; }
+  .case-main .cta-row { margin-top:18px; }
+  .case-main .tags { gap:8px; }
+  .case-main,.case-side { padding:clamp(24px,3.5vw,48px); }
+  @media(prefers-reduced-motion:no-preference) {
+    .case { transition:box-shadow .3s,border-color .3s; }
+    .case:is(:hover,:focus-within) { box-shadow:0 12px 40px #007b8e22; border-color:var(--line2); }
+    .case-side::before { transition:transform .6s; }
+    .case:hover .case-side::before { transform:translate(7px,-7px); }
+  }
   @media(max-width:920px) {
+    .case-intro { grid-template-columns:1fr; gap:18px; }
+    .case-intro :global(.stack-art) { max-width:330px; justify-self:center; }
+    .case-main,.case-side { padding:22px 18px; }
     .case { grid-template-columns:1fr; }
     .case-side { grid-row:1; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .case-side a { grid-column:1/-1; }

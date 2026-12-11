@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 560" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="trace">
+      <stop stop-color="#118cca" stop-opacity=".1"/>
+      <stop offset=".54" stop-color="#478ced"/>
+      <stop offset="1" stop-color="#0ac895"/>
+    </linearGradient>
+    <path id="line" stroke="url(#trace)" d="M-50 330C230 70 370 570 650 320S930 -100 1250 120"/>
+    <g id="band">
+      <use xlink:href="#line"/>
+      <use xlink:href="#line" transform="translate(0 8) skewY(.3)"/>
+      <use xlink:href="#line" transform="translate(0 16) skewY(.6)"/>
+      <use xlink:href="#line" transform="translate(0 24) skewY(.9)"/>
+      <use xlink:href="#line" transform="translate(0 32) skewY(1.2)"/>
+    </g>
+  </defs>
+  <use xlink:href="#band"/>
+  <use xlink:href="#band" transform="translate(0 40) skewY(1.5)"/>
+  <use xlink:href="#band" transform="translate(0 80) skewY(3)"/>
+  <use xlink:href="#band" transform="translate(0 120) skewY(4.5)"/>
+  <use xlink:href="#band" transform="translate(0 160) skewY(6)"/>
+  <use xlink:href="#band" transform="translate(0 200) skewY(7.5)"/>
+</svg>

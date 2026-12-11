@@ -1,141 +1,224 @@
 ---
 import { casePaths } from '../data/case-paths';
-import { localeUrl, t, type Locale } from '../i18n';
-const { locale } = Astro.props as { locale: Locale };
+import { localeUrl, type Locale } from '../i18n';
+import RecoveryRoute from './RecoveryRoute.astro';
+const { locale } = Astro.props as {locale:Locale};
 const ru = locale === 'ru';
 const cases = [
-  { id:'case_02', label:ru ? 'Восстановление сайта' : 'Website recovery' },
-  { id:'case_01', label:ru ? 'Аренда GPU' : 'GPU rental' },
-  { id:'case_03', label:ru ? 'Сбой оборудования' : 'Equipment alert' },
+  {id:'case_02', label:ru?'Восстановление сайта':'Website recovery'},
+  {id:'case_01', label:ru?'Аренда GPU':'GPU rental'},
+  {id:'case_03', label:ru?'Сбой оборудования':'Equipment failure'},
 ];
-const devices = [
-  { name:ru ? 'Шлюз' : 'Gateway', alert:ru ? 'Шлюз не отвечает' : 'Gateway unreachable', action:ru ? 'Проверьте, доступны ли другие устройства площадки.' : 'Check whether other devices at the site can be reached.' },
-  { name:ru ? 'Датчик' : 'Sensor', alert:ru ? 'Нет новых измерений' : 'Readings have stopped', action:ru ? 'Сверьте время последнего измерения с журналом датчика.' : 'Compare the last reading with the sensor log.' },
-  { name:ru ? 'Узел' : 'Node', alert:ru ? 'Нет ответа от узла' : 'Node unreachable', action:ru ? 'Проверьте питание узла и соединение со шлюзом.' : 'Check node power and the link to the gateway.' },
+const incidents = ru ? [
+  ['Штатная работа','Все три датчика передают данные','Отключите датчик или шлюз на схеме. Сравните, сколько устройств перестанут отвечать и с чего дежурный начнёт проверку.'],
+  ['Нет данных с B','Предупреждение · Датчик B','Шлюз и соседние датчики отвечают. Проверьте питание B и его соединение со шлюзом.'],
+  ['Нет связи с площадкой','Критично · Шлюз недоступен','Данные со всех датчиков пропали одновременно. Сначала проверьте общий канал связи и питание шлюза. Состояние самих датчиков пока неизвестно.'],
+  ['Связь восстановлена','Инцидент закрыт','Шлюз снова отвечает, от всех трёх датчиков пришли свежие измерения. Предупреждение снято.'],
+] : [
+  ['Normal operation','All three sensors are reporting','Disconnect one sensor or the gateway. Compare the number of affected devices and the first check the engineer makes.'],
+  ['No readings from B','Warning · Sensor B','The gateway and both other sensors respond. Check power to B and its connection to the gateway.'],
+  ['Site unreachable','Critical · Gateway offline','All readings stopped at once. Check the shared link and gateway power first. The sensors’ own status is unknown.'],
+  ['Back online','Incident resolved','The gateway responds and all three sensors have sent fresh readings. The alert has cleared.'],
 ];
 ---
 <section class="section explorer" id="selected-cases" aria-labelledby="selected-cases-title">
   <div class="wrap">
-    <div class="sec-head-row">
-      <h2 class="h2" id="selected-cases-title">{ru ? 'Как это работает' : 'How it works'}</h2>
-    </div>
+    <h2 class="h2" id="selected-cases-title">{ru?'Как это работает':'How it works'}</h2>
     <fieldset class="switches">
-      <legend class="sr">{ru ? 'Выберите кейс' : 'Choose a case study'}</legend>
-      {cases.map((item,i) => <label>
-        <input type="radio" name="case-study" value={item.id} checked={i === 0} aria-controls={`panel-${item.id}`} />
-        <span class="case-choice">
-          <svg aria-hidden="true" width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            {i===0 ? <><path d="M1 12h5l6-7h10l5 7h4"/><path class="detail" d="M6 12l6 7h10l5-7"/></>
-              : i===1 ? <><path d="M3 4h26v14H3zm4 14v3h15v-3"/><g class="detail"><circle cx="11" cy="11" r="4"/><path d="M18 8h7m-7 5h7"/></g></>
-              : <><path d="M4 12h10m5-3 7-5m-7 10 7 6"/><circle class="detail" cx="16" cy="12" r="4"/><circle cx="27" cy="4" r="2"/><circle cx="27" cy="20" r="2"/></>}
-          </svg>{item.label}
-        </span>
+      <legend>{ru?'Выберите проект':'Choose a project'}</legend>
+      {cases.map(({id,label},i)=><label>
+        <input type="radio" name="case-study" value={id} checked={i===0} aria-controls={`panel-${id}`}/>
+        <span>{label}</span>
       </label>)}
     </fieldset>
-    {cases.map(({id,label}) => <article class="case-panel" id={`panel-${id}`} aria-label={label}>
+    {cases.map(({id,label})=><article id={`panel-${id}`} aria-label={label}>
       <div class="instrument">
-        {id === 'case_02' && <ol class="route-stages">
-          <li><b>{ru ? 'Сбой' : 'Outage'}</b><span>{ru ? 'Мониторинг замечает потерю ответа' : 'Monitoring detects the missed response'}</span></li>
-          <li><b>{ru ? '< 60 сек' : '< 60 sec'}</b><span>{ru ? 'Подготовка нового VPS' : 'Provision the replacement VPS'}</span></li>
-          <li><b>{ru ? 'Ответ сайта' : 'Site responds'}</b><span>{ru ? 'После запуска и переключения трафика' : 'After startup and traffic cutover'}</span></li>
-        </ol>}
-        {id === 'case_01' && <div class="gpu-meter">
-          <div class="gpu-bank" aria-hidden="true">{[1,2,3,4].map(n => <svg class:list={{lit:n<=2}} viewBox="0 0 112 38" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 3h98v26H6zm-4-2v32m13-4v5h41v-5m12 0v5h17v-5"/><path d="M78 9h18m-18 5h18m-18 5h18"/>
-            {[24,54].map(x=><g transform={`translate(${x} 16)`}><circle r="10"/><path d="M0-8q7 2 1 8m7 1q-2 7-8 0m-2 7q-7-3 0-8m-6-1q2-7 8 0"/></g>)}
-          </svg>)}</div>
-          <div class="gpu-inputs">
-            <label>{ru ? 'Видеокарты' : 'GPU cards'} <select data-cards>{[1,2,3,4].map(n=><option selected={n===2}>{n}</option>)}</select></label>
-            <label>{ru ? 'Часы' : 'Hours'} <select data-hours>{[1,2,3,4,8,12,24].map(n=><option selected={n===3}>{n}</option>)}</select></label>
+        {id==='case_02' && <RecoveryRoute {locale}/>}
+        {id==='case_01' && <div class="gpu" data-lang={locale}>
+          <div class="readout"><b>{ru?'Очередь рендера':'Render queue'}</b><span>{ru?'10 кадров':'10 frames'}</span></div>
+          <div class="lanes" aria-hidden="true">
+            <div class="lane axis"><span>{ru?'Час':'Hour'}</span><div class="track">{Array.from({length:10},(_,i)=><span>{i+1}</span>)}</div></div>
+            {[0,1,2,3].map(n=><div class:list={['lane',{inactive:n===3}]}>
+              <span>GPU {n+1}</span>
+              <div class="track">{Array.from({length:10},(_,i)=><i class={n===3 || i>=4 ? '' : i*3+n<10 ? 'work' : 'idle'} style={`--i:${i}`}></i>)}</div>
+            </div>)}
           </div>
-          <output aria-live="polite"><span data-formula>2 × 3 = 6</span> {ru ? 'GPU·ч' : 'GPU·h'}</output>
-        </div>}
-        {id === 'case_03' && <div class="station">
-          <fieldset class="device-map"><legend>{ru ? 'Выберите устройство' : 'Select a device'}</legend>
-            {devices.map((d,i) => <label><input type="radio" name="device" value={String(i)} checked={i===0}/><span>{d.name}</span></label>)}
+          <div class="key">{ru?'Черта отмечает срок сдачи. Штриховка показывает оплаченный простой.':'The line marks the deadline. Stripes show paid idle time.'}</div>
+          <fieldset class="cards" hidden>
+            <legend>{ru?'Сколько карт арендовать?':'How many GPUs should we rent?'}</legend>
+            {[1,2,3,4].map(n=><label><input type="radio" name="cards" value={n} checked={n===3}/><span>{n} GPU</span></label>)}
           </fieldset>
-          {devices.map((d,i) => <div class="message" data-device={i}>
-            <small>{ru ? 'Пример уведомления · Telegram' : 'Example notification · Telegram'}</small>
-            <b>{d.alert}</b><p>{d.action}</p>
-          </div>)}
+          <output aria-live="polite">
+            <div><small>{ru?'Время':'Duration'}</small><b data-duration>{ru?'4 ч':'4 h'}</b></div>
+            <div><small>{ru?'К оплате':'Billable'}</small><b data-bill>{ru?'12 GPU·ч':'12 GPU·h'}</b></div>
+            <div><small>{ru?'Простой':'Idle'}</small><b data-idle>{ru?'2 GPU·ч':'2 GPU·h'}</b></div>
+          </output>
+        </div>}
+        {id==='case_03' && <div class="station" data-state="0">
+          <div class="readout"><b>{ru?'Площадка №2':'Site 2'}</b><span data-health>3 / 3</span></div>
+          <svg viewBox="0 0 400 193" aria-hidden="true">
+            <g stroke="currentColor" fill="none" stroke-width="2">
+              <rect x="136" y="12" width="128" height="44" rx="8" fill="#10364a" class="gateway"/>
+              <text x="200" y="40">{ru?'Шлюз':'Gateway'}</text>
+              {['A','B','C'].map((name,i)=><g class={`sensor sensor-${name}`}>
+                <path d={`M200 56V76Q200 87 ${200+(i-1)*12} 87H${200+(i-1)*120}Q${200+(i-1)*132} 87 ${200+(i-1)*132} 99V124`}/>
+                <g transform={`translate(${200+(i-1)*132} 144)`}>
+                  <circle r="26" opacity=".27" fill="currentColor"/>
+                  <circle r="20" fill="#0c253a"/>
+                  <text y="6">{name}</text>
+                  <path class="beat" d="M-41 41h21l5-8 8 13 9-21 7 16h31"/>
+                  <path class="flat" d="M-40 41h80"/>
+                </g>
+              </g>)}
+            </g>
+          </svg>
+          <div class="controls" hidden>
+            <button data-fault="1">{ru?'Отключить B':'Disconnect B'}</button>
+            <button data-fault="2">{ru?'Отключить шлюз':'Disconnect gateway'}</button>
+            <button data-fault="3" disabled>{ru?'Восстановить связь':'Reconnect'}</button>
+          </div>
         </div>}
       </div>
       <div class="explanation">
-        <h3>{id === 'case_02' ? (ru ? 'Что успели за минуту?' : 'What took less than a minute?') : id === 'case_01' ? (ru ? 'Откуда в счёте GPU-часы?' : 'Where do GPU hours come from?') : (ru ? 'Что увидит дежурный?' : 'What does the responder see?')}</h3>
-        <p>{id === 'case_02' ? (ru ? 'Замер относится только к подготовке сервера. Сайт начинает отвечать позже, когда приложение запущено и запросы идут на новый адрес.' : 'The measurement covers provisioning alone. The site starts responding after the application starts and requests reach the new address.') : id === 'case_01' ? (ru ? 'В этом примере оплачивается выделенное время. Число занятых карт умножается на длительность аренды.' : 'This example bills allocated time. Multiply the number of reserved cards by the duration of the rental.') : (ru ? 'В сообщении есть устройство, признак сбоя и первая проверка. Выберите другой узел схемы, чтобы сравнить уведомления.' : 'The message identifies the device, the symptom and a first check. Choose another device to compare alerts.')}</p>
-        <a class="link-more" href={localeUrl(locale,casePaths[id])}>{t(locale).home.casesRead}: {label} →</a>
+        {id==='case_02' && <>
+          <h3>{ru?'Сколько времени сайт был недоступен?':'How long was the site down?'}</h3>
+          <p>{ru?'Мы замерили только подготовку VPS. Полный простой также включает обнаружение сбоя, запуск приложения и переключение трафика.':'We timed only VPS provisioning. The outage also includes detection, application startup and traffic cutover.'}</p>
+        </>}
+        {id==='case_01' && <>
+          <h3>{ru?'Как уложиться в четыре часа?':'How can we finish in four hours?'}</h3>
+          <p>{ru?'В этом примере нужно отрендерить 10 кадров. На каждый уходит час одной карты. Все карты арендуем до конца последнего кадра.':'In this example, each of 10 frames takes one GPU an hour to render. We rent all GPUs until the last frame finishes.'}</p>
+          <div class="verdict" aria-live="polite">
+            {(ru?[
+              'Одна карта рендерит кадры по очереди. Опоздаем на 6 часов.',
+              'Простоя нет, но последний кадр будет готов на час позже срока.',
+              'Успеваем точно в срок. В последний час работает одна карта, за две другие всё равно платим.',
+              'Закончим на час раньше. Стоимость та же, что с тремя картами: в обоих случаях оплачиваем 12 GPU-часов.',
+            ]:[
+              'One GPU renders the frames in sequence. We finish six hours late.',
+              'No idle time, but the last frame arrives an hour late.',
+              'Right on time. Only one GPU works in the final hour, but we still pay for the other two.',
+              'An hour early for the same cost as three GPUs. Both configurations bill 12 GPU hours.',
+            ]).map((text,i)=><p hidden={i!==2}>{text}</p>)}
+          </div>
+        </>}
+        {id==='case_03' && <div aria-live="polite" class="incidents">
+          {incidents.map(([title,alert,action],i)=><div hidden={i!==0}>
+            <h3>{title}</h3>
+            <div class="notice"><small>{ru?'Пример · Telegram':'Example · Telegram'}</small><b>{alert}</b></div>
+            <p>{action}</p>
+          </div>)}
+        </div>}
+        <a class="link-more" href={localeUrl(locale,casePaths[id])}>{ru?'Разбор проекта':'Case study'}: {label} ↗</a>
       </div>
     </article>)}
   </div>
 </section>
 <script>
-  const meter = document.querySelector<HTMLElement>('.gpu-meter');
-  if (meter) {
-    const cards = meter.querySelector<HTMLSelectElement>('[data-cards]')!;
-    const hours = meter.querySelector<HTMLSelectElement>('[data-hours]')!;
-    const draw = () => {
-      meter.querySelector('[data-formula]')!.textContent = `${cards.value} × ${hours.value} = ${Number(cards.value) * Number(hours.value)}`;
-      meter.querySelectorAll('.gpu-bank svg').forEach((card,i) => card.classList.toggle('lit', i < Number(cards.value)));
-    };
-    meter.addEventListener('change', draw);
-    draw();
-    meter.classList.add('interactive');
-  }
+  const gpu = document.querySelector<HTMLElement>('.gpu')!;
+  const ru = gpu.dataset.lang === 'ru';
+  const draw = () => {
+    const cards = Number(gpu.querySelector<HTMLInputElement>('input:checked')!.value);
+    const hours = Math.ceil(10 / cards);
+    const unit = ru ? ' GPU·ч' : ' GPU·h';
+    gpu.querySelector('[data-duration]')!.textContent = hours + (ru ? ' ч' : ' h');
+    gpu.querySelector('[data-bill]')!.textContent = cards * hours + unit;
+    gpu.querySelector('[data-idle]')!.textContent = (cards * hours - 10) + unit;
+    gpu.querySelectorAll('.lane:not(.axis)').forEach((row,n)=>{
+      row.classList.toggle('inactive',n>=cards);
+      row.querySelectorAll('i').forEach((block,i)=>{
+        block.className = n>=cards || i>=hours ? '' : i*cards+n<10 ? 'work' : 'idle';
+      });
+    });
+    document.querySelectorAll<HTMLElement>('.verdict p').forEach((p,i)=>p.hidden=i!==cards-1);
+  };
+  gpu.addEventListener('change',draw);
+  draw();
+  gpu.querySelector('fieldset')!.hidden=false;
+  const station = document.querySelector<HTMLElement>('.station')!;
+  const buttons = station.querySelectorAll<HTMLButtonElement>('button');
+  station.querySelector<HTMLElement>('.controls')!.hidden=false;
+  buttons.forEach(button=>button.onclick=()=>{
+    const state=Number(button.dataset.fault);
+    station.dataset.state=String(state);
+    station.querySelector('[data-health]')!.textContent=`${[3,2,0,3][state]} / 3`;
+    document.querySelectorAll<HTMLElement>('.incidents > div').forEach((el,i)=>el.hidden=i!==state);
+    buttons.forEach(b=>b.disabled=b.dataset.fault==='3' ? state===3 : state!==3);
+    buttons[state===3 ? 0 : 2].focus({preventScroll:true});
+  });
 </script>
 <style>
-  .explorer { background:var(--panel); border-block:1px solid var(--line); }
-  .switches,.device-map { display:flex; flex-wrap:wrap; gap:.4rem; margin:0; padding:0; min-width:0; border:0; }
-  .switches label,.device-map label { position:relative; cursor:pointer; }
-  input,.sr { position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%); overflow:hidden; }
-  label span { display:block; }
-  .switches span { padding:.55em 1em; border-bottom:2px solid var(--line); }
-  .switches .case-choice { display:flex; gap:.55rem; align-items:center; }
-  .case-choice svg { flex:none; color:var(--line2); }
-  .switches :is(input:focus-visible,input:checked) + span .detail,.switches label:hover .detail { stroke:var(--accent); stroke-width:2.6; }
-  @media(hover:none) { .case-choice .detail { stroke:var(--accent); } }
-  .switches input:checked + span { background:var(--accent-dim); border-color:var(--accent); font-weight:650; }
-  label:hover span { color:var(--accent); }
-  input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
-  .case-panel { display:none; gap:clamp(24px,5vw,72px); grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; padding-top:clamp(20px,3vw,40px); }
+  .explorer { background-color:var(--panel); border-block:1px solid var(--line); }
+  fieldset { margin:0; border:0; padding:0; min-width:0; }
+  .switches,.cards:not([hidden]),.controls:not([hidden]) { display:flex; gap:8px; flex-wrap:wrap; }
+  .switches { margin:28px 0 32px; }
+  label { cursor:pointer; position:relative; }
+  input,.switches legend { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+  label span,button { display:block; font:600 .96rem/1.35 var(--font-body); text-align:center; border-radius:8px; padding:12px 17px; border:1px solid var(--line2); }
+  .switches span { background:var(--panel); }
+  input:checked + span { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  input:focus-visible + span { outline:3px solid var(--accent); outline-offset:3px; }
+  label:hover span,button:enabled:hover { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  article { display:none; align-items:center; grid-template-columns:minmax(0,1.22fr) minmax(0,1fr); gap:clamp(24px,5vw,68px); }
   .explorer:has([value="case_02"]:checked) #panel-case_02,.explorer:has([value="case_01"]:checked) #panel-case_01,.explorer:has([value="case_03"]:checked) #panel-case_03 { display:grid; }
-  .instrument { background:var(--bg); padding:clamp(18px,3vw,40px); min-width:0; }
-  .explanation h3 { font-size:clamp(1.35rem,2.3vw,2rem); line-height:1.22; margin:0; }
-  .explanation p { max-width:48ch; margin:.7em 0 1em; }
-  .route-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); list-style:none; padding:0; margin:0; }
-  .route-stages li { position:relative; padding:20px .5rem 0 0; border-top:2px solid var(--line2); }
-  .route-stages li::before { content:""; position:absolute; top:-6px; width:10px; height:10px; border-radius:50%; background:var(--accent); }
-  .route-stages li:nth-child(2) { border-color:var(--ok); }
-  .route-stages b,.route-stages span { display:block; line-height:1.4; }
-  .route-stages span { margin-top:.5rem; color:var(--muted); }
-  .gpu-bank { display:flex; gap:4px; }
-  .gpu-bank svg { min-width:0; width:25%; color:var(--line2); }
-  .gpu-bank .lit { color:var(--accent); fill:var(--accent-dim); }
-  .gpu-inputs { display:none; gap:1rem; flex-wrap:wrap; margin:1rem 0; }
-  .interactive .gpu-inputs { display:flex; }
-  select { color:var(--text); background:var(--panel); padding:.3rem; font:inherit; border:1px solid var(--line2); }
-  output { display:block; margin-top:.5rem; font:600 clamp(1.2rem,2.4vw,2rem) var(--font-mono); }
-  .device-map { gap:0; position:relative; justify-content:space-between; }
-  .device-map legend { margin-bottom:.5rem; font-size:.9rem; }
-  .device-map label { flex:1; text-align:center; }
-  .device-map label::before { content:""; position:absolute; top:9px; left:0; right:0; border-top:1px solid var(--line2); }
-  .device-map label:first-of-type::before { left:50%; }
-  .device-map label:last-of-type::before { right:50%; }
-  .device-map span::before { content:""; display:block; position:relative; margin:3px auto 4px; border:2px solid var(--line2); background:var(--bg); width:10px; height:10px; border-radius:3px; }
-  .device-map input:checked + span::before,.device-map label:hover span::before { background:var(--accent); border-color:var(--accent); }
-  .message { display:none; background:var(--panel); border-left:3px solid var(--accent); padding:12px 16px; margin-top:.85rem; }
-  .message small,.message b { display:block; }
-  .message small { color:var(--muted); }
-  .message p { margin:.25em 0 0; }
-  .station:has([value="0"]:checked) [data-device="0"],.station:has([value="1"]:checked) [data-device="1"],.station:has([value="2"]:checked) [data-device="2"] { display:block; }
-  @media(max-width:760px) {
-    .case-panel { grid-template-columns:1fr; }
-    .switches span { padding:.45em .65em; }
+  .instrument {
+    --text:#edfaff; --muted:#bad3df; --panel:#16394e; --accent:#80f5d2; --ok:#80f5d2; --line2:#608699; --bg:#081e32;
+    padding:clamp(18px,2.4vw,36px); border-radius:18px; color:var(--text); min-width:0;
+    background:radial-gradient(circle at 85% 22%,#12607666,transparent 58%),radial-gradient(#438b9f30 1px,transparent 1px) 0 0/18px 18px,var(--bg);
+    box-shadow:0 20px 46px -22px #005a7a77,inset 0 1px 0 #72ffda55;
   }
-  @media(max-width:480px) {
-    .route-stages { grid-template-columns:1fr; }
-    .route-stages li { padding:0 0 14px 16px; border-top:0; border-left:2px solid var(--line2); }
-    .route-stages li::before { left:-6px; top:.4em; }
-    .route-stages li:last-child { padding-bottom:0; }
-    .route-stages span { margin-top:0; }
+  h3 { margin:0; font-size:clamp(1.5rem,2.3vw,2.15rem); line-height:1.16; letter-spacing:-.03em; }
+  p { margin:16px 0; max-width:48ch; }
+  .link-more { display:inline-block; margin-top:8px; }
+  .verdict { border-left:3px solid var(--accent); padding-left:16px; font-weight:600; }
+  .readout { display:flex; gap:10px; align-items:center; justify-content:space-between; }
+  .readout span { color:var(--accent); font:600 .95rem var(--font-mono); }
+  .lanes { margin:20px 0 12px; }
+  .lane { display:grid; grid-template-columns:4em 1fr; gap:8px; margin-top:8px; font:500 .9rem var(--font-mono); align-items:center; }
+  .inactive { opacity:.4; }
+  .track { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:3px; }
+  .axis { color:var(--muted); position:relative; z-index:1; }
+  .axis .track { position:relative; font-size:.78rem; text-align:center; }
+  .axis .track::after { content:''; position:absolute; top:100%; left:calc(40% - 1px); height:140px; width:2px; background:#ffbe7e; }
+  i { height:26px; border-radius:4px; background:#89b9df24; }
+  .work { background:linear-gradient(130deg,#95ffdc,#19b5bb); box-shadow:0 0 12px #00ffd52e; }
+  .idle { background:repeating-linear-gradient(130deg,#ffb068 0 2px,#633f32 2px 6px); }
+  .key,small { font-size:.86rem; color:var(--muted); }
+  .cards { margin:20px 0; }
+  .cards legend { margin-bottom:10px; }
+  .cards label,button { flex:1; }
+  .cards span,button { padding:12px 4px; font-size:.9rem; }
+  output { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; border-top:1px solid #45697a; padding-top:14px; }
+  output b { display:block; color:var(--accent); font:600 clamp(.94rem,1.6vw,1.35rem) var(--font-mono); }
+  .station svg { display:block; width:100%; max-width:450px; margin:14px auto 22px; color:var(--accent); }
+  text { font:600 18px var(--font-body); fill:var(--text); stroke:none; text-anchor:middle; }
+  .sensor > path { stroke-dasharray:6 5; }
+  .flat,[data-state="2"] .beat,[data-state="1"] .sensor-B .beat { display:none; }
+  [data-state="2"] .flat,[data-state="1"] .sensor-B .flat { display:block; }
+  [data-state="2"] .sensor { color:#91a5b1; }
+  [data-state="2"] .gateway,[data-state="1"] .sensor-B { color:#ff9677; }
+  [data-state="2"] .gateway { fill:#782f2b; }
+  button { background:var(--panel); color:inherit; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  button:last-child:enabled { color:var(--bg); background:var(--accent); }
+  .notice { margin-top:18px; padding:14px 18px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .notice b { display:block; }
+  @media(prefers-reduced-motion:no-preference) {
+    .sensor > path { animation:data 1.5s linear infinite; }
+    [data-state="2"] .sensor > path,[data-state="1"] .sensor-B > path { animation:none; }
+    .work,.idle { animation:load .34s ease-out calc(var(--i)*45ms) backwards; }
+    article,.incidents > div,.verdict p { animation:enter .35s ease-out; }
+    @keyframes load { from { opacity:.2; transform:scaleY(.25); } }
+    @keyframes enter { from { opacity:.3; transform:translateY(7px); } }
+    @keyframes data { to { stroke-dashoffset:44; } }
+  }
+  @media(max-width:800px) {
+    article { grid-template-columns:1fr; }
+    .switches label { flex:auto; }
+    .switches { margin:18px 0; }
+    .switches span { padding:12px 7px; font-size:.9rem; }
+    .instrument { padding:18px 14px; }
+    button:last-child { flex-basis:100%; }
+    .cards span { font-size:.8rem; }
+    .readout { font-size:.94rem; }
   }
 </style>

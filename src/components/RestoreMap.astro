@@ -62,7 +62,7 @@ const stages = ru ? [
   <a href={localeUrl(locale,'cases/vps-recovery/')}>{ru ? 'Разбор проекта' : 'Read the case study'} <span aria-hidden="true">↗</span></a>
 </figure>
 <style>
-  .restore { margin:0; color:white; background:#103344; padding:clamp(20px,2.4vw,36px); border-radius:16px; }
+  .restore { margin:0; color:white; background:radial-gradient(ellipse at 80% 34%,#135263,transparent 60%),linear-gradient(135deg,#102f47,#071c30); padding:clamp(20px,2.4vw,36px); border-radius:16px; }
   figcaption { font-size:clamp(1.25rem,1rem + .65vw,1.65rem); font-weight:680; letter-spacing:-.02em; line-height:1.24; text-wrap:balance; }
   svg { display:block; margin:10px auto 18px; width:100%; max-width:480px; background:radial-gradient(#91c6d929 1px, transparent 1px) center/18px 18px; }
   .node { transform-box:fill-box; transform-origin:center; }
@@ -83,6 +83,9 @@ const stages = ru ? [
   a { color:#a0f1d8; font-weight:650; text-underline-offset:.25em; }
   a:hover { text-decoration:underline; }
   @media(prefers-reduced-motion:no-preference) {
+    .restore svg > use { stroke-dasharray:12 5; animation:flow 1.4s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset:-34; } }
+    .live { filter:drop-shadow(0 0 6px #65ffcd55); }
     .restore:has(label:nth-of-type(1) :checked) .fault,
     .restore:has(label:nth-of-type(2) :checked) .init,
     .restore:has(label:nth-of-type(3) :checked) .live { animation:signal .45s ease-out; }

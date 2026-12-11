@@ -121,14 +121,16 @@ try {
       await visit('/cases/');
       await capture('case-explorer', 'Кейсы — результаты проектов', page.locator('#selected-cases'));
       await page.locator('.switches label').nth(1).click();
-      await page.locator('[data-cards]').selectOption('4');
-      await page.locator('[data-hours]').selectOption('8');
-      if (await page.locator('[data-formula]').textContent() !== '4 × 8 = 32') throw new Error('Incorrect GPU usage');
+      await page.locator('.cards label').last().click();
+      if (await page.locator('.work').count() !== 10 || await page.locator('.idle').count() !== 2 ||
+          await page.locator('[data-duration]').textContent() !== '3 ч') throw new Error('Incorrect GPU schedule');
       await capture('gpu-rental', 'Учёт GPU-часов', page.locator('#selected-cases'));
       await page.locator('.switches label').nth(2).click();
-      await page.locator('.device-map label').nth(1).click();
-      if (!await page.locator('[data-device="1"]').isVisible()) throw new Error('Wrong device alert');
+      await page.locator('[data-fault="2"]').click();
+      if (await page.locator('[data-health]').textContent() !== '0 / 3') throw new Error('Wrong device alert');
       await capture('equipment-alert', 'Выбор устройства и уведомление', page.locator('#selected-cases'));
+      await page.locator('[data-fault="3"]').click();
+      if (await page.locator('[data-health]').textContent() !== '3 / 3') throw new Error('Failed to restore devices');
 
       await visit('/services/kubernetes/');
       await page.locator('.drawing label').nth(1).click();

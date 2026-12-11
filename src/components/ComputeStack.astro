@@ -1,0 +1,57 @@
+---
+// Exploded view of a compute node, in the same projection as its data paths.
+const pins = Array.from({length:11}, (_,i)=>i*12);
+---
+<svg class="stack-art" viewBox="0 0 540 380" fill="none" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="wafer" x2="1" y2="1">
+      <stop stop-color="#77ffdf"/><stop offset=".45" stop-color="#159ea6"/><stop offset="1" stop-color="#22478b"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#163956"/><stop offset=".49" stop-color="#087b84"/><stop offset=".5" stop-color="#0e526d"/><stop offset="1" stop-color="#132b59"/>
+    </linearGradient>
+    <pattern id="cells" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .5 -1 .5 0 0)">
+      <rect width="15" height="15" rx="2" fill="#072843" opacity=".52"/>
+    </pattern>
+    <g id="plane" stroke="#8cfbe6">
+      <path d="M-145 0 0 72.5 145 0v19L0 92l-145-73Z" fill="url(#edge)"/>
+      <path d="M-145 0 0-73 145 0 0 73Z" fill="url(#wafer)"/>
+      <path d="M-126 0 0-63 126 0 0 63Z" fill="url(#cells)"/>
+      {pins.map(x=><path d={`M${x+12} ${72-x/2}v7 M${-x-12} ${72-x/2}v7`} opacity=".75"/>)}
+    </g>
+    <g id="traces" stroke="currentColor">
+      {pins.slice(0,6).map(x=><path d={`M0 ${x}l-140 70h-44l-96 48`}/>)}
+    </g>
+  </defs>
+  <g transform="translate(270 190)">
+    {[1,-1].map(s=> <g transform={`scale(${s} 1)`}>
+      <use href="#traces" opacity=".36"/><use href="#traces" transform="scale(1 -1)" opacity=".32"/>
+      <path class="pulse" d="M-280 130l96-48h44L0 12M-280-166l96 48h44L0-48" stroke="currentColor" stroke-width="3"/>
+      {[-1,1].map(n=><g transform={`scale(1 ${n})`}>
+        <circle cx="-198" cy="113" r="5" fill="currentColor"/>
+        <circle cx="-198" cy="113" r="12" stroke="currentColor" opacity=".45"/>
+      </g>)}
+    </g>)}
+    <use href="#plane" y="72"/>
+    <path d="M-124 0v72M124 0v72M0 70v72" stroke="#61ddff" stroke-width="2" stroke-dasharray="4 5"/>
+    <use href="#plane" y="4"/>
+    <g class="float">
+      <use href="#plane" y="-62"/>
+      <path d="M-76-71 0-109 76-71v10L0-23l-76-38Z" fill="url(#edge)" stroke="#98ffee"/>
+      <path d="M-76-71 0-109 76-71 0-33Z" fill="#09283f" stroke="#9affed" stroke-width="2"/>
+      <g transform="matrix(1 .5 -1 .5 0 -71)" fill="#90ffe2">
+        <path d="M-22-21H-8V21H-22ZM-8-16H17v4H-8ZM-8-2H8v4H-8ZM-8 12H22v4H-8Z"/>
+      </g>
+    </g>
+  </g>
+</svg>
+<style>
+  .stack-art { width:100%; display:block; color:var(--accent); filter:drop-shadow(0 20px 19px #005e8238); }
+  .pulse { stroke-dasharray:20 360; }
+  @media(prefers-reduced-motion:no-preference) {
+    .float { animation:levitate 5s ease-in-out infinite; }
+    .pulse { animation:transfer 3s linear infinite; }
+    @keyframes levitate { 50% { transform:translateY(-13px); } }
+    @keyframes transfer { to { stroke-dashoffset:-380; } }
+  }
+</style>
