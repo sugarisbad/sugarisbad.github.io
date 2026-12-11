@@ -47,24 +47,33 @@ const stages = [
     const stages = [...route.querySelectorAll<HTMLButtonElement>('.stage')];
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let animation: Animation | undefined;
-    const select = (index: number) => {
-      animation?.cancel();
+    const show = (index: number) => {
       const stage = stages[index];
       signal.style.offsetDistance = stage.dataset.point!;
       stages.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       note.textContent = stage.dataset.note!;
     };
+    let frame = 0;
+    const stop = () => { cancelAnimationFrame(frame); animation?.cancel(); };
     stages.forEach((button, index) => {
       button.disabled = false;
-      button.onclick = () => select(index);
+      button.onclick = () => { stop(); show(index); };
     });
     const play = () => {
-      select(2);
+      stop();
       replay.hidden = motion.matches || !CSS.supports('offset-path', 'path("M0 0H1")');
-      if (!replay.hidden) animation = signal.animate([
-        { offsetDistance: '0%', opacity: 0 }, { offsetDistance: '8%', opacity: 1, offset: .08 },
-        { offsetDistance: '92%', opacity: 1, offset: .92 }, { offsetDistance: '100%', opacity: 0 },
-      ], { duration: 2100, easing: 'ease-in-out' });
+      if (replay.hidden) { show(2); return; }
+      show(0);
+      const trip = signal.animate(stages.map(stage => ({ offsetDistance:stage.dataset.point })), { duration:2100 });
+      animation = trip;
+      let active = 0;
+      const advance = () => {
+        const progress = Number(trip.currentTime) / 2100;
+        const next = progress >= 1 ? 2 : progress >= .5 ? 1 : 0;
+        if (active !== next) { active = next; show(next); }
+        if (next < 2) frame = requestAnimationFrame(advance);
+      };
+      frame = requestAnimationFrame(advance);
     };
     play();
     motion.addEventListener('change', play);
@@ -90,6 +99,7 @@ const stages = [
   .stage { width:100%; height:100%; padding:8px 2px; border-top:2px solid var(--line); text-align:left; text-decoration:none; color:inherit; }
   .stage[aria-pressed="true"], .stage:hover { border-color:var(--accent); }
   .stage-note { min-height:3em; margin:.75em 0 0; color:var(--muted); font-size:.95rem; line-height:1.5; }
+  @media(prefers-reduced-motion:reduce) { .route-links button { display:none; } }
   @media(max-width:480px) {
     li { font-size:.95rem; overflow-wrap:anywhere; }
     li strong { font-size:1.05rem; white-space:nowrap; }

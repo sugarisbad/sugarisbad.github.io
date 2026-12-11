@@ -203,7 +203,8 @@ try {
       await check.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
       await check.screenshot({ path:join(output,`recovery-${width}-${colorScheme}.jpg`), quality:88 });
       await check.emulateMedia({ reducedMotion:'reduce' });
-      if (await check.locator('.route-links button').isVisible()) throw new Error('Replay active with reduced motion');
+      await check.locator('.route-links button').waitFor({ state:'hidden' });
+      await check.waitForFunction(() => !document.querySelector('.recovery-route .signal').getAnimations().length);
     }
   }
   await check.close();
