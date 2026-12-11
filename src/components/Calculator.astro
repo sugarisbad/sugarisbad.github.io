@@ -87,7 +87,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
               />
               <span class="calc-box" aria-hidden="true"></span>
               <span class="calc-name">
-                {locale === 'ru' ? it.name_ru : it.name_en}
+                <span class="item-name">{locale === 'ru' ? it.name_ru : it.name_en}</span>
                 <em>{locale === 'ru' ? it.time_ru : it.time_en}</em>
                 {it.slug === 'subscription' && <em>{locale === 'ru'
                   ? 'Часы дежурства инженера и время реакции согласуются отдельно.'
@@ -109,8 +109,9 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
           <p>{dict.servicesPage.custom.text}</p>
         </div>
         <a href={customLink} class="btn-ghost btn">{dict.servicesPage.custom.btn}</a>
-      </div>
-    </div>
+       </div>
+       <a class="quote-jump" hidden href="#quote-summary">{locale === 'ru' ? 'К выбранным услугам' : 'Review selection'} (<span>0</span>)</a>
+     </div>
 
     <aside
       id="quote-summary"
@@ -124,6 +125,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     >
       <h3>{locale === 'ru' ? 'Ваша смета' : 'Your estimate'}</h3>
       <div class="calc-count" aria-live="polite">{calc.countLabel} <b id="calc-count">0</b></div>
+      <ul class="quote-items"></ul>
       <div class="calc-line" id="calc-items" hidden>
         <span>{calc.itemsSumLabel}</span>
         <b id="calc-items-sum">—</b>
@@ -153,7 +155,6 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       <a class="link-more" href={localeUrl(locale, 'offer/')}>{locale === 'ru' ? 'Цены и условия оферты' : 'Prices and quotation terms'}</a>
     </aside>
   </div>
-  <a class="quote-jump" hidden href="#quote-summary">{locale === 'ru' ? 'К выбранным услугам' : 'Review selection'} (<span>0</span>)</a>
 </section>
 
 <script>
@@ -180,6 +181,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     const pkgs = [...root.querySelectorAll<HTMLButtonElement>('.pkg')];
     const boxByCode = new Map(boxes.map((b) => [b.dataset.code ?? '', b]));
     const jump = root.querySelector<HTMLAnchorElement>('.quote-jump')!;
+    const selectedList = summary.querySelector<HTMLUListElement>('.quote-items')!;
 
     const fmtRub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
     const fmtUsd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -189,9 +191,13 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       let monthly = 0;
       let codes = '';
       let count = 0;
+      selectedList.replaceChildren();
       boxes.forEach((b) => {
         if (!b.checked) return;
         count++;
+        const line = document.createElement('li');
+        line.textContent = b.labels?.[0]?.querySelector('.item-name')?.textContent ?? '';
+        selectedList.append(line);
         codes += b.dataset.code ?? '';
         const p = Number(b.dataset.amount) || 0;
         if (b.dataset.monthly) monthly += p;

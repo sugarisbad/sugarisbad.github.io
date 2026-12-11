@@ -80,6 +80,8 @@ html { scroll-padding-top:86px; }
 .pkg { background:var(--panel); border:1px solid var(--line); border-radius:6px; }
 .calc-summary { border-top:4px solid var(--accent); }
 .calc-summary h3 { margin:0 0 .5em; font-size:1.6rem; }
+.quote-items { margin:0 0 1rem; padding-left:1.2rem; max-height:10rem; overflow:auto; }
+.quote-items:empty { display:none; }
 .calc-group-title { font:650 1.16rem/1.35 var(--font-body); text-transform:none; letter-spacing:0; color:var(--text); }
 .quote-jump, .article-outline { display:none; }
 .case-main p, .faq-item .a p, .legal article p { max-width:68ch; }
