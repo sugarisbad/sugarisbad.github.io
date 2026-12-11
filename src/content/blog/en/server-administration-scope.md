@@ -18,12 +18,16 @@ Give the supplier a short inventory. Two machines might serve one application, w
 
 ## Put acceptance criteria in the quote
 
+<div class="article-table" role="region" aria-label="Work scope and acceptance checks" tabindex="0">
+
 | Item | Agree before purchase | Evidence to ask for |
 |---|---|---|
 | Linux updates | Who approves reboots and incompatible packages? | Change record and an application check after the update |
 | Monitoring | Which signals are urgent and who receives them after hours? | A test alert reaches someone who can explain the next action |
 | Backups | What is copied, who holds the key and who pays for storage? | A database opened in an isolated environment after a restore |
 | Incident response | Coverage hours, acknowledgement target and included effort | Incident opened, actions taken and outcome recorded |
+
+</div>
 
 An hour to acknowledge an incident is different from an hour to restore service. An engineer might respond immediately and still have to wait for the hosting provider to replace a failed disk. Agree on who contacts the provider and who updates the application owner.
 

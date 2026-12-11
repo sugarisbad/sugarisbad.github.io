@@ -166,6 +166,14 @@ try {
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;
     });
     if (wide) overflow.push(path);
+    for (const table of await check.locator('.article table').all()) {
+      const readable = await table.evaluate(el => {
+        const frame = el.closest('.article-table');
+        return frame?.tabIndex === 0 && getComputedStyle(frame).overflowX === 'auto' &&
+          Array.from(el.rows[0].cells).every(cell => cell.clientWidth >= 145);
+      });
+      if (!readable) throw new Error(`Table too narrow or unreachable on ${path}`);
+    }
   }
   if (overflow.length) throw new Error(`Overflow at 320px: ${overflow.join(', ')}`);
   await check.goto(origin + '/services/#price-mail');

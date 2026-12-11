@@ -43,9 +43,6 @@ const providers = {
 } as Record<string, [string, string]>;
 ---
 <Legal {locale} {title} {description} path="privacy/">
-  <nav aria-label={ru ? 'Разделы политики' : 'Policy sections'}>
-    <ul>{sections.map(([id, heading]) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
-  </nav>
   <details><summary>{ru ? 'Разделы политики' : 'Policy sections'}</summary>
     <ul>{sections.map(([id, heading]) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
   </details>

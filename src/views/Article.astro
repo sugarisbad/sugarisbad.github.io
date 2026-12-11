@@ -65,13 +65,13 @@ const postingLd = {
   <section class="article-hero">
     <div class="wrap">
       <a class="article-back fx" href={p('blog/')}>{dict.blogPage.back}</a>
+      <h1 class="fx-1" set:html={entry.data.titleHtml ?? entry.data.title} />
+      <p class="lead fx-2">{entry.data.description}</p>
       <div class="article-meta fx">
         {entry.data.tags.map((tag) => <span class="badge">{tag.toUpperCase()}</span>)}
         <span class="date">{longDate(entry.data.pubDate)} · {entry.data.minutes} {dict.blogPage.minRead}</span>
         {entry.data.updatedDate && <span class="date">{locale === 'ru' ? 'Обновлено' : 'Updated'}: {longDate(entry.data.updatedDate)}</span>}
       </div>
-      <h1 class="fx-1" set:html={entry.data.titleHtml ?? entry.data.title} />
-      <p class="lead fx-2">{entry.data.description}</p>
     </div>
   </section>
 

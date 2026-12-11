@@ -29,7 +29,7 @@ const service = {
 <Base title={`${copy.title} — OPSMITH`} description={copy.description} locale={locale} path={path}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(service)} />
   <Header locale={locale} path={path} active="services" />
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1" class="reading-page">
     <section class="hero-page">
       <div class="wrap">
         <a class="link-more" href={p('services/')}>← {t(locale).nav.services}</a>

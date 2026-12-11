@@ -11,7 +11,7 @@ const path = `cases/${entry.id.split('/')[1]}/`;
 ---
 <Base title={`${entry.data.title} — OPSMITH`} description={entry.data.description} {locale} {path}>
   <Header {locale} {path} active="cases" />
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" tabindex="-1" class="reading-page">
     <section class="hero-page"><div class="wrap">
       <a class="link-more" href={localeUrl(locale, 'cases/')}>{locale === 'ru' ? 'Все кейсы' : 'All case studies'}</a>
       <h1 class="h1">{entry.data.title}</h1>

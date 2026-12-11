@@ -18,12 +18,16 @@ For an existing installation, bring one incident you want explained. When did th
 
 ## Split the estimate into decisions
 
+<div class="article-table" role="region" aria-label="Project scope and questions for the supplier" tabindex="0">
+
 | Work | Ask the supplier |
 |---|---|
 | Cluster and nodes | Who operates the control plane, upgrades the cluster and pays for hosts? |
 | Application migration | Who supplies images, manifests, secrets and the route for user traffic? |
 | Data | Where does the database live, who backs it up and who tests a restore? |
 | Operations | Who receives an alert, and can that person restore the last working release? |
+
+</div>
 
 Our [Kubernetes service page](/en/services/kubernetes/) gives separate prices for setting up a cluster and auditing an existing one. Both cover engineering work. Obtain the recurring node and storage costs from the infrastructure provider. Quote application migration and GitOps after reviewing the repositories and environments.
 

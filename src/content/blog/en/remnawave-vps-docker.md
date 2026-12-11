@@ -17,11 +17,15 @@ For the panel, the [project recommends](https://github.com/remnawave/panel/blob/
 
 Point the panel domain’s `A` record at the first VPS. If you publish an `AAAA` record, make sure its IPv6 address reaches the same machine. Replace `panel.example.com` throughout with your domain.
 
+<div class="article-table" role="region" aria-label="Panel and node port access" tabindex="0">
+
 | Destination | Allow inbound TCP from |
 | --- | --- |
 | Panel host, ports 80 and 443 | The internet, so Caddy can obtain a certificate and serve HTTPS |
 | SSH port on either host | Your administration IP |
 | Node management port chosen in the panel | The panel server’s outbound IP only |
+
+</div>
 
 Leave ports 3000, 3001 and 6767 closed in the provider firewall. On each VPS, run `docker info` to check the daemon is reachable and `docker compose version` to check the plugin is installed.
 
