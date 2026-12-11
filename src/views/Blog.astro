@@ -38,6 +38,7 @@ const slugOf = (id: string) => id.split('/')[1];
 
 <Base title={dict.blogPage.title} description={dict.blogPage.desc} locale={locale} path="blog/" bg="page" ogImage={`/og/blog${locale === 'en' ? '-en' : ''}.jpg`}>
   <Header locale={locale} path="blog/" active="blog" cta="contact" />
+  <main id="main-content" tabindex="-1">
 
   <section class="blog-hero">
     <div class="wrap blog-hero-row">
@@ -76,7 +77,7 @@ const slugOf = (id: string) => id.split('/')[1];
     <div class="wrap">
       <div class="blog-cats" role="group">
         {dict.blogPage.cats.map((c, i) => (
-          <button class={`chip${i === 0 ? ' active' : ''}`} data-cat={c.id}>{c.label}</button>
+          <button class={`chip${i === 0 ? ' active' : ''}`} aria-pressed={i === 0 ? 'true' : 'false'} data-cat={c.id}>{c.label}</button>
         ))}
       </div>
       <div class="post-rows">
@@ -93,7 +94,7 @@ const slugOf = (id: string) => id.split('/')[1];
         ))}
       </div>
       <div class="blog-foot">
-        <span id="post-count" data-forms={dict.blogPage.countForms.join('|')}>
+        <span id="post-count" aria-live="polite" data-forms={dict.blogPage.countForms.join('|')}>
           {posts.length} {dict.blogPage.countForms[posts.length === 1 ? 0 : posts.length < 5 ? 1 : 2]}
         </span>
         <a href={rssHref}>{dict.blogPage.rssSubscribe}</a>
@@ -113,6 +114,7 @@ const slugOf = (id: string) => id.split('/')[1];
     </div>
   </section>
 
+  </main>
   <Footer locale={locale} />
 </Base>
 
@@ -127,7 +129,10 @@ const slugOf = (id: string) => id.split('/')[1];
   chips.forEach((chip) =>
     chip.addEventListener('click', () => {
       const cat = chip.dataset.cat ?? 'all';
-      chips.forEach((c) => c.classList.toggle('active', c === chip));
+      chips.forEach((c) => {
+        c.classList.toggle('active', c === chip);
+        c.setAttribute('aria-pressed', String(c === chip));
+      });
       let shown = 0;
       rows.forEach((row) => {
         const show = cat === 'all' || row.dataset.cat === cat;

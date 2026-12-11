@@ -15,7 +15,7 @@ const { locale, path, title, description } = Astro.props;
 ---
 <Base title={`${title} — ${brand}`} description={description} locale={locale} path={path}>
   <Header locale={locale} path={path} />
-  <main class="legal">
+  <main id="main-content" tabindex="-1" class="legal">
     <div class="hero-page"><div class="wrap">
       <span class="kicker">OPSMITH / {locale === 'ru' ? 'Документы' : 'Legal'}</span>
       <h1 class="h1">{title}</h1>

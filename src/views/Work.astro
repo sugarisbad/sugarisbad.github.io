@@ -53,6 +53,7 @@ const ctaButtons =
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqLd)} />
 
   <Header locale={locale} path="work/" active="work" cta={locale === 'ru' ? 'contact' : 'call'} />
+  <main id="main-content" tabindex="-1">
 
   <section class="hero-page">
     <div class="wrap">
@@ -129,5 +130,6 @@ const ctaButtons =
     </div>
   </section>
 
+  </main>
   <Footer locale={locale} />
 </Base>

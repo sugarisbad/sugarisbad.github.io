@@ -21,6 +21,7 @@ const ctaHref = cta === 'call' ? contacts.calendlyUrl : path ? `${p('')}#contact
 const ctaLabel = cta === 'call' ? dict.nav.call : dict.nav.contact;
 ---
 
+<a class="skip-nav" href="#main-content">{locale === 'ru' ? 'Перейти к содержанию' : 'Skip to content'}</a>
 <header>
   <div class="wrap nav">
     <a class="brand" href={p('')}><LogoMark size={20} />{brand}</a>
@@ -67,7 +68,10 @@ const ctaLabel = cta === 'call' ? dict.nav.call : dict.nav.contact;
       if ((e.target as HTMLElement).closest('a')) setOpen(false);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !menu.hidden) setOpen(false);
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        burger.focus();
+      }
     });
     document.addEventListener('click', (e) => {
       if (!menu.hidden && !(e.target as HTMLElement).closest('header')) setOpen(false);

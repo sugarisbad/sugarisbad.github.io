@@ -28,7 +28,7 @@ const steps = ru ? [
 ---
 <Base title={`${title} — OPSMITH`} description={description} path={path} locale={locale}>
   <Header path={path} locale={locale} active="cases" />
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero-page">
       <div class="wrap">
         <a class="link-more" href={p('cases/')}>← {t(locale).nav.cases}</a>

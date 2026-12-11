@@ -7,7 +7,6 @@ import Contact from '../components/Contact.astro';
 import RecoveryDrawing from '../components/RecoveryDrawing.astro';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
-import { incidentFreeSince, daysSince, formatDays } from '../data/uptime';
 
 interface Props {
   locale?: Locale;
@@ -28,6 +27,7 @@ const tasks = [
 
 <Base title={dict.home.title} description={dict.home.desc} locale={locale} path="" bg="home">
   <Header locale={locale} path="" cta="contact" />
+  <main id="main-content" tabindex="-1">
 
   <section class="hero-home">
     <div class="wrap hero-grid">
@@ -42,22 +42,7 @@ const tasks = [
       <RecoveryDrawing locale={locale} />
     </div>
     <div class="wrap">
-      <details class="home-status"><summary>{ru ? 'Показатели инфраструктуры' : 'Infrastructure metrics'}</summary>
-      <div class="status-panel">
-        <div class="status-head">{dict.home.status.head} <span class="status-dot"></span></div>
-        {dict.home.status.rows.map((r) => (
-          <div class="status-row"><span>{r.name}</span><b class={r.tone}>{r.value}</b></div>
-        ))}
-        {dict.home.status.foot.map((r, i) => (
-          <div class={`status-row${i === 0 ? ' status-sep' : ''}`}><span>{r.name}</span><b class="text">{r.value}</b></div>
-        ))}
-        <div class="status-row">
-          <span>{dict.home.status.incidentFree}</span>
-          <b class="text" data-uptime-since={incidentFreeSince} data-uptime-locale={locale}>
-            {formatDays(daysSince(incidentFreeSince), locale)}
-          </b>
-        </div>
-      </div>
+      <details class="home-status"><summary>{ru ? 'Цифры из наших проектов' : 'Figures from our projects'}</summary>
       <div class="stats fx-5">
         {dict.home.stats.map((s) => (
           <div class="stat">
@@ -120,19 +105,6 @@ const tasks = [
 
   <Contact locale={locale} source="src-home" />
 
+  </main>
   <Footer locale={locale} />
 </Base>
-
-<script>
-  // Живой счётчик «без инцидентов»: в HTML — значение на момент сборки, здесь
-  // пересчитываем по локальной дате посетителя, чтобы число росло каждый день
-  // без передеплоя (и переваливало границу суток в открытой вкладке).
-  import { daysSince, formatDays } from '../data/uptime';
-  const updateUptime = () => {
-    document.querySelectorAll<HTMLElement>('[data-uptime-since]').forEach((el) => {
-      el.textContent = formatDays(daysSince(el.dataset.uptimeSince ?? ''), el.dataset.uptimeLocale === 'en' ? 'en' : 'ru');
-    });
-  };
-  updateUptime();
-  setInterval(updateUptime, 60_000);
-</script>

@@ -61,6 +61,10 @@ h1 em, h2 em { font-style: normal; color: inherit; }
   --accent:#90dfcb; --accent-dim:#20463f; --line:#365954; --line2:#698e87; --btn-bg:#90dfcb;
 }
 html { scroll-padding-top:86px; }
+.skip-nav { position:fixed; z-index:110; top:8px; left:16px; transform:translateY(-160%); padding:10px 18px; background:var(--btn-bg); color:var(--btn-fg); border-radius:4px; }
+.skip-nav:focus { transform:none; }
+main:focus { outline:none; }
+.nav-links a, .mobile-menu a, button, summary { touch-action:manipulation; }
 .hero-home { padding-bottom:clamp(30px,4vw,60px); }
 .hero-home h1 { font-size:clamp(2.45rem,4.9vw,4.5rem); }
 .hero-home .lead, .hero-page .lead, .hero-services .lead { line-height:1.65; }
@@ -82,6 +86,7 @@ html { scroll-padding-top:86px; }
 .calc-summary h3 { margin:0 0 .5em; font-size:1.6rem; }
 .quote-items { margin:0 0 1rem; padding-left:1.2rem; max-height:10rem; overflow:auto; }
 .quote-items:empty { display:none; }
+.quote-email { display:block; width:fit-content; margin:12px auto; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
 .calc-group-title { font:650 1.16rem/1.35 var(--font-body); text-transform:none; letter-spacing:0; color:var(--text); }
 .quote-jump, .article-outline { display:none; }
 .case-main p, .faq-item .a p, .legal article p { max-width:68ch; }

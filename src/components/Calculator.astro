@@ -150,6 +150,9 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
         data-empty={calc.btnEmpty}
       >{calc.btnEmpty}</a>
       <a href={contacts.calendlyUrl} class="calc-call">{calc.btnCall}</a>
+      <a class="quote-email" href={`mailto:${contacts.email}`} data-address={contacts.email}>
+        {locale === 'ru' ? 'Запросить смету по почте' : 'Request a quote by email'}
+      </a>
       <PrivacyLink locale={locale} />
       <p class="calc-note">{calc.note}</p>
       <a class="link-more" href={localeUrl(locale, 'offer/')}>{locale === 'ru' ? 'Цены и условия оферты' : 'Prices and quotation terms'}</a>
@@ -182,6 +185,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     const boxByCode = new Map(boxes.map((b) => [b.dataset.code ?? '', b]));
     const jump = root.querySelector<HTMLAnchorElement>('.quote-jump')!;
     const selectedList = summary.querySelector<HTMLUListElement>('.quote-items')!;
+    const email = summary.querySelector<HTMLAnchorElement>('.quote-email')!;
 
     const fmtRub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
     const fmtUsd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -217,6 +221,10 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       countEl.textContent = String(count);
       jump.hidden = count === 0;
       jump.querySelector('span')!.textContent = String(count);
+      const subject = locale === 'ru' ? 'Смета на услуги OPSMITH' : 'OPSMITH quote request';
+      const work = Array.from(selectedList.children, line => line.textContent).join('\n');
+      const prompt = locale === 'ru' ? 'Что нужно настроить:' : 'What we need:';
+      email.href = `mailto:${email.dataset.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${prompt}\n${work}`)}`;
       itemsRow.hidden = combo === 0 || itemsSum === 0;
       itemsEl.textContent = fmt(itemsSum);
       // без fromPrefix: подпись строки уже говорит «ИТОГО, ОТ»

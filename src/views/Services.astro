@@ -30,6 +30,7 @@ const offersLd = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(offersLd)} />
 
   <Header locale={locale} path="services/" active="services" cta="call" />
+  <main id="main-content" tabindex="-1">
 
   <section class="hero-services">
     <div class="wrap">
@@ -89,6 +90,7 @@ const offersLd = {
       </div>
     </section>
   )}
+  </main>
   <Footer locale={locale} flush />
 </Base>
 

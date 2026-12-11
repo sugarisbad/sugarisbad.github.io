@@ -59,6 +59,7 @@ const postingLd = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(postingLd)} />
 
   <Header locale={locale} path={`blog/${slug}/`} active="blog" cta="contact" />
+  <main id="main-content" tabindex="-1">
 
   <section class="article-hero">
     <div class="wrap">
@@ -122,5 +123,6 @@ const postingLd = {
     </div>
   </section>
 
+  </main>
   <Footer locale={locale} flush />
 </Base>

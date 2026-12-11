@@ -129,6 +129,10 @@ try {
       await capture('services-hero', 'Услуги — первый экран и переходы к заказу');
       await capture('services-details', 'Услуги — новые описания', page.locator('#directions'));
       await page.locator('#price-monitoring').click();
+      const email = new URL(await page.locator('.quote-email').getAttribute('href'));
+      if (email.pathname !== 'contact@opsmith.ru' || !email.searchParams.get('body')?.includes('Telegram')) {
+        throw new Error('Email quote is missing the selected monitoring service');
+      }
       if (!new URL(await page.locator('#calc-send').getAttribute('href')).searchParams.get('start')?.includes('calc-t')) {
         throw new Error('Monitoring selection missing from Telegram enquiry');
       }
