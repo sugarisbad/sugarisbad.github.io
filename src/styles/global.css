@@ -1,65 +1,20 @@
-/* ─────────────────────────────────────────────────────────────────────────
-   OPSMITH — стиль «Monolith»: люкс-минимализм, острые углы, шампань-акцент.
-   Тема выбирается по местному времени клиента (скрипт в Base.astro ставит
-   data-theme на <html>: 07–19 — light, иначе dark), всё на CSS-переменных.
-   Без JS работает запасной вариант по prefers-color-scheme.
-   Дизайн-референсы: design_handoff_opsmith/*.dc.html
-   ───────────────────────────────────────────────────────────────────────── */
-
-/* Шрифты подключаются в Base.astro из @fontsource-variable (self-hosted). */
-
+/* Blueprint surfaces follow the existing daylight/night schedule. */
 :root {
-  color-scheme: dark;
-  --bg: #0b0b0d;
-  --panel: rgba(17, 17, 20, 0.72);
-  --line: rgba(216, 201, 163, 0.14);
-  --line2: rgba(216, 201, 163, 0.34);
-  --text: #f2ede1;
-  --muted: #8a8578;
-  --accent: #d8c9a3;
-  --accent-dim: rgba(216, 201, 163, 0.08);
-  --ok: #7fd4a8;
-  --btn-bg: #d8c9a3;
-  --btn-fg: #0b0b0d;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --font-head: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
-  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
-}
-:root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f5f2ea;
-  --panel: rgba(251, 249, 244, 0.78);
-  --line: rgba(110, 102, 80, 0.18);
-  --line2: rgba(110, 102, 80, 0.4);
-  --text: #17150f;
-  --muted: #6e6650;
-  --accent: #9b8a5c;
-  --accent-dim: rgba(155, 138, 92, 0.08);
-  --ok: #2c9e68;
-  --btn-bg: #17150f;
-  --btn-fg: #f5f2ea;
+  --bg: #edf3f5; --panel: #fff; --text: #142b38; --muted: #455f70;
+  --accent: #1759a6; --accent-dim: #deebf4; --ok: #17624e;
+  --line: #c3d3dc; --line2: #819aa9; --btn-bg: #1759a6; --btn-fg: white;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --font-body: 'Manrope Variable', system-ui, sans-serif;
+  --font-head: var(--font-body);
+  --font-mono: 'JetBrains Mono Variable', monospace;
 }
-/* Без JS data-theme не выставится — тогда уважаем системную светлую тему.
-   Держать список переменных в синхроне с блоком выше. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --bg: #f5f2ea;
-    --panel: rgba(251, 249, 244, 0.78);
-    --line: rgba(110, 102, 80, 0.18);
-    --line2: rgba(110, 102, 80, 0.4);
-    --text: #17150f;
-    --muted: #6e6650;
-    --accent: #9b8a5c;
-    --accent-dim: rgba(155, 138, 92, 0.08);
-    --ok: #2c9e68;
-    --btn-bg: #17150f;
-    --btn-fg: #f5f2ea;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #102535; --panel: #173347; --text: #eef6fb; --muted: #afc5d2;
+  --accent: #97ccff; --accent-dim: #203f56; --ok: #8cddc2;
+  --line: #375268; --line2: #688398; --btn-bg: #97ccff; --btn-fg: #102535;
 }
-
-/* ── База ── */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {

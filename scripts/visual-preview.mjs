@@ -113,6 +113,8 @@ try {
 
       await visit('/');
       await capture('home-hero', 'Главная — первый экран');
+      await page.locator('.drawing input').check();
+      await capture('home-failover', 'Восстановление после сбоя', page.locator('.drawing'));
       await capture('home-services', 'Главная — направления DevOps', page.locator('.section').first());
       await capture('home-cases', 'Главная — результаты проектов', page.locator('#selected-cases'));
 

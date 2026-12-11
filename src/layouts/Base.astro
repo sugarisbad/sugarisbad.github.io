@@ -2,8 +2,8 @@
 // Шрифты — self-hosted (Fontsource): без запросов к Google CDN на критическом пути.
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import '../styles/global.css';
+import '../styles/blueprint.css';
 import Analytics from '../components/Analytics.astro';
 import { brand, contacts } from '../data/site';
 import { t, localeUrl, type Locale } from '../i18n';
@@ -21,7 +21,7 @@ interface Props {
   /** OG-превью страницы (путь от корня). Не задано — общий /og.jpg. */
   ogImage?: string;
 }
-const { title, description, locale = 'ru', path = '', noindex = false, bg = 'page', ogImage: ogPath } = Astro.props;
+const { title, description, locale = 'ru', path = '', noindex = false, ogImage: ogPath } = Astro.props;
 const dict = t(locale);
 
 const site = (Astro.site?.href ?? 'https://opsmith.ru/').replace(/\/$/, '');
@@ -78,7 +78,7 @@ const breadcrumbLd =
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="theme-color" content="#102535" />
     <!-- Тема — по местному времени посетителя: 07–19 светлая, иначе тёмная.
          Скрипт инлайновый и стоит до контента, чтобы не было мигания темы. -->
     <script is:inline>
@@ -90,7 +90,7 @@ const breadcrumbLd =
           if (document.documentElement.getAttribute('data-theme') === theme) return;
           document.documentElement.setAttribute('data-theme', theme);
           meta = meta || document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f2ea' : '#0b0b0d');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#edf3f5' : '#102535');
         }
         applyTheme();
         // Вкладка может жить сутками — проверяем границу дня раз в минуту.
@@ -150,52 +150,6 @@ const breadcrumbLd =
     <slot name="head" />
   </head>
   <body>
-    <!-- Фоновая анимация: кривые Безье + вертикальные волосяные линии -->
-    <div class="bg" aria-hidden="true">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <path
-          d="M -60 620 C 330 570 560 680 930 600 S 1400 500 1560 550"
-          fill="none"
-          stroke="var(--accent)"
-          stroke-width="1"
-          opacity={bg === 'home' ? '.3' : bg === 'services' ? '.22' : '.26'}
-          stroke-dasharray="800"
-          style="animation:lineflow 12s linear infinite"
-        />
-        {bg === 'home' && (
-          <path
-            d="M -60 680 C 400 640 660 730 1010 660 S 1420 570 1560 610"
-            fill="none"
-            stroke="var(--muted)"
-            stroke-width="1"
-            opacity=".18"
-            stroke-dasharray="800"
-            style="animation:lineflow 16s linear infinite"
-          />
-        )}
-        {bg !== 'services' && (
-          <path
-            d="M -60 200 C 360 240 640 150 980 210 S 1420 290 1560 250"
-            fill="none"
-            stroke="var(--muted)"
-            stroke-width="1"
-            opacity=".12"
-            stroke-dasharray="800"
-            style="animation:lineflow 20s linear infinite"
-          />
-        )}
-        {bg === 'home' && (
-          <>
-            <circle cx="930" cy="600" r="3" fill="var(--accent)" opacity=".85" />
-            <circle cx="560" cy="655" r="2.5" fill="var(--accent)" opacity=".45" />
-            <circle cx="980" cy="210" r="2.5" fill="var(--accent)" opacity=".4" />
-          </>
-        )}
-      </svg>
-      <div class="bg-cols"></div>
-      {bg === 'home' && <div class="bg-spot"></div>}
-    </div>
-
     <div class="page">
       <slot />
     </div>

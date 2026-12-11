@@ -1,0 +1,53 @@
+---
+import { localeUrl, type Locale } from '../i18n';
+const { locale } = Astro.props as { locale: Locale };
+const ru = locale === 'ru';
+---
+<figure class="drawing">
+  <figcaption><span>OPSMITH / INFRA</span><span>FIG. 02</span></figcaption>
+  <h2>{ru ? 'Маршрут трафика' : 'Traffic routing'}</h2>
+  <label class="switch"><input type="checkbox" />{ru ? 'Смоделировать сбой' : 'Simulate failure'}</label>
+  <svg viewBox="0 0 490 215" aria-hidden="true">
+    <defs>
+      <g id="rack">
+        {[32,16,0].map(y => <g transform={`translate(0 ${y})`}>
+          <path d="M0 0 48 -25 99 0 51 27Z" fill="currentColor" fill-opacity=".2"/>
+          <path d="M0 0 51 27 99 0V12L51 40 0 13Z" fill="#123b66"/>
+          <path d="M51 27v13M8 9l13 7m4 2 6 3m33 5 15-8" />
+        </g>)}
+      </g>
+    </defs>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+      <path d="M37 124 114 163 219 109" stroke="currentColor" class="primary-route"/>
+      <path d="M114 163 175 193 353 103" fill="none" stroke="currentColor" class="replacement"/>
+      <circle cx="37" cy="124" r="6" fill="#153a60" stroke="currentColor"/>
+      <circle cx="114" cy="163" r="4" fill="currentColor"/>
+      <g transform="translate(172 57)" stroke="currentColor" class="primary-route"><use href="#rack"/></g>
+      <g transform="translate(308 45)" stroke="currentColor" class="replacement"><use href="#rack"/></g>
+    </g>
+    <g fill="currentColor" font-size="13" font-family="monospace">
+      <text x="20" y="106">DNS</text><text x="182" y="20">VPS / 01</text><text x="318" y="14">VPS / 02</text>
+    </g>
+  </svg>
+  <div class="drawing-note">
+    <span class="normal">{ru ? 'Штатный режим. Запросы идут на основной сервер.' : 'Normal operation. Requests go to the primary server.'}</span>
+    <span class="failure">{ru ? 'Первый VPS недоступен. Автоматика развернула новый сервер и переключила трафик.' : 'The primary VPS is down. Automation provisioned a replacement and switched traffic.'}</span>
+    <a href={localeUrl(locale, 'cases/vps-recovery/')}>{ru ? 'Разбор восстановления' : 'Read the recovery case'}</a>
+  </div>
+</figure>
+<style>
+  .drawing { position:relative; margin:0; padding:20px 24px 0; background-color:#153a60; color:#e0f2ff; background-image:linear-gradient(#98caec15 1px,transparent 1px),linear-gradient(90deg,#98caec15 1px,transparent 1px); background-size:18px 18px; border:1px solid #507597; }
+  figcaption { display:flex; justify-content:space-between; color:#bcdaed; font:12px var(--font-mono); letter-spacing:.07em; }
+  h2 { margin:16px 0 6px; font-size:clamp(1.4rem,2vw,1.8rem); letter-spacing:-.03em; }
+  .switch { display:inline-flex; align-items:center; gap:9px; cursor:pointer; font-size:.87rem; }
+  input { width:18px; height:18px; accent-color:#a5dcff; }
+  svg { display:block; width:100%; margin:18px auto 4px; }
+  .replacement { opacity:.34; stroke-dasharray:4 3; }
+  .failure { display:none; }
+  .drawing:has(input:checked) .normal { display:none; }
+  .drawing:has(input:checked) .failure { display:block; }
+  .drawing:has(input:checked) .primary-route { color:#ffb7a8; stroke-dasharray:4 3; }
+  .drawing:has(input:checked) .replacement { opacity:1; stroke-dasharray:none; }
+  .drawing-note { display:grid; gap:8px; background:#103252; margin:0 -24px; padding:14px 24px; border-top:1px solid #557695; font-size:.85rem; }
+  a { text-decoration:underline; text-underline-offset:3px; width:fit-content; }
+</style>

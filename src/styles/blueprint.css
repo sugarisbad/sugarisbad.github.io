@@ -1,0 +1,52 @@
+/* Navigation, reading surfaces and the service catalogue share the drawing's ink and paper. */
+.brand { letter-spacing: -.055em; font-size: 1.34rem; }
+.brand-mark { width: 28px; height: 28px; }
+.nav-cta, .btn-primary { background: var(--btn-bg); color: var(--btn-fg); border-color: transparent; }
+.btn, .nav-cta, .calc-send { border-radius: 5px; letter-spacing: 0; }
+.nav-link.active { border-bottom: 2px solid var(--accent); }
+.kicker { text-transform: none; letter-spacing: .035em; font-weight: 600; }
+.hero-home .kicker { margin-bottom: 20px; }
+h1, h2, h3 { font-weight: 650; }
+h1 em, h2 em { font-style: normal; color: inherit; }
+.hero-home h1, .h1 { font-weight: 720; letter-spacing: -.056em; text-wrap: balance; }
+.hero-home { padding: clamp(40px, 6vw, 90px) 0 24px; }
+.hero-home h1 { font-size: clamp(2.7rem, 5.3vw, 5rem); }
+.hero-home .lead { max-width: 44ch; margin-bottom: 30px; }
+.home-status { margin-top: 28px; font-size: .85rem; color: var(--muted); }
+.home-status summary { width: fit-content; cursor: pointer; }
+.home-status .status-panel { max-width: 38rem; margin-top: 16px; }
+.home-status .stats { margin: 16px 0; }
+.section, .principles-sec { padding-block: clamp(44px, 6vw, 84px); }
+.svc-head, .sec-head-row { margin-bottom: 32px; }
+.svc-row, .post-row, .step { background: var(--panel); padding-inline: clamp(14px, 2vw, 28px); }
+.svc-row h3 { font-weight: 650; }
+.svc-row .num { color: var(--accent); }
+.tiles, .case-list { background: transparent; gap: 14px; border: 0; }
+.tile, .case, .principle, .calc-summary, .featured-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+.case-side { background: var(--accent-dim); }
+.case-num, .step-num, .calc-price { color: var(--accent); }
+.tag, .badge, .chip { border-radius: 4px; letter-spacing: 0; }
+.article-body { line-height: 1.8; }
+.hero-page, .hero-services, .blog-hero {
+  background-color: var(--panel);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(42px, 6vw, 84px);
+  margin-bottom: clamp(26px, 4vw, 58px);
+}
+.hero-page .kicker, .hero-services .kicker, .blog-hero .kicker { margin-bottom: 16px; }
+.calc-group-title { border-left: 3px solid var(--accent); padding-left: 12px; }
+.calc-item { background: var(--panel); padding-inline: 12px; }
+.contact-sec, .cta-sec { background: var(--accent-dim); padding-block: clamp(44px, 6vw, 80px); }
+.contact-sec + footer, .cta-sec + footer { margin-top: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fx, .fx-1, .fx-2, .fx-3, .fx-4, .fx-5, .status-dot { animation: none; }
+@media (min-width: 921px) {
+  .hero-grid { grid-template-columns: 1.04fr 1fr; gap: clamp(32px, 5vw, 76px); }
+  .svc-row { grid-template-columns: 100px 1fr 1fr 24px; }
+}
+@media (max-width: 920px) {
+  .hero-grid { gap: 26px; }
+  .hero-home .lead { margin-bottom: 22px; }
+}
