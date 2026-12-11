@@ -69,9 +69,8 @@ const ctaButtons =
         {dict.workPage.steps.map((s) => (
           <div class="step">
             <span class="step-num">{s.num}</span>
-            <h3>{s.title}</h3>
+            <div><h3>{s.title}</h3><span class="step-out">{s.output}</span></div>
             <p>{s.text}</p>
-            <span class="step-out">→ {s.output}</span>
           </div>
         ))}
       </div>

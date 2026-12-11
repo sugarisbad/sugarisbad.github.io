@@ -82,22 +82,33 @@ const breadcrumbLd =
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f5f2ea" />
-    <!-- Тема — по местному времени посетителя: 07–19 светлая, иначе тёмная.
-         Скрипт инлайновый и стоит до контента, чтобы не было мигания темы. -->
     <script is:inline>
-      (function () {
-        var meta;
-        function applyTheme() {
-          var h = new Date().getHours();
-          var theme = h >= 7 && h < 19 ? 'light' : 'dark';
-          if (document.documentElement.getAttribute('data-theme') === theme) return;
-          document.documentElement.setAttribute('data-theme', theme);
-          meta = meta || document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f2ea' : '#171718');
+      (() => {
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const key = 'opsmith-theme';
+        let preference = 'system';
+        function read() {
+          try { preference = localStorage.getItem(key) || 'system'; } catch {}
         }
-        applyTheme();
-        // Вкладка может жить сутками — проверяем границу дня раз в минуту.
-        setInterval(applyTheme, 60000);
+        function apply() {
+          const theme = ['light', 'dark'].includes(preference) ? preference : system.matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f2ea' : '#171718';
+          const picker = document.getElementById('site-theme');
+          if (picker) picker.value = preference;
+        }
+        read();
+        apply();
+        system.addEventListener('change', apply);
+        document.addEventListener('DOMContentLoaded', apply);
+        addEventListener('pageshow', () => { read(); apply(); });
+        addEventListener('storage', event => { if (event.key === key || event.key === null) { read(); apply(); } });
+        document.addEventListener('change', event => {
+          if (event.target.id !== 'site-theme') return;
+          preference = event.target.value;
+          try { localStorage.setItem(key, preference); } catch {}
+          apply();
+        });
       })();
     </script>
     {noindex ? (

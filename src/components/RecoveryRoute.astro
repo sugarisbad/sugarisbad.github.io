@@ -1,0 +1,72 @@
+---
+import { localeUrl, type Locale } from '../i18n';
+const { locale } = Astro.props as { locale: Locale };
+const ru = locale === 'ru';
+---
+<figure class="recovery-route">
+  <figcaption>
+    <span>{ru ? 'Из практики OPSMITH' : 'An OPSMITH case study'}</span>
+    <h2>{ru ? 'Как сайт возвращается после сбоя' : 'How a site comes back online'}</h2>
+  </figcaption>
+  <svg viewBox="0 0 440 114" aria-hidden="true" focusable="false">
+    <g class="wires" fill="none">
+      <path d="M0 78H66L90 54H306L330 78H440M0 88H71L95 64H300L324 88H440"/>
+      <path d="M0 34H98L128 4H204M328 54L366 16H440"/>
+    </g>
+    <path class="route-line" d="M0 68H60L84 44H310L334 68H440" fill="none"/>
+    <g class="devices">
+      <circle cx="60" cy="68" r="15"/><path d="M52 68h4l3-6 3 12 3-6h4"/>
+      <rect x="197" y="22" width="46" height="44" rx="5"/>
+      <path d="M205 34h30m-30 10h30m-30 10h30"/>
+      <circle cx="374" cy="68" r="15"/><path d="m367 68 5 5 10-11"/>
+    </g>
+    <circle class="signal" r="3.5"/>
+  </svg>
+  <ol>
+    <li>{ru ? 'Мониторинг заметил сбой' : 'Monitoring detects an outage'}</li>
+    <li><strong>{ru ? '< 60 сек' : '< 60 sec'}</strong>{ru ? 'до готовности нового VPS' : 'to provision a new VPS'}</li>
+    <li>{ru ? 'Трафик переключён' : 'Traffic switches over'}</li>
+  </ol>
+  <div class="route-links">
+    <a href={localeUrl(locale, 'cases/vps-recovery/')}>{ru ? 'Разбор восстановления' : 'Read the recovery case'}</a>
+    <button type="button" hidden>{ru ? 'Повторить схему' : 'Replay sequence'}</button>
+  </div>
+</figure>
+<script>
+  const route = document.querySelector('.recovery-route');
+  const signal = route?.querySelector<SVGCircleElement>('.signal');
+  const replay = route?.querySelector<HTMLButtonElement>('button');
+  if (signal && replay && CSS.supports('offset-path', 'path("M0 0H1")')) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let animation: Animation | undefined;
+    const play = () => {
+      animation?.cancel();
+      replay.hidden = motion.matches;
+      if (!motion.matches) animation = signal.animate([
+        { offsetDistance: '0%', opacity: 0 }, { offsetDistance: '8%', opacity: 1, offset: .08 },
+        { offsetDistance: '92%', opacity: 1, offset: .92 }, { offsetDistance: '100%', opacity: 0 },
+      ], { duration: 2100, easing: 'ease-in-out' });
+    };
+    play();
+    motion.addEventListener('change', play);
+    replay.addEventListener('click', play);
+  }
+</script>
+<style>
+  figure { margin:0; padding:clamp(18px,3vw,36px); border:1px solid var(--line2); border-radius:12px; background:var(--panel); }
+  figcaption span { font: .83rem var(--font-mono); color:var(--muted); }
+  h2 { margin:.65rem 0 0; font-size:clamp(1.45rem,2.5vw,2.1rem); line-height:1.18; }
+  svg { display:block; width:100%; margin:1.2rem 0 0; color:var(--accent); }
+  .wires { stroke:var(--line); }
+  .route-line, .devices { stroke:currentColor; stroke-width:2; }
+  .devices { fill:var(--panel); }
+  .devices path { fill:none; }
+  .signal { fill:var(--text); opacity:0; offset-path:path('M0 68H60L84 44H310L334 68H440'); }
+  ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+  li { font-size:.96rem; line-height:1.4; }
+  li strong { display:block; font-size:1.5rem; line-height:1.15; }
+  .route-links { display:flex; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--line); padding-top:14px; margin-top:20px; }
+  a, button { color:var(--accent); text-decoration:underline; text-underline-offset:.22em; }
+  button { cursor:pointer; font:inherit; padding:0; border:0; background:none; }
+  @media(max-width:480px) { li { font-size:.92rem; overflow-wrap:anywhere; } }
+</style>

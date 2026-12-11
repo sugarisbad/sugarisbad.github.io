@@ -75,8 +75,8 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
   <div class="wrap calc-grid">
     <div>
       {PRICING.map((g) => (
-         <div class="calc-group" id={`group-${g.items[0].slug}`}>
-           <h3 class="calc-group-title">{locale === 'ru' ? g.title_ru : g.title_en}</h3>
+         <details open class="calc-group" id={`group-${g.items[0].slug}`}>
+           <summary class="calc-group-title">{locale === 'ru' ? g.title_ru : g.title_en}</summary>
           {g.items.map((it) => (
             <label class="calc-item" id={`price-${it.slug}`}>
               <input
@@ -101,7 +101,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
               >{priceLabel(it, locale, rate)}</span>
             </label>
           ))}
-        </div>
+        </details>
       ))}
       <div class="calc-custom">
         <div>
@@ -110,7 +110,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
         </div>
         <a href={customLink} class="btn-ghost btn">{dict.servicesPage.custom.btn}</a>
        </div>
-       <a class="quote-jump" hidden href="#quote-summary">{locale === 'ru' ? 'К выбранным услугам' : 'Review selection'} (<span>0</span>)</a>
+        <a class="quote-jump" hidden href="#quote-summary">{locale === 'ru' ? 'Ваша смета' : 'Your estimate'}: <span></span></a>
      </div>
 
     <aside
@@ -163,6 +163,28 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
 <script>
   const root = document.getElementById('calc');
   if (root) {
+    const groups = root.querySelectorAll<HTMLDetailsElement>('details.calc-group');
+    const compact = matchMedia('(max-width:920px)');
+    const openTarget = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      const group = target?.closest<HTMLDetailsElement>('details.calc-group');
+      if (target && group) {
+        group.open = true;
+        target.scrollIntoView({ behavior:'instant', block:'start' });
+      }
+    };
+    const arrange = () => {
+      groups.forEach(group => { group.open = !compact.matches; });
+      openTarget();
+    };
+    arrange();
+    compact.addEventListener('change', arrange);
+    window.addEventListener('hashchange', openTarget);
+    root.querySelector('.catalog-index')?.addEventListener('click', event => {
+      const link = (event.target as HTMLElement).closest('a');
+      const group = link && document.getElementById(link.hash.slice(1));
+      if (group instanceof HTMLDetailsElement) group.open = true;
+    });
     const summary = root.querySelector<HTMLElement>('.calc-summary')!;
     const locale = summary.dataset.locale ?? 'ru';
     const botUrl = summary.dataset.bot ?? '';
@@ -220,7 +242,10 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       const fmt = locale === 'ru' ? fmtRub : fmtUsd;
       countEl.textContent = String(count);
       jump.hidden = count === 0;
-      jump.querySelector('span')!.textContent = String(count);
+      jump.querySelector('span')!.textContent = [
+        total ? `${fromPrefix}${fmt(total)}` : '',
+        monthly ? `${fromPrefix}${fmt(monthly)}${monthlySuffix}` : '',
+      ].filter(Boolean).join(' + ');
       const subject = locale === 'ru' ? 'Смета на услуги OPSMITH' : 'OPSMITH quote request';
       const work = Array.from(selectedList.children, line => line.textContent).join('\n');
       const prompt = locale === 'ru' ? 'Что нужно настроить:' : 'What we need:';

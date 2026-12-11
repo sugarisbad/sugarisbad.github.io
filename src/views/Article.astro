@@ -85,12 +85,12 @@ const postingLd = {
           <p>{entry.data.ctaText ?? dict.blogPage.ctaCardText}</p>
           <div class="cta-row">
             <a href={botLink} class="btn btn-primary">{dict.blogPage.ctaCardBot}</a>
-            <PrivacyLink locale={locale} />
             {related && <a href={p(`services/${related[0]}/`)} class="link-more">{related[1][locale].title}</a>}
             {slug === 'postfix-production-setup'
               ? <a href={`${p('services/')}#price-mail`} class="btn btn-ghost">{locale === 'ru' ? 'Стоимость настройки почтового сервера' : 'Mail server setup pricing'}</a>
               : <a href={`${p('services/')}#calc`} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>}
           </div>
+          <PrivacyLink locale={locale} />
         </div>
       </article>
 

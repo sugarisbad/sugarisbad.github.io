@@ -52,8 +52,8 @@ const viewports = [
   { id: 'mobile', label: 'Телефон', width: 390, height: 844 },
 ];
 const themes = [
-  { id: 'dark', label: 'Тёмная тема', hour: 22 },
-  { id: 'light', label: 'Светлая тема', hour: 12 },
+  { id: 'dark', label: 'Тёмная тема' },
+  { id: 'light', label: 'Светлая тема' },
 ];
 let browser;
 
@@ -71,16 +71,13 @@ try {
         locale: 'ru-RU',
         timezoneId: 'UTC',
         reducedMotion: 'reduce',
+        colorScheme: theme.id,
       });
       // Screenshots need only the built assets; do not send preview visits to analytics.
       await context.route('**/*', (route) =>
         new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
       );
       const page = await context.newPage();
-      const clock = new Date();
-      clock.setUTCHours(theme.hour, 0, 0, 0);
-      // The site's real day/night switch uses the visitor's clock.
-      await page.clock.setFixedTime(clock);
 
       const variant = {
         id: `${viewport.id}-${theme.id}`,
@@ -129,6 +126,7 @@ try {
       await visit('/services/');
       await capture('services-hero', 'Услуги — первый экран и переходы к заказу');
       await capture('services-details', 'Услуги — новые описания', page.locator('#directions'));
+      await page.locator('.catalog-index a[href="#group-monitoring"]').click();
       await page.locator('#price-monitoring').click();
       const email = new URL(await page.locator('.quote-email').getAttribute('href'));
       if (email.pathname !== 'contact@opsmith.ru' || !email.searchParams.get('body')?.includes('Telegram')) {
@@ -149,6 +147,34 @@ try {
       await context.close();
     }
   }
+
+  const check = await browser.newPage({ viewport:{ width:320, height:800 } });
+  await check.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  const sitemap = await readFile('dist/sitemap-0.xml','utf8');
+  const overflow = [];
+  for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const path = new URL(url).pathname;
+    await check.goto(origin + path);
+    const wide = await check.evaluate(async () => {
+      await document.fonts.ready;
+      return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+    });
+    if (wide) overflow.push(path);
+  }
+  if (overflow.length) throw new Error(`Overflow at 320px: ${overflow.join(', ')}`);
+  await check.goto(origin + '/services/#price-mail');
+  if (!await check.locator('#price-mail').isVisible()) throw new Error('Deep-linked price group is closed');
+  await check.setViewportSize({ width:1032, height:840 });
+  await check.goto(origin);
+  await check.evaluate(() => {
+    addEventListener('pageswap', e => sessionStorage.setItem('transition-tested',String(!!e.viewTransition)), { once:true });
+  });
+  await check.locator('header a[href="/services/"]').first().click();
+  await check.waitForURL('**/services/');
+  if (await check.evaluate(() => sessionStorage.getItem('transition-tested')) !== 'true') throw new Error('Missing native page transition');
+  await check.goBack();
+  await check.locator('.recovery-route button').click();
+  await check.close();
 
   const sections = [];
   for (const [index, variant] of variants.entries()) {

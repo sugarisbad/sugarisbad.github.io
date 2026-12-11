@@ -73,6 +73,7 @@ const ru = locale === 'ru';
     panel.querySelectorAll('button').forEach(button => button.onclick = () => {
       const next = button.dataset.choice;
       const saved = save(next);
+      if (saved) choice = next;
       panel.hidden = true;
       if (next === 'yes' && saved) start();
       else {
@@ -86,7 +87,12 @@ const ru = locale === 'ru';
     window.addEventListener('storage', e => {
       if (e.key === key || e.key === null) location.reload();
     });
-    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    window.addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      try {
+        if (JSON.parse(localStorage.getItem(key))?.choice !== choice) location.reload();
+      } catch { if (loaded) location.reload(); }
+    });
   })();
 </script>
 <style>

@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
+import RecoveryRoute from '../components/RecoveryRoute.astro';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -16,6 +17,10 @@ const base = import.meta.env.BASE_URL;
 const p = (s: string) => localeUrl(locale, s, base);
 const ru = locale === 'ru';
 const { rate } = await rateFor(locale);
+const practices: Record<string,string> = {
+  '01':'services/#price-audit', '02':'services/ci-cd/', '03':'services/kubernetes/',
+  '04':'services/#price-iac', '05':'services/monitoring/', '06':'services/#price-ollama',
+};
 const tasks = [
   { slug: 'vps-setup', name: ru ? 'Подготовить сервер к запуску' : 'Prepare a server for launch', result: ru ? 'Настроим доступ по SSH, сетевой экран и обновления.' : 'Set up SSH access, a firewall and updates.' },
   { slug: 'cicd', name: ru ? 'Выпускать обновления из Git' : 'Deploy updates from Git', result: ru ? 'Проверим сборку и покажем, как откатить релиз.' : 'Check the build and practise rolling back a release.' },
@@ -38,18 +43,7 @@ const tasks = [
           <a href="#contact" class="btn btn-ghost">{dict.home.ctaDiscuss}</a>
         </div>
       </div>
-      <aside class="project-ledger">
-      <h2>{ru ? 'Цифры из наших проектов' : 'Figures from our projects'}</h2>
-      <div class="ledger-figures">
-        {dict.home.stats.map((s) => (
-          <div class="stat">
-            <b class={s.accent ? 'accent' : undefined}>{s.value}</b>
-            <span>{s.label}</span>
-          </div>
-        ))}
-      </div>
-      <a class="link-more" href="#selected-cases">{dict.home.casesAll}</a>
-      </aside>
+      <RecoveryRoute locale={locale} />
     </div>
   </section>
 
@@ -61,7 +55,7 @@ const tasks = [
       </div>
       <div class="practice-list">
         {dict.home.services.map(service => (
-          <article><h3>{service.title}</h3><p>{service.text}</p></article>
+          <article><h3><a href={p(practices[service.num])}>{service.title}</a></h3><p>{service.text}</p></article>
         ))}
       </div>
     </div>
@@ -103,6 +97,7 @@ const tasks = [
       <div class="tiles">
         {dict.home.casesPreview.map((c) => (
           <article class="tile">
+            <b class="project-result">{dict.casesPage.items.find(item => item.num === c.id)?.metrics[0].value}</b>
             <h3>{c.title}</h3>
             <p>{c.text}</p>
             <a href={c.id === 'case_02' ? p('cases/vps-recovery/') : `${p('cases/')}#${c.id}`} class="link-more" aria-label={`${dict.home.casesRead}: ${c.title}`}>

@@ -33,6 +33,13 @@ const base = import.meta.env.BASE_URL;
       <button hidden data-analytics-settings>{locale === 'ru' ? 'Настройки аналитики' : 'Analytics settings'}</button>
     </span>
     <span class="tag">{dict.footer.tagline}</span>
+    <label class="theme-choice">{locale === 'ru' ? 'Тема сайта' : 'Appearance'}
+      <select id="site-theme">
+        <option value="system">{locale === 'ru' ? 'Как на устройстве' : 'System setting'}</option>
+        <option value="light">{locale === 'ru' ? 'Светлая' : 'Light'}</option>
+        <option value="dark">{locale === 'ru' ? 'Тёмная' : 'Dark'}</option>
+      </select>
+    </label>
   </div>
 </footer>
 <style>

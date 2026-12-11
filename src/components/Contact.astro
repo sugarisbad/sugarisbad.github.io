@@ -20,7 +20,7 @@ const botLink = `${contacts.botUrl}?start=${source}${locale === 'en' ? '-en' : '
   <div class="wrap">
     <span class="kicker">{dict.contact.kicker}</span>
     <h2 set:html={dict.contact.h2} />
-    <p class="lead">{dict.contact.text}</p>
+    <p class="lead">{locale === 'ru' ? 'Опишите задачу в Telegram. Если проще показать инфраструктуру на экране, выберите время звонка. Техническое задание и документы можно прислать по почте.' : 'Send a brief in Telegram. If a screen share is easier, book a call. You can also email us your requirements and documents.'}</p>
     <div class="cta-row">
       <a href={botLink} class="btn btn-primary">{dict.contact.btnBot}</a>
       <a href={contacts.calendlyUrl} class="btn btn-ghost">{dict.contact.btnCall}</a>
