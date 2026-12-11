@@ -16,7 +16,10 @@
   --line: #45423d; --line2: #7e786d; --btn-bg: #d8c9a3; --btn-fg: #171718;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { background:var(--bg); scrollbar-gutter:stable; }
+@media(prefers-reduced-motion:no-preference) {
+  html:focus-within { scroll-behavior:smooth; }
+}
 body {
   margin: 0;
   background: var(--bg);

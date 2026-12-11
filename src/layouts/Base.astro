@@ -1,6 +1,8 @@
 ---
 // Шрифты — self-hosted (Fontsource): без запросов к Google CDN на критическом пути.
 import '@fontsource-variable/manrope';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import manropeCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/blueprint.css';
@@ -82,6 +84,9 @@ const breadcrumbLd =
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f5f2ea" />
+    <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    {locale === 'ru' && <link rel="preload" href={manropeCyrillic} as="font" type="font/woff2" crossorigin="anonymous" />}
+    <link rel="expect" href="#main-content" blocking="render" />
     <script is:inline>
       (() => {
         const system = matchMedia('(prefers-color-scheme: dark)');

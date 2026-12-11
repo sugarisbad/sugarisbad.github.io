@@ -58,7 +58,7 @@ const postingLd = {
 <Base title={`${entry.data.title} — OPSMITH`} description={entry.data.description} locale={locale} path={`blog/${slug}/`} bg="page" ogImage={`/og/blog${locale === 'en' ? '-en' : ''}.jpg`}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(postingLd)} />
 
-  <Header locale={locale} path={`blog/${slug}/`} active="blog" cta="contact" />
+  <Header locale={locale} path={`blog/${slug}/`} active="blog" />
   <main id="main-content" tabindex="-1">
 
   <section class="article-hero">

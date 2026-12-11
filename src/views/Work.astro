@@ -52,7 +52,7 @@ const ctaButtons =
 <Base title={dict.workPage.title} description={dict.workPage.desc} locale={locale} path="work/" bg="page" ogImage={`/og/work${locale === 'en' ? '-en' : ''}.jpg`}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqLd)} />
 
-  <Header locale={locale} path="work/" active="work" cta={locale === 'ru' ? 'contact' : 'call'} />
+  <Header locale={locale} path="work/" active="work" />
   <main id="main-content" tabindex="-1">
 
   <section class="hero-page">

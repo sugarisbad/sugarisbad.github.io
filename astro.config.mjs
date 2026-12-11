@@ -17,6 +17,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://opsmith.ru',
   base: '/',
+  prefetch: { defaultStrategy:'hover' },
   // Let repeat visitors reuse the shared stylesheet across routes.
   build: { inlineStylesheets: 'auto' },
   // Подсветка кода в статьях блога: тема css-variables — цвета токенов задаются

@@ -38,7 +38,7 @@ const slugOf = (id: string) => id.split('/')[1];
 ---
 
 <Base title={dict.blogPage.title} description={dict.blogPage.desc} locale={locale} path="blog/" bg="page" ogImage={`/og/blog${locale === 'en' ? '-en' : ''}.jpg`}>
-  <Header locale={locale} path="blog/" active="blog" cta="contact" />
+  <Header locale={locale} path="blog/" active="blog" />
   <main id="main-content" tabindex="-1">
 
   <section class="blog-hero">

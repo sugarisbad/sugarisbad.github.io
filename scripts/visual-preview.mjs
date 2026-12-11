@@ -155,6 +155,12 @@ try {
   for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const path = new URL(url).pathname;
     await check.goto(origin + path);
+    const contact = check.locator('header .nav-cta');
+    const english = path.startsWith('/en/');
+    if ((await contact.textContent()) !== (english ? 'Contact' : 'Связаться') ||
+        (await contact.getAttribute('href')) !== (english ? '/en/#contact' : '/#contact')) {
+      throw new Error(`Incorrect header contact on ${path}`);
+    }
     const wide = await check.evaluate(async () => {
       await document.fonts.ready;
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;
@@ -172,6 +178,17 @@ try {
   await check.locator('header a[href="/services/"]').first().click();
   await check.waitForURL('**/services/');
   if (await check.evaluate(() => sessionStorage.getItem('transition-tested')) !== 'true') throw new Error('Missing native page transition');
+  const firstPaint = await check.evaluate(async () => {
+    await document.fonts.ready;
+    return document.fonts.check('16px "Manrope Variable"', 'Услуги') && document.querySelector('main h1')?.checkVisibility();
+  });
+  if (!firstPaint) throw new Error('Missing heading or body font after navigation');
+  const theme = check.locator('#site-theme');
+  await theme.focus();
+  await theme.selectOption('dark');
+  const focus = await theme.evaluate(el => [getComputedStyle(el).outlineOffset,document.documentElement.dataset.theme]);
+  if (focus[0] !== '-2px' || focus[1] !== 'dark') throw new Error('Theme selection or focus border failed');
+  await theme.selectOption('system');
   await check.goBack();
   const decline = check.locator('#analytics-choice [data-choice="no"]');
   if (await decline.isVisible()) await decline.click();
@@ -185,25 +202,18 @@ try {
         await check.locator('#mobile-menu a[href="/services/"]').waitFor({ state:'visible' });
         await check.keyboard.press('Escape');
       }
-      await check.locator('.route-links button').click();
-      const signal = check.locator('.recovery-route .signal');
-      await signal.evaluate(async node => {
+      if (await check.locator('.recovery-route :is(button,a)').count()) throw new Error('Unexpected recovery controls');
+      await check.locator('.recovery-route .signal').evaluate(async node => {
         const animation = node.getAnimations()[0];
-        if (!animation) throw new Error('Recovery sequence is not playing');
+        if (animation?.effect.getTiming().iterations !== Infinity) throw new Error('Recovery signal must loop');
         await animation.ready;
         const start = getComputedStyle(node).offsetDistance;
         await new Promise(resolve => setTimeout(resolve, 180));
         if (getComputedStyle(node).offsetDistance === start) throw new Error('Recovery signal did not move');
-        await animation.finished;
       });
-      for (const stage of await check.locator('.recovery-route .stage').all()) {
-        await stage.click();
-        if (await stage.getAttribute('aria-pressed') !== 'true') throw new Error('Stage selection failed');
-      }
       await check.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
       await check.screenshot({ path:join(output,`recovery-${width}-${colorScheme}.jpg`), quality:88 });
       await check.emulateMedia({ reducedMotion:'reduce' });
-      await check.locator('.route-links button').waitFor({ state:'hidden' });
       await check.waitForFunction(() => !document.querySelector('.recovery-route .signal').getAnimations().length);
     }
   }
