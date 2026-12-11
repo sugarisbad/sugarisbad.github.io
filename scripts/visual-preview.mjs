@@ -113,7 +113,9 @@ try {
       if (await decline.isVisible()) await decline.click();
       await capture('home-hero', 'Главная — первый экран');
       await capture('home-services', 'Главная — направления DevOps', page.locator('.practice-list'));
-      await capture('home-cases', 'Главная — результаты проектов', page.locator('#selected-cases'));
+      if (await page.locator('#selected-cases,.recovery-route').count()) throw new Error('Case walkthrough on homepage');
+      await visit('/cases/');
+      await capture('case-explorer', 'Кейсы — результаты проектов', page.locator('#selected-cases'));
       await page.locator('.switches label').nth(1).click();
       await page.locator('[data-cards]').selectOption('4');
       await page.locator('[data-hours]').selectOption('8');
@@ -233,6 +235,7 @@ try {
         await check.locator('#mobile-menu a[href="/services/"]').waitFor({ state:'visible' });
         await check.keyboard.press('Escape');
       }
+      await check.goto(origin + '/cases/vps-recovery/');
       if (await check.locator('.recovery-route :is(button,a)').count()) throw new Error('Unexpected recovery controls');
       await check.locator('.recovery-route .primary-pulse').evaluate(async node => {
         const animation = node.getAnimations()[0];
@@ -243,8 +246,7 @@ try {
         animation.currentTime = 1400;
         if (getComputedStyle(node).strokeDashoffset === start) throw new Error('Recovery signal did not move');
       });
-      await check.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
-      await check.screenshot({ path:join(output,`recovery-${width}-${colorScheme}.jpg`), quality:88 });
+      await check.locator('.recovery-route').screenshot({ path:join(output,`recovery-${width}-${colorScheme}.jpg`), quality:88 });
       await check.emulateMedia({ reducedMotion:'reduce' });
       await check.waitForFunction(() => !document.querySelector('.recovery-route .signal').getAnimations().length);
     }

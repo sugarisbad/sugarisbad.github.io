@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import RecoveryRoute from '../components/RecoveryRoute.astro';
 import { localeUrl, t, type Locale } from '../i18n';
 
 interface Props { locale: Locale }
@@ -42,6 +43,7 @@ const steps = ru ? [
         <p>{project.problem}</p>
         <p>{ru ? 'Стек' : 'Stack'}: {project.stack.join(', ')}.</p>
         <h2>{ru ? 'Путь от сбоя до ответа сайта' : 'From outage detection to serving traffic'}</h2>
+        <RecoveryRoute {locale} />
         <ol>{steps.map(step => <li>{step}</li>)}</ol>
         <h2>{ru ? 'Что переносится, если старый диск потерян?' : 'What survives the loss of the original disk?'}</h2>
         <p>{ru ? 'В этой схеме новый экземпляр получает описание стека через cloud-init. Содержимое сайта можно сгенерировать заново через Ollama. Благодаря этому для публикации страницы не требуется прочитать файл со старого диска. Зато результат генерации может отличаться от прежнего текста: это важно, если заказчику нужна побайтовая копия.' : 'The replacement gets its stack definition through cloud-init. Ollama can generate the site content again, so publishing a page does not require reading a file from the failed disk. Regeneration can produce different text. A requirement to reproduce the original bytes would change the design.'}</p>

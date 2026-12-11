@@ -1,11 +1,8 @@
 ---
-// Главная: hero со статус-панелью, статистика, услуги-строки, кейсы-превью, контакт.
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
-import RecoveryRoute from '../components/RecoveryRoute.astro';
-import CaseExplorer from '../components/CaseExplorer.astro';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -37,23 +34,35 @@ const tasks = [
   <section class="hero-home">
     <div class="wrap hero-grid">
       <div>
-        <h1>{ru ? 'DevOps на аутсорсинге для вашей команды' : 'Outsourced DevOps for your team'}</h1>
-        <p class="lead">{ru ? 'Поможем выпустить приложение, заметить сбой и восстановить работу. Можно заказать одну настройку или передать нам сопровождение. Срок и цену согласуем до начала работ.' : 'Get help deploying an application, detecting an outage or restoring service. Book a single job or ongoing support. We agree on price and timing before work starts.'}</p>
+        <h1>{ru ? 'OPSMITH — DevOps-команда на аутсорсинге' : 'OPSMITH, your outsourced DevOps team'}</h1>
+        <p class="lead">{ru ? 'Помогаем командам разработки запускать и обслуживать приложения. Готовим Linux-серверы и кластеры Kubernetes, автоматизируем релизы, настраиваем мониторинг и резервное копирование.' : 'We help development teams launch and run their applications. We set up Linux servers and Kubernetes clusters, automate releases, and put monitoring and backups in place.'}</p>
         <div class="cta-row fx-3">
-          <a href="#service-prices" class="btn btn-primary">{ru ? 'Посмотреть цены' : 'See prices'}</a>
+          <a href={p('services/')} class="btn btn-primary">{dict.nav.services}</a>
           <a href="#contact" class="btn btn-ghost">{dict.home.ctaDiscuss}</a>
         </div>
       </div>
-      <RecoveryRoute locale={locale} />
+      <div class="engagements">
+        <div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20h9l5-9h12m-12 9h17M9 29h20"/><circle cx="31" cy="11" r="2.5"/><circle cx="31" cy="29" r="2.5"/></svg>
+          <h2>{ru ? 'Разовая задача' : 'Project work'}</h2>
+          <p>{ru ? 'Перенесём сайт, настроим сервер или соберём CI/CD для вашего приложения. До начала работ согласуем результат, срок и цену.' : 'Move a site, configure a server or build a release pipeline for your application. We agree on the deliverable, timeline and price before starting.'}</p>
+          <a class="link-more" href="#service-prices">{ru ? 'Примеры работ и цены' : 'Example tasks and prices'} →</a>
+        </div>
+        <div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 17a13 13 0 0 1 23-6l3 4m0-8v8h-8M33 23a13 13 0 0 1-23 6l-3-4m0 8v-8h8"/></svg>
+          <h2>{ru ? 'Регулярное сопровождение' : 'Ongoing support'}</h2>
+          <p>{ru ? 'Берём на себя обновления серверов и разбор сбоев. Вместе решаем, что отслеживать, в какие часы нужен инженер и как быстро он должен ответить.' : 'We maintain servers and investigate incidents. Together we agree on what to monitor, when an engineer is available and how quickly they should respond.'}</p>
+          <a class="link-more" href={`${p('services/')}#price-subscription`}>{ru ? 'Стоимость сопровождения' : 'Support pricing'} →</a>
+        </div>
+      </div>
     </div>
   </section>
-  <CaseExplorer locale={locale} />
 
   <section class="section">
     <div class="wrap">
       <div class="svc-head">
-        <h2 class="h2">{ru ? 'С чем мы работаем' : 'Where we can help'}</h2>
-        <p class="lead">{dict.home.servicesLead}</p>
+        <h2 class="h2">{ru ? 'Услуги OPSMITH' : 'Our DevOps services'}</h2>
+        <p class="lead">{ru ? 'Можно обратиться с готовым заданием. Если пока известна только проблема, начнём с аудита и предложим порядок работ.' : 'Bring us a specific task. If you know the problem but haven’t settled on a fix, we can start with an audit and recommend what to tackle first.'}</p>
       </div>
       <div class="practice-list">
         {dict.home.services.map(service => (
@@ -93,3 +102,11 @@ const tasks = [
   </main>
   <Footer locale={locale} />
 </Base>
+<style>
+  .engagements { display:grid; gap:1.4rem; }
+  .engagements > div { position:relative; padding:.9rem 0 0 3.2rem; border-top:1px solid var(--line2); }
+  .engagements svg { position:absolute; left:0; top:.9rem; width:2.3rem; stroke:var(--accent); stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .engagements h2 { margin:0; font-size:clamp(1.2rem,2vw,1.55rem); line-height:1.3; }
+  .engagements p { margin:.45rem 0 .65rem; max-width:52ch; color:var(--muted); }
+  @media (min-width:650px) and (max-width:920px) { .engagements { grid-template-columns:1fr 1fr; } }
+</style>
