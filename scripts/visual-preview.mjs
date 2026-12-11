@@ -115,8 +115,10 @@ try {
       const decline = page.locator('#analytics-choice [data-choice="no"]');
       if (await decline.isVisible()) await decline.click();
       await capture('home-hero', 'Главная — первый экран');
-      await page.locator('.drawing input').check();
+      await page.locator('.drawing label').nth(1).click();
       await capture('home-failover', 'Восстановление после сбоя', page.locator('.drawing'));
+      await page.locator('.drawing label').nth(2).click();
+      await capture('home-recovered', 'Новая реплика готова', page.locator('.drawing'));
       await capture('home-services', 'Главная — направления DevOps', page.locator('.section').first());
       await capture('home-cases', 'Главная — результаты проектов', page.locator('#selected-cases'));
 

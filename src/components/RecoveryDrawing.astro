@@ -1,53 +1,76 @@
 ---
-import { localeUrl, type Locale } from '../i18n';
+import type { Locale } from '../i18n';
 const { locale } = Astro.props as { locale: Locale };
 const ru = locale === 'ru';
+const states = [
+  { label: ru ? 'Норма' : 'Healthy', ready: 2,
+    note: ru ? 'Deployment поддерживает две реплики. Оба пода готовы: Service может направить запрос в любой из них.' : 'The Deployment maintains two replicas. Both pods are ready, so the Service can send a request to either one.' },
+  { label: ru ? 'Отказ узла' : 'Node failure', ready: 1,
+    note: ru ? 'Связь с worker-a потеряна. После обнаружения отказа его под исключён из готовых endpoints. Новые запросы идут на web-2; во время обнаружения часть запросов могла потеряться.' : 'Contact with worker-a was lost. Once detected, its pod is removed from the ready endpoints. New requests reach web-2; some requests may have failed during detection.' },
+  { label: ru ? 'Восстановление' : 'Recovery', ready: 2,
+    note: ru ? 'После вытеснения потерянного пода ReplicaSet создаёт замену. Планировщик выбирает свободный worker-c. Когда web-3 проходит readiness-проверку, Service снова направляет трафик на две реплики.' : 'After eviction, the ReplicaSet creates a replacement. The scheduler selects the available worker-c. Once web-3 passes its readiness check, the Service routes to two replicas again.' },
+];
 ---
 <figure class="drawing">
-  <figcaption><span>OPSMITH / INFRA</span><span>FIG. 02</span></figcaption>
-  <h2>{ru ? 'Маршрут трафика' : 'Traffic routing'}</h2>
-  <label class="switch"><input type="checkbox" />{ru ? 'Смоделировать сбой' : 'Simulate failure'}</label>
-  <svg viewBox="0 0 490 215" aria-hidden="true">
-    <defs>
-      <g id="rack">
-        {[32,16,0].map(y => <g transform={`translate(0 ${y})`}>
-          <path d="M0 0 48 -25 99 0 51 27Z" fill="currentColor" fill-opacity=".2"/>
-          <path d="M0 0 51 27 99 0V12L51 40 0 13Z" fill="#123b66"/>
-          <path d="M51 27v13M8 9l13 7m4 2 6 3m33 5 15-8" />
-        </g>)}
-      </g>
-    </defs>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
-      <path d="M37 124 114 163 219 109" stroke="currentColor" class="primary-route"/>
-      <path d="M114 163 175 193 353 103" fill="none" stroke="currentColor" class="replacement"/>
-      <circle cx="37" cy="124" r="6" fill="#153a60" stroke="currentColor"/>
-      <circle cx="114" cy="163" r="4" fill="currentColor"/>
-      <g transform="translate(172 57)" stroke="currentColor" class="primary-route"><use href="#rack"/></g>
-      <g transform="translate(308 45)" stroke="currentColor" class="replacement"><use href="#rack"/></g>
-    </g>
-    <g fill="currentColor" font-size="13" font-family="monospace">
-      <text x="20" y="106">DNS</text><text x="182" y="20">VPS / 01</text><text x="318" y="14">VPS / 02</text>
-    </g>
-  </svg>
-  <div class="drawing-note">
-    <span class="normal">{ru ? 'Штатный режим. Запросы идут на основной сервер.' : 'Normal operation. Requests go to the primary server.'}</span>
-    <span class="failure">{ru ? 'Первый VPS недоступен. Автоматика развернула новый сервер и переключила трафик.' : 'The primary VPS is down. Automation provisioned a replacement and switched traffic.'}</span>
-    <a href={localeUrl(locale, 'cases/vps-recovery/')}>{ru ? 'Разбор восстановления' : 'Read the recovery case'}</a>
-  </div>
+  <figcaption>Kubernetes <span>Deployment / web</span></figcaption>
+  <h2>{ru ? 'Куда пойдёт запрос?' : 'Where does the request go?'}</h2>
+  <fieldset>
+    <legend>{ru ? 'Состояние кластера' : 'Cluster state'}</legend>
+    {states.map((state, index) => <label>
+      <input type="radio" name="cluster-state" value={index} checked={index === 0} />
+      <span>{state.label}</span>
+    </label>)}
+  </fieldset>
+  {states.map((state, index) => {
+    const nodes = [
+      { name: 'worker-a', pod: index === 2 ? '—' : 'web-1', active: index === 0, failed: index > 0 },
+      { name: 'worker-b', pod: 'web-2', active: true, failed: false },
+      { name: 'worker-c', pod: index === 2 ? 'web-3' : '—', active: index === 2, failed: false },
+    ];
+    return <div class="stage" data-stage={index}>
+      <svg viewBox="0 0 390 204" role="img" aria-label={`${ru ? 'Готовые поды' : 'Ready pods'}: ${nodes.filter(n => n.active).map(n => `${n.pod} (${n.name})`).join(', ')}`}>
+        <text x="195" y="15">Ingress</text>
+        <path class="route" d="M195 22v15"/>
+        <rect class="service" x="124" y="37" width="142" height="30" rx="4"/>
+        <text x="195" y="57">Service / web</text>
+        {nodes.map((node, i) => {
+          const x = 67 + i * 128;
+          return <g>
+            {node.active && <path class="route" d={`M195 67 V84 H${x} V126`}/>}
+            <rect class:list={['node', {failed: node.failed}]} x={x - 59} y="102" width="118" height="94" rx="5"/>
+            <text class="node-name" x={x} y="186">{node.name}</text>
+            <rect class:list={['pod', {active: node.active, failed: node.failed}]} x={x - 49} y="127" width="98" height="36" rx="3"/>
+            <text x={x} y="150">{node.pod === '—' ? (ru ? 'Нет пода' : 'No pod') : `Pod ${node.pod}`}</text>
+            {node.failed && <text class="lost" x={x} y="119">NotReady</text>}
+          </g>;
+        })}
+      </svg>
+      <div class="note"><strong>{ru ? 'Готовые реплики' : 'Ready replicas'}: {state.ready} / 2</strong><p>{state.note}</p></div>
+    </div>;
+  })}
 </figure>
 <style>
-  .drawing { position:relative; margin:0; padding:20px 24px 0; background-color:#153a60; color:#e0f2ff; background-image:linear-gradient(#98caec15 1px,transparent 1px),linear-gradient(90deg,#98caec15 1px,transparent 1px); background-size:18px 18px; border:1px solid #507597; }
-  figcaption { display:flex; justify-content:space-between; color:#bcdaed; font:12px var(--font-mono); letter-spacing:.07em; }
-  h2 { margin:16px 0 6px; font-size:clamp(1.4rem,2vw,1.8rem); letter-spacing:-.03em; }
-  .switch { display:inline-flex; align-items:center; gap:9px; cursor:pointer; font-size:.87rem; }
-  input { width:18px; height:18px; accent-color:#a5dcff; }
-  svg { display:block; width:100%; margin:18px auto 4px; }
-  .replacement { opacity:.34; stroke-dasharray:4 3; }
-  .failure { display:none; }
-  .drawing:has(input:checked) .normal { display:none; }
-  .drawing:has(input:checked) .failure { display:block; }
-  .drawing:has(input:checked) .primary-route { color:#ffb7a8; stroke-dasharray:4 3; }
-  .drawing:has(input:checked) .replacement { opacity:1; stroke-dasharray:none; }
-  .drawing-note { display:grid; gap:8px; background:#103252; margin:0 -24px; padding:14px 24px; border-top:1px solid #557695; font-size:.85rem; }
-  a { text-decoration:underline; text-underline-offset:3px; width:fit-content; }
+  .drawing { margin:0; padding:20px clamp(12px,2vw,24px) 0; background-color:#153a60; color:#edf7ff; background-image:linear-gradient(#98caec15 1px,transparent 1px),linear-gradient(90deg,#98caec15 1px,transparent 1px); background-size:18px 18px; border:1px solid #507597; }
+  figcaption { display:flex; justify-content:space-between; gap:8px; color:#c1d7e8; font:12px var(--font-mono); }
+  h2 { margin:14px 0; font-size:clamp(1.4rem,2vw,1.8rem); letter-spacing:-.03em; }
+  fieldset { display:flex; flex-wrap:wrap; width:fit-content; gap:3px; padding:3px; margin:0; border:1px solid #7396af; border-radius:5px; background:#103252; }
+  legend, input { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  label span { display:block; padding:6px 8px; cursor:pointer; font-size:.81rem; border-radius:3px; }
+  input:checked + span { background:#d9edfa; color:#103252; }
+  input:focus-visible + span { outline:2px solid white; outline-offset:2px; }
+  .stage { display:none; }
+  .drawing:has(input[value="0"]:checked) [data-stage="0"],
+  .drawing:has(input[value="1"]:checked) [data-stage="1"],
+  .drawing:has(input[value="2"]:checked) [data-stage="2"] { display:block; }
+  svg { display:block; width:100%; margin:20px auto 12px; }
+  text { fill:currentColor; text-anchor:middle; font:14px var(--font-mono); }
+  .route { fill:none; stroke:#a8e1ff; stroke-width:2.5; }
+  .service, .pod { fill:#193f61; stroke:#7892aa; }
+  .active, .service { fill:#205779; stroke:#b9e9ff; }
+  .node { fill:none; stroke:#88a4b7; stroke-dasharray:4 3; }
+  .failed { stroke:#ffa995; }
+  .lost { fill:#ffbfac; font-size:12px; }
+  .node-name { fill:#c5dced; }
+  .note { margin-inline:calc(-1 * clamp(12px,2vw,24px)); padding:12px clamp(12px,2vw,24px); border-top:1px solid #557695; background:#103252; font-size:.84rem; }
+  .note p { margin:.35em 0 0; }
 </style>
