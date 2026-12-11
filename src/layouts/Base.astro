@@ -78,7 +78,7 @@ const breadcrumbLd =
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#102535" />
+    <meta name="theme-color" content="#eff5f4" />
     <!-- Тема — по местному времени посетителя: 07–19 светлая, иначе тёмная.
          Скрипт инлайновый и стоит до контента, чтобы не было мигания темы. -->
     <script is:inline>
@@ -90,7 +90,7 @@ const breadcrumbLd =
           if (document.documentElement.getAttribute('data-theme') === theme) return;
           document.documentElement.setAttribute('data-theme', theme);
           meta = meta || document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#edf3f5' : '#102535');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#eff5f4' : '#112a30');
         }
         applyTheme();
         // Вкладка может жить сутками — проверяем границу дня раз в минуту.

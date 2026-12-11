@@ -47,7 +47,12 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
 
 <section class="calc-wrap" id="calc">
   <div class="wrap">
-    <div class="calc-group-title pkg-title">{dict.servicesPage.packagesKicker}</div>
+    <h2 class="h2">{locale === 'ru' ? 'Сколько стоит работа' : 'Estimate the work'}</h2>
+    <p class="catalog-intro">{locale === 'ru' ? 'Перейдите к нужному разделу или выберите готовый набор. Цены и сроки видны сразу. Когда будете готовы обсудить смету, бот получит список выбранных работ.' : 'Jump to a service or choose a package. Each item shows its price and timing. When you request a quote, the bot receives your selection.'}</p>
+    <nav class="catalog-index" aria-label={locale === 'ru' ? 'Разделы прайса' : 'Price list sections'}>
+      {PRICING.map(g => <a href={`#group-${g.items[0].slug}`}>{locale === 'ru' ? g.title_ru : g.title_en}</a>)}
+    </nav>
+    <h3 class="calc-group-title pkg-title">{dict.servicesPage.packagesKicker}</h3>
     <div class="pkg-grid">
       {packages.map((p) => (
         <button class="pkg" data-codes={p.codes} type="button">
@@ -70,8 +75,8 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
   <div class="wrap calc-grid">
     <div>
       {PRICING.map((g) => (
-        <div class="calc-group">
-          <div class="calc-group-title">{locale === 'ru' ? g.title_ru : g.title_en}</div>
+         <div class="calc-group" id={`group-${g.items[0].slug}`}>
+           <h3 class="calc-group-title">{locale === 'ru' ? g.title_ru : g.title_en}</h3>
           {g.items.map((it) => (
             <label class="calc-item" id={`price-${it.slug}`}>
               <input
@@ -108,6 +113,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     </div>
 
     <aside
+      id="quote-summary"
       class="calc-summary"
       data-locale={locale}
       data-bot={contacts.botUrl}
@@ -116,7 +122,8 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       data-from-prefix={calc.fromPrefix}
       data-monthly-suffix={calc.monthlySuffix}
     >
-      <div class="calc-count">{calc.countLabel} <b id="calc-count">0</b></div>
+      <h3>{locale === 'ru' ? 'Ваша смета' : 'Your estimate'}</h3>
+      <div class="calc-count" aria-live="polite">{calc.countLabel} <b id="calc-count">0</b></div>
       <div class="calc-line" id="calc-items" hidden>
         <span>{calc.itemsSumLabel}</span>
         <b id="calc-items-sum">—</b>
@@ -146,6 +153,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       <a class="link-more" href={localeUrl(locale, 'offer/')}>{locale === 'ru' ? 'Цены и условия оферты' : 'Prices and quotation terms'}</a>
     </aside>
   </div>
+  <a class="quote-jump" hidden href="#quote-summary">{locale === 'ru' ? 'К выбранным услугам' : 'Review selection'} (<span>0</span>)</a>
 </section>
 
 <script>
@@ -171,6 +179,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     const btn = document.getElementById('calc-send') as HTMLAnchorElement;
     const pkgs = [...root.querySelectorAll<HTMLButtonElement>('.pkg')];
     const boxByCode = new Map(boxes.map((b) => [b.dataset.code ?? '', b]));
+    const jump = root.querySelector<HTMLAnchorElement>('.quote-jump')!;
 
     const fmtRub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
     const fmtUsd = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -200,6 +209,8 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
 
       const fmt = locale === 'ru' ? fmtRub : fmtUsd;
       countEl.textContent = String(count);
+      jump.hidden = count === 0;
+      jump.querySelector('span')!.textContent = String(count);
       itemsRow.hidden = combo === 0 || itemsSum === 0;
       itemsEl.textContent = fmt(itemsSum);
       // без fromPrefix: подпись строки уже говорит «ИТОГО, ОТ»
@@ -212,6 +223,7 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
       pkgs.forEach((pk) => {
         const active = [...(pk.dataset.codes ?? '')].every((c) => boxByCode.get(c)?.checked);
         pk.classList.toggle('active', active);
+        pk.setAttribute('aria-pressed', String(active));
         const label = pk.querySelector<HTMLElement>('.pkg-btn')!;
         label.textContent = (active ? label.dataset.selected : label.dataset.select) ?? '';
       });

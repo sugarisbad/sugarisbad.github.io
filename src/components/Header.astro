@@ -25,8 +25,8 @@ const ctaLabel = cta === 'call' ? dict.nav.call : dict.nav.contact;
   <div class="wrap nav">
     <a class="brand" href={p('')}><LogoMark size={20} />{brand}</a>
     <nav class="nav-links">
-      <a class={`nav-link${active === 'cases' ? ' active' : ''}`} href={p('cases/')}>{dict.nav.cases}</a>
       <a class={`nav-link${active === 'services' ? ' active' : ''}`} href={p('services/')}>{dict.nav.services}</a>
+      <a class={`nav-link${active === 'cases' ? ' active' : ''}`} href={p('cases/')}>{dict.nav.cases}</a>
       <a class={`nav-link${active === 'work' ? ' active' : ''}`} href={p('work/')}>{dict.nav.work}</a>
       <a class={`nav-link${active === 'blog' ? ' active' : ''}`} href={p('blog/')}>{dict.nav.blog}</a>
       <div class="lang-switch" aria-label={dict.nav.langLabel}>
@@ -41,8 +41,8 @@ const ctaLabel = cta === 'call' ? dict.nav.call : dict.nav.contact;
   </div>
   <!-- Мобильная навигация: раскрывается бургером, ≤920px (десктопные ссылки скрыты) -->
   <nav class="mobile-menu" id="mobile-menu" hidden aria-label={dict.nav.menuLabel}>
-    <a class={`mobile-link${active === 'cases' ? ' active' : ''}`} href={p('cases/')}>{dict.nav.cases}</a>
     <a class={`mobile-link${active === 'services' ? ' active' : ''}`} href={p('services/')}>{dict.nav.services}</a>
+    <a class={`mobile-link${active === 'cases' ? ' active' : ''}`} href={p('cases/')}>{dict.nav.cases}</a>
     <a class={`mobile-link${active === 'work' ? ' active' : ''}`} href={p('work/')}>{dict.nav.work}</a>
     <a class={`mobile-link${active === 'blog' ? ' active' : ''}`} href={p('blog/')}>{dict.nav.blog}</a>
     <!-- Дубль переключателя языка: на узких экранах верхний скрыт ради места -->

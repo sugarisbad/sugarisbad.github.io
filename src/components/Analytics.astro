@@ -6,7 +6,6 @@ const { locale } = Astro.props;
 const ru = locale === 'ru';
 ---
 <aside id="analytics-choice" aria-labelledby="analytics-title" data-bot={contacts.botUrl} data-booking={contacts.calendlyUrl} hidden>
-  <span class="kicker">OPSMITH / ANALYTICS</span>
   <h2 id="analytics-title">{ru ? 'Разрешить аналитику?' : 'Allow analytics?'}</h2>
   <p>{ru ? 'С вашего согласия Яндекс Метрика использует cookie, чтобы считать посещения и переходы в Telegram и Calendly. Запись сеансов и карта кликов выключены. Если вы откажетесь, сайт продолжит работать.' : 'With your permission, Yandex Metrica uses cookies to count visits and clicks to our Telegram bot and Calendly. Session replay and click maps are off. You can use the site if you decline.'}
     <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{ru ? 'Подробнее' : 'Details'}</a>
@@ -96,4 +95,11 @@ const ru = locale === 'ru';
   p { font-size:.9rem; line-height:1.6; }
   a { text-decoration:underline; }
   .cta-row { margin-top:1rem; }
+  @media (max-width:560px) {
+    aside { padding:12px 16px; bottom:8px; }
+    h2 { margin:0; font-size:1.05rem; }
+    p { margin:.45rem 0; font-size:.84rem; line-height:1.5; }
+    .cta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    button.btn { padding:9px 6px; }
+  }
 </style>

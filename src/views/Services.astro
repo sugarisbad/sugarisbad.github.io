@@ -38,7 +38,8 @@ const offersLd = {
       <p class="lead fx-2">{dict.servicesPage.sub}</p>
       <div class="cta-row fx-3">
         <a href="#calc" class="btn btn-primary">{dict.servicesPage.ctaCalc}</a>
-        <a href="#directions" class="btn btn-ghost">{dict.servicesPage.ctaDetails}</a>
+         <a href="#directions" class="btn btn-ghost">{dict.servicesPage.ctaDetails}</a>
+         <a href={`${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : ''}`} class="link-more">{locale === 'ru' ? 'Описать свою задачу' : 'Describe a custom task'}</a>
       </div>
       {locale === 'en' && (
         <p class="rate-note fx-2" id="rate-note">{rateDate ? `${dict.servicesPage.rateNote} (${rateDate})` : dict.servicesPage.rateNoteFallback} · $1 = {rate.toFixed(2)} ₽</p>

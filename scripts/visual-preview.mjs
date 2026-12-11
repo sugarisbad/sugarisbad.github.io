@@ -128,6 +128,14 @@ try {
       await visit('/services/');
       await capture('services-hero', 'Услуги — первый экран и переходы к заказу');
       await capture('services-details', 'Услуги — новые описания', page.locator('#directions'));
+      await page.locator('#price-monitoring').click();
+      if (!new URL(await page.locator('#calc-send').getAttribute('href')).searchParams.get('start')?.includes('calc-t')) {
+        throw new Error('Monitoring selection missing from Telegram enquiry');
+      }
+      await capture('quote', 'Стоимость выбранной услуги', page.locator('#quote-summary'));
+
+      await visit('/blog/');
+      await capture('blog', 'Инженерный блог');
 
       await visit('/work/');
       await capture('work-faq', 'Процесс — вопросы перед заказом', page.locator('.faq-sec'));

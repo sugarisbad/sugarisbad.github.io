@@ -6,9 +6,9 @@ const states = [
   { label: ru ? 'Норма' : 'Healthy', ready: 2,
     note: ru ? 'Deployment поддерживает две реплики. Оба пода готовы: Service может направить запрос в любой из них.' : 'The Deployment maintains two replicas. Both pods are ready, so the Service can send a request to either one.' },
   { label: ru ? 'Отказ узла' : 'Node failure', ready: 1,
-    note: ru ? 'Связь с worker-a потеряна. После обнаружения отказа его под исключён из готовых endpoints. Новые запросы идут на web-2; во время обнаружения часть запросов могла потеряться.' : 'Contact with worker-a was lost. Once detected, its pod is removed from the ready endpoints. New requests reach web-2; some requests may have failed during detection.' },
+    note: ru ? 'Кластер потерял связь с worker-a. Пока он обнаруживал сбой, часть запросов могла завершиться ошибкой. Теперь Service направляет новые запросы только в работающий под web-2.' : 'The cluster lost contact with worker-a. Some requests may have failed before the cluster detected the outage. The Service now sends new requests only to the ready pod, web-2.' },
   { label: ru ? 'Восстановление' : 'Recovery', ready: 2,
-    note: ru ? 'После вытеснения потерянного пода ReplicaSet создаёт замену. Планировщик выбирает свободный worker-c. Когда web-3 проходит readiness-проверку, Service снова направляет трафик на две реплики.' : 'After eviction, the ReplicaSet creates a replacement. The scheduler selects the available worker-c. Once web-3 passes its readiness check, the Service routes to two replicas again.' },
+    note: ru ? 'После вытеснения web-1 контроллер ReplicaSet создаёт новый под. Планировщик размещает его на worker-c. Новый web-3 получает трафик только после проверки готовности.' : 'After web-1 is evicted, the ReplicaSet controller creates a replacement pod. The scheduler places it on worker-c. The new pod, web-3, starts receiving traffic after it passes its readiness check.' },
 ];
 ---
 <figure class="drawing">
@@ -36,7 +36,10 @@ const states = [
         {nodes.map((node, i) => {
           const x = 67 + i * 128;
           return <g>
-            {node.active && <path class="route" d={`M195 67 V84 H${x} V126`}/>}
+            {node.active && <>
+              <path class="route" d={`M195 67 V84 H${x} V126`}/>
+              <path class="packet" pathLength="100" d={`M195 67 V84 H${x} V126`}/>
+            </>}
             <rect class:list={['node', {failed: node.failed}]} x={x - 59} y="102" width="118" height="94" rx="5"/>
             <text class="node-name" x={x} y="186">{node.name}</text>
             <rect class:list={['pod', {active: node.active, failed: node.failed}]} x={x - 49} y="127" width="98" height="36" rx="3"/>
@@ -65,6 +68,11 @@ const states = [
   svg { display:block; width:100%; margin:20px auto 12px; }
   text { fill:currentColor; text-anchor:middle; font:14px var(--font-mono); }
   .route { fill:none; stroke:#a8e1ff; stroke-width:2.5; }
+  .packet { fill:none; stroke:none; pointer-events:none; }
+  @media (prefers-reduced-motion:no-preference) {
+    .packet { stroke:#8cf6db; stroke-width:4; stroke-linecap:round; stroke-dasharray:8 110; animation:travel 1.35s ease-in-out 2 both; }
+    @keyframes travel { from {stroke-dashoffset:9} to {stroke-dashoffset:-108} }
+  }
   .service, .pod { fill:#193f61; stroke:#7892aa; }
   .active, .service { fill:#205779; stroke:#b9e9ff; }
   .node { fill:none; stroke:#88a4b7; stroke-dasharray:4 3; }

@@ -34,7 +34,10 @@ const service = {
         <a class="link-more" href={p('services/')}>← {t(locale).nav.services}</a>
         <h1 class="h1">{copy.title}</h1>
         <p class="lead">{copy.description}</p>
-        <p class="lead"><strong>{priceLabel(item, locale, rate)}</strong> · {duration}{!ru && ' · USD estimate'}</p>
+        <dl class="service-facts">
+          <div><dt>{ru ? 'Стоимость' : 'Estimated price'}</dt><dd>{priceLabel(item, locale, rate)}</dd></div>
+          <div><dt>{ru ? 'Ориентир по сроку' : 'Typical duration'}</dt><dd>{duration}</dd></div>
+        </dl>
         <div class="cta-row">
           <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить задачу' : 'Discuss this project'}</a>
           <a class="btn btn-ghost" href={`${p('services/')}#price-${item.slug}`}>{ru ? 'Открыть в калькуляторе' : 'View in calculator'}</a>

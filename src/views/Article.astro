@@ -72,6 +72,9 @@ const postingLd = {
   <section class="article-body-wrap">
     <div class="wrap article-grid">
       <article class="article">
+        {toc.length > 0 && <details class="article-outline"><summary>{dict.blogPage.tocTitle}</summary>
+          <ul>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </details>}
         <Content />
         <div class="article-cta">
           <h3 set:html={entry.data.ctaTitle ?? dict.blogPage.ctaCardTitle} />
@@ -79,7 +82,7 @@ const postingLd = {
           <div class="cta-row">
             <a href={botLink} class="btn btn-primary">{dict.blogPage.ctaCardBot}</a>
             <PrivacyLink locale={locale} />
-            <a href={p('services/')} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>
+            <a href={`${p('services/')}#calc`} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>
           </div>
         </div>
       </article>

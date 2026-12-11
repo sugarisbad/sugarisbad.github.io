@@ -63,13 +63,9 @@ const slugOf = (id: string) => id.split('/')[1];
             <p>{featured.data.description}</p>
             <span class="featured-more">{dict.blogPage.readMore}</span>
           </div>
-          <div class="featured-term" aria-hidden="true">
-            <div class="term-head"><span class="term-dot"></span>vps-01 · provisioning</div>
-            <div>$ ssh deploy@vps-01</div>
-            <div><span class="ok">✓</span> cloud-init &nbsp;·· done</div>
-            <div><span class="ok">✓</span> docker 27.1 ·· active</div>
-            <div><span class="ok">✓</span> ufw &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ·· 22/80/443</div>
-            <div><span class="accent">●</span> node-exporter · listening</div>
+          <div class="featured-topics">
+            <span>{locale === 'ru' ? 'В этой статье' : 'In this article'}</span>
+            {featured.data.tags.map(tag => <b>{tag}</b>)}
           </div>
         </a>
       </div>

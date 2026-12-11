@@ -17,6 +17,12 @@ const base = import.meta.env.BASE_URL;
 <footer class={flush ? 'flush' : undefined}>
   <div class="wrap foot">
     <a class="brand" href={localeUrl(locale, '', base)}><LogoMark size={17} />{brand}</a>
+    <nav class="footer-nav" aria-label={locale === 'ru' ? 'Разделы сайта' : 'Site sections'}>
+      <a href={localeUrl(locale, 'services/')}>{dict.nav.services}</a>
+      <a href={localeUrl(locale, 'cases/')}>{dict.nav.cases}</a>
+      <a href={localeUrl(locale, 'work/')}>{dict.nav.work}</a>
+      <a href={localeUrl(locale, 'blog/')}>{dict.nav.blog}</a>
+    </nav>
     <span class="foot-links">
       <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
       <a href={locale === 'ru' ? '/rss.xml' : '/en/rss.xml'}>RSS</a>

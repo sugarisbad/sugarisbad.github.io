@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
 import RecoveryDrawing from '../components/RecoveryDrawing.astro';
+import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
 import { incidentFreeSince, daysSince, formatDays } from '../data/uptime';
 
@@ -16,10 +17,12 @@ const dict = t(locale);
 const base = import.meta.env.BASE_URL;
 const p = (s: string) => localeUrl(locale, s, base);
 const ru = locale === 'ru';
+const { rate } = await rateFor(locale);
 const tasks = [
-  { path: 'services/ci-cd/', name: ru ? 'Автоматизировать релизы' : 'Automate releases', result: ru ? 'Сборка, проверки и откат в вашем репозитории.' : 'Builds, checks and rollback in your repository.', stack: 'CI/CD' },
-  { path: 'services/monitoring/', name: ru ? 'Заметить сбой раньше клиентов' : 'Catch outages before customers do', result: ru ? 'Метрики в Grafana, уведомления в Telegram.' : 'Grafana metrics and Telegram alerts.', stack: 'Monitoring' },
-  { path: 'cases/vps-recovery/', name: ru ? 'Вернуть сайт после аварии' : 'Recover after a server failure', result: ru ? 'Разбор переноса трафика на новый сервер.' : 'See how traffic moves to a replacement server.', stack: 'Failover' },
+  { slug: 'vps-setup', name: ru ? 'Подготовить сервер к запуску' : 'Prepare a server for launch', result: ru ? 'Настроим доступ по SSH, сетевой экран и обновления.' : 'Set up SSH access, a firewall and updates.' },
+  { slug: 'cicd', name: ru ? 'Выпускать обновления из Git' : 'Deploy updates from Git', result: ru ? 'Проверим сборку и покажем, как откатить релиз.' : 'Check the build and practise rolling back a release.' },
+  { slug: 'monitoring', name: ru ? 'Узнавать о сбоях в Telegram' : 'Receive outage alerts in Telegram', result: ru ? 'Настроим метрики и проверим доставку тестового уведомления.' : 'Set up metrics and verify a test alert reaches your team.' },
+  { slug: 'k8s-audit', name: ru ? 'Проверить кластер Kubernetes' : 'Review a Kubernetes cluster', result: ru ? 'Проверим настройки кластера с учётом нагрузки и требований к доступности.' : 'Review cluster configuration against workload and availability needs.' },
 ];
 ---
 
@@ -30,11 +33,11 @@ const tasks = [
     <div class="wrap hero-grid">
       <div>
         <span class="kicker">{ru ? 'DevOps-аутсорсинг' : 'DevOps engineering'}</span>
-        <h1>{ru ? 'Что произойдёт, если сервер упадёт?' : 'What happens when a server fails?'}</h1>
-        <p class="lead">{ru ? 'Настраиваем серверы, мониторинг и автоматическое восстановление. Код и инструкции остаются у вашей команды.' : 'We build server infrastructure, monitoring and automated recovery. Your team keeps the code and runbooks.'}</p>
+        <h1>{ru ? 'От первого деплоя до дежурства в проде' : 'From the first deploy to on-call support'}</h1>
+        <p class="lead">{ru ? 'Поможем выпустить приложение, заметить сбой и восстановить работу. Можно заказать одну настройку или передать нам сопровождение. Срок и цену согласуем до начала работ.' : 'Get help deploying an application, detecting an outage or restoring service. Book a single job or ongoing support. We agree on price and timing before work starts.'}</p>
         <div class="cta-row fx-3">
-          <a href="#contact" class="btn btn-primary">{dict.home.ctaDiscuss}</a>
-          <a href={p('cases/')} class="btn btn-ghost">{dict.home.ctaCases}</a>
+          <a href="#service-prices" class="btn btn-primary">{ru ? 'Посмотреть цены' : 'See prices'}</a>
+          <a href="#contact" class="btn btn-ghost">{dict.home.ctaDiscuss}</a>
         </div>
       </div>
       <RecoveryDrawing locale={locale} />
@@ -68,23 +71,23 @@ const tasks = [
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="service-prices">
     <div class="wrap">
       <div class="svc-head">
         <div>
           <h2 class="h2">{ru ? 'Что у вас за задача?' : 'What do you need to solve?'}</h2>
         </div>
-        <p class="lead">{dict.home.servicesLead}</p>
+        <p class="lead">{ru ? 'Выберите работу, чтобы открыть её в прайсе. Там можно добавить другие услуги и запросить смету.' : 'Open a task in the price list. You can add other services before requesting a quote.'}</p>
       </div>
       <div class="svc-rows">
-        {tasks.map(task => (
-          <a class="svc-row" href={p(task.path)}>
-            <span class="num">{task.stack}</span>
-            <h3>{task.name}</h3>
-            <p>{task.result}</p>
-            <span class="arrow" aria-hidden="true">↗</span>
+        {tasks.map(task => {
+          const item = itemBySlug.get(task.slug)!;
+          return <a class="price-entry" href={`${p('services/')}#price-${task.slug}`}>
+            <div><h3>{task.name}</h3><p>{task.result}</p></div>
+            <span>{ru ? item.time_ru : item.time_en}</span>
+            <strong>{priceLabel(item, locale, rate)}</strong>
           </a>
-        ))}
+        })}
       </div>
       <div class="svc-btns">
         <a href={p('services/')} class="btn btn-primary">{dict.home.btnPrices}</a>
