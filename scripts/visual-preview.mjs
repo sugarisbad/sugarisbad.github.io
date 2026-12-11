@@ -112,6 +112,8 @@ try {
       }
 
       await visit('/');
+      const decline = page.locator('#analytics-choice [data-choice="no"]');
+      if (await decline.isVisible()) await decline.click();
       await capture('home-hero', 'Главная — первый экран');
       await page.locator('.drawing input').check();
       await capture('home-failover', 'Восстановление после сбоя', page.locator('.drawing'));
