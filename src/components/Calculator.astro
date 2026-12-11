@@ -43,12 +43,24 @@ const pkgPrice = (n: number) =>
 
 // Метка «своя задача»: custom / custom-en
 const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : ''}`;
+const starters = [
+  { slug:'migration', title:locale === 'ru' ? 'Перенести сайт' : 'Move a website' },
+  { slug:'backup', title:locale === 'ru' ? 'Настроить резервные копии' : 'Set up backups' },
+  { slug:'cicd', title:locale === 'ru' ? 'Наладить выпуск обновлений' : 'Automate releases' },
+];
 ---
 
 <section class="calc-wrap" id="calc">
   <div class="wrap">
     <h2 class="h2">{locale === 'ru' ? 'Сколько стоит работа' : 'Estimate the work'}</h2>
     <p class="catalog-intro">{locale === 'ru' ? 'Перейдите к нужному разделу или выберите готовый набор. Цены и сроки видны сразу. Когда будете готовы обсудить смету, бот получит список выбранных работ.' : 'Jump to a service or choose a package. Each item shows its price and timing. When you request a quote, the bot receives your selection.'}</p>
+    <div class="task-picker" hidden>
+      <h3>{locale === 'ru' ? 'С чего начнём?' : 'What do you need first?'}</h3>
+      <div class="task-buttons">{starters.map(({slug,title}) => <button type="button" data-task={codeBySlug(slug)} aria-pressed="false">
+        {title} <small>{priceLabel(itemBySlug.get(slug)!,locale,rate)}</small>
+      </button>)}</div>
+      <a class="task-quote" href="#quote-summary" hidden>{locale === 'ru' ? 'Ваша предварительная смета' : 'Your preliminary estimate'}: <strong></strong> →</a>
+    </div>
     <nav class="catalog-index" aria-label={locale === 'ru' ? 'Разделы прайса' : 'Price list sections'}>
       {PRICING.map(g => <a href={`#group-${g.items[0].slug}`}>{locale === 'ru' ? g.title_ru : g.title_en}</a>)}
     </nav>
@@ -205,6 +217,9 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     const btn = document.getElementById('calc-send') as HTMLAnchorElement;
     const pkgs = [...root.querySelectorAll<HTMLButtonElement>('.pkg')];
     const boxByCode = new Map(boxes.map((b) => [b.dataset.code ?? '', b]));
+    const picker = root.querySelector<HTMLElement>('.task-picker')!;
+    const starters = picker.querySelectorAll<HTMLButtonElement>('[data-task]');
+    const taskQuote = picker.querySelector<HTMLAnchorElement>('.task-quote')!;
     const jump = root.querySelector<HTMLAnchorElement>('.quote-jump')!;
     const selectedList = summary.querySelector<HTMLUListElement>('.quote-items')!;
     const email = summary.querySelector<HTMLAnchorElement>('.quote-email')!;
@@ -246,6 +261,9 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
         total ? `${fromPrefix}${fmt(total)}` : '',
         monthly ? `${fromPrefix}${fmt(monthly)}${monthlySuffix}` : '',
       ].filter(Boolean).join(' + ');
+      taskQuote.hidden = count === 0;
+      taskQuote.querySelector('strong')!.textContent = jump.querySelector('span')!.textContent;
+      starters.forEach(button => button.setAttribute('aria-pressed', String(boxByCode.get(button.dataset.task!)?.checked === true)));
       const subject = locale === 'ru' ? 'Смета на услуги OPSMITH' : 'OPSMITH quote request';
       const work = Array.from(selectedList.children, line => line.textContent).join('\n');
       const prompt = locale === 'ru' ? 'Что нужно настроить:' : 'What we need:';
@@ -278,6 +296,14 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
     };
 
     boxes.forEach((b) => b.addEventListener('change', update));
+    starters.forEach(button => button.addEventListener('click', () => {
+      const box = boxByCode.get(button.dataset.task!)!;
+      box.checked = !box.checked;
+      const group = box.closest('details');
+      if (group && box.checked) group.open = true;
+      update();
+    }));
+    picker.hidden = false;
 
     // Пакет: клик отмечает весь состав; повторный клик по выбранному — снимает
     pkgs.forEach((pk) =>
@@ -295,3 +321,12 @@ const customLink = `${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : '
 
   }
 </script>
+<style>
+  .task-picker { margin-block:1.5rem; padding:clamp(16px,2vw,28px); background:var(--panel); border-left:3px solid var(--accent); }
+  .task-picker h3 { margin:0 0 .8rem; }
+  .task-buttons { display:flex; gap:.6rem; flex-wrap:wrap; }
+  .task-buttons button { padding:.65em 1em; font:600 1rem/1.45 var(--font-body); color:var(--text); background:var(--bg); border:1px solid var(--line2); text-align:left; cursor:pointer; }
+  .task-buttons button[aria-pressed="true"] { background:var(--accent-dim); border-color:var(--accent); box-shadow:inset 0 -2px var(--accent); }
+  .task-buttons small { display:block; color:var(--muted); font-weight:400; }
+  .task-quote:not([hidden]) { display:inline-block; margin-top:1em; text-decoration:underline; text-underline-offset:.2em; }
+</style>

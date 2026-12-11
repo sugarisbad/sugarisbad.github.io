@@ -1,58 +1,73 @@
 ---
-import { type Locale } from '../i18n';
+import type { Locale } from '../i18n';
 const { locale } = Astro.props as { locale: Locale };
 const ru = locale === 'ru';
 ---
 <figure class="recovery-route">
-  <figcaption>
-    <span>{ru ? 'Из практики OPSMITH' : 'An OPSMITH case study'}</span>
-    <h2>{ru ? 'Как сайт возвращается после сбоя' : 'How a site comes back online'}</h2>
-  </figcaption>
-  <svg viewBox="0 0 440 114" aria-hidden="true" focusable="false">
-    <g class="wires" fill="none">
-      <path d="M0 78H66L90 54H306L330 78H440M0 88H71L95 64H300L324 88H440"/>
-      <path d="M0 34H98L128 4H204M328 54L366 16H440"/>
+  <figcaption>{ru ? 'Как сайт возвращается после сбоя' : 'How a site comes back online'}</figcaption>
+  <svg viewBox="0 0 432 220" role="img" aria-label={ru ? 'После сбоя основного сервера запросы идут через новый VPS, и сайт снова отвечает.' : 'After the primary server fails, requests go through the replacement VPS and the site responds again.'}>
+    <defs>
+      <path id="primary-wire" d="M22 114H74L122 66H288L336 114H410" pathLength="100"/>
+      <path id="reserve-wire" d="M22 114H74L122 162H288L336 114H410" pathLength="100"/>
+      <g id="rack">
+        <path d="M-43 -18 -24 -29H42L25 -18Z" fill="var(--accent-dim)"/>
+        <path d="M25 -18 42 -29V9L25 20Z" fill="var(--line)"/>
+        <rect x="-43" y="-18" width="68" height="38" rx="2" fill="var(--panel)"/>
+        <path d="M-42 0H24m-54 -9h17m-17 19h17"/>
+        <circle cx="12" cy="-8" r="2" fill="currentColor"/><circle cx="12" cy="10" r="2" fill="currentColor"/>
+      </g>
+    </defs>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#primary-wire" class="primary-wire"/>
+      <use href="#reserve-wire" class="reserve-wire"/>
+      <use href="#primary-wire" class="signal primary-pulse"/>
+      <use href="#reserve-wire" class="signal reserve-pulse"/>
+      <g stroke="currentColor" stroke-width="1.7">
+        <use href="#rack" x="201" y="60" class="primary-node"/>
+        <use href="#rack" x="201" y="156"/>
+        <circle cx="22" cy="114" r="7" fill="var(--bg)"/>
+        <circle cx="410" cy="114" r="8" fill="var(--ok)"/>
+      </g>
     </g>
-    <path class="route-line" d="M0 68H60L84 44H310L334 68H440" fill="none"/>
-    <g class="devices">
-      <circle cx="60" cy="68" r="15"/><path d="M52 68h4l3-6 3 12 3-6h4"/>
-      <rect x="197" y="22" width="46" height="44" rx="5"/>
-      <path d="M205 34h30m-30 10h30m-30 10h30"/>
-      <circle cx="374" cy="68" r="15"/><path d="m367 68 5 5 10-11"/>
+    <g class="labels">
+      <text x="201" y="18" text-anchor="middle">{ru ? 'Основной сервер' : 'Primary server'}</text>
+      <text x="201" y="203" text-anchor="middle">{ru ? 'Новый VPS' : 'Replacement VPS'}</text>
+      <text x="12" y="140">{ru ? 'Запрос' : 'Request'}</text>
+      <text x="426" y="140" text-anchor="end">{ru ? 'Сайт' : 'Site'}</text>
     </g>
-    <circle class="signal" r="3.5"/>
   </svg>
-  <ol>
-    <li>{ru ? 'Мониторинг заметил сбой' : 'Monitoring detects an outage'}</li>
-    <li><strong>{ru ? '< 60 сек' : '< 60 sec'}</strong>{ru ? 'до готовности нового VPS' : 'to provision a new VPS'}</li>
-    <li>{ru ? 'Трафик переключён' : 'Traffic switches over'}</li>
-  </ol>
+  <p><strong>{ru ? '< 60 сек' : '< 60 sec'}</strong> {ru ? 'на подготовку нового VPS' : 'to provision the replacement VPS'}</p>
 </figure>
 <style>
-  figure { margin:0; padding:clamp(18px,3vw,36px); border:1px solid var(--line2); border-radius:12px; background:var(--panel); }
-  figcaption span { font: .83rem var(--font-mono); color:var(--muted); }
-  h2 { margin:.65rem 0 0; font-size:clamp(1.45rem,2.5vw,2.1rem); line-height:1.18; }
-  svg { display:block; width:100%; margin:1.2rem 0 0; color:var(--accent); }
-  .wires { stroke:var(--line); }
-  .route-line, .devices { stroke:currentColor; stroke-width:2; }
-  .devices { fill:var(--panel); }
-  .devices path { fill:none; }
-  .signal { fill:var(--accent); offset-distance:85.4%; offset-path:path('M0 68H60L84 44H310L334 68H440'); }
-  ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
-  li { font-size:.96rem; line-height:1.4; }
-  li strong { display:block; font-size:1.5rem; line-height:1.15; }
-  li { padding-top:8px; border-top:1px solid var(--line); }
-  @media (prefers-reduced-motion:no-preference) {
-    .signal { animation:route-flow 4s linear infinite; }
-    @keyframes route-flow {
-      0% { offset-distance:0%; opacity:0; }
-      8% { opacity:1; }
-      88% { opacity:1; }
-      96%,100% { offset-distance:100%; opacity:0; }
+  figure { position:relative; isolation:isolate; margin:0; padding:12px 0; }
+  figure::before { content:""; position:absolute; inset:0 -4px; z-index:-1; background-image:radial-gradient(var(--line2) 1px,transparent 1px); background-size:16px 16px; mask-image:radial-gradient(ellipse at center,#0008,transparent 72%); }
+  figcaption { font-weight:650; font-size:clamp(1.15rem,2vw,1.55rem); }
+  svg { display:block; width:100%; color:var(--accent); }
+  .labels { fill:var(--text); font:14px var(--font-body); }
+  .primary-wire { stroke:var(--line2); stroke-width:2; stroke-dasharray:1 1; }
+  .reserve-wire { stroke:var(--ok); stroke-width:2.5; }
+  .primary-node { opacity:.5; }
+  .signal { opacity:0; stroke:var(--accent); stroke-width:5; stroke-dasharray:3 105; }
+  p { margin:0; text-align:center; font-size:.93rem; color:var(--muted); }
+  strong { color:var(--text); font-family:var(--font-mono); }
+  @media(prefers-reduced-motion:no-preference) {
+    .primary-pulse { animation:first-request 9s linear infinite; }
+    .reserve-pulse { animation:next-request 9s linear infinite; }
+    .primary-node,.primary-wire { animation:outage 9s ease-in-out infinite; }
+    .reserve-wire { animation:switch-route 9s ease-in-out infinite; }
+    @keyframes first-request {
+      0% { opacity:0; stroke-dashoffset:3; }
+      3% { opacity:1; }
+      23% { opacity:1; stroke-dashoffset:-46; }
+      26%,100% { opacity:0; stroke-dashoffset:-48; }
     }
-  }
-  @media(max-width:480px) {
-    li { font-size:.95rem; overflow-wrap:anywhere; }
-    li strong { font-size:1.05rem; white-space:nowrap; }
+    @keyframes next-request {
+      0%,33% { opacity:0; stroke-dashoffset:3; }
+      36% { opacity:1; }
+      62% { opacity:1; stroke-dashoffset:-96; }
+      65%,100% { opacity:0; stroke-dashoffset:-100; }
+    }
+    @keyframes outage { 0%,22%,100% { opacity:1; } 29%,95% { opacity:.45; } }
+    @keyframes switch-route { 0%,24%,100% { opacity:.22; } 34%,95% { opacity:1; } }
   }
 </style>

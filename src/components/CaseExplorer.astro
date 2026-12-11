@@ -1,0 +1,142 @@
+---
+import { casePaths } from '../data/case-paths';
+import { localeUrl, t, type Locale } from '../i18n';
+const { locale } = Astro.props as { locale: Locale };
+const ru = locale === 'ru';
+const cases = [
+  { id:'case_02', label:ru ? 'Восстановление сайта' : 'Website recovery' },
+  { id:'case_01', label:ru ? 'Аренда GPU' : 'GPU rental' },
+  { id:'case_03', label:ru ? 'Сбой оборудования' : 'Equipment alert' },
+];
+const devices = [
+  { name:ru ? 'Шлюз' : 'Gateway', alert:ru ? 'Шлюз не отвечает' : 'Gateway unreachable', action:ru ? 'Проверьте, доступны ли другие устройства площадки.' : 'Check whether other devices at the site can be reached.' },
+  { name:ru ? 'Датчик' : 'Sensor', alert:ru ? 'Нет новых измерений' : 'Readings have stopped', action:ru ? 'Сверьте время последнего измерения с журналом датчика.' : 'Compare the last reading with the sensor log.' },
+  { name:ru ? 'Узел' : 'Node', alert:ru ? 'Нет ответа от узла' : 'Node unreachable', action:ru ? 'Проверьте питание узла и соединение со шлюзом.' : 'Check node power and the link to the gateway.' },
+];
+---
+<section class="section explorer" id="selected-cases" aria-labelledby="selected-cases-title">
+  <div class="wrap">
+    <div class="sec-head-row">
+      <h2 class="h2" id="selected-cases-title">{ru ? 'Как это работает' : 'How it works'}</h2>
+      <a class="link-more" href={localeUrl(locale,'cases/')}>{t(locale).home.casesAll}</a>
+    </div>
+    <fieldset class="switches">
+      <legend class="sr">{ru ? 'Выберите кейс' : 'Choose a case study'}</legend>
+      {cases.map((item,i) => <label>
+        <input type="radio" name="case-study" value={item.id} checked={i === 0} aria-controls={`panel-${item.id}`} />
+        <span class="case-choice">
+          <svg aria-hidden="true" width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            {i===0 ? <><path d="M1 12h5l6-7h10l5 7h4"/><path class="detail" d="M6 12l6 7h10l5-7"/></>
+              : i===1 ? <><path d="M3 4h26v14H3zm4 14v3h15v-3"/><g class="detail"><circle cx="11" cy="11" r="4"/><path d="M18 8h7m-7 5h7"/></g></>
+              : <><path d="M4 12h10m5-3 7-5m-7 10 7 6"/><circle class="detail" cx="16" cy="12" r="4"/><circle cx="27" cy="4" r="2"/><circle cx="27" cy="20" r="2"/></>}
+          </svg>{item.label}
+        </span>
+      </label>)}
+    </fieldset>
+    {cases.map(({id,label}) => <article class="case-panel" id={`panel-${id}`} aria-label={label}>
+      <div class="instrument">
+        {id === 'case_02' && <ol class="route-stages">
+          <li><b>{ru ? 'Сбой' : 'Outage'}</b><span>{ru ? 'Мониторинг замечает потерю ответа' : 'Monitoring detects the missed response'}</span></li>
+          <li><b>{ru ? '< 60 сек' : '< 60 sec'}</b><span>{ru ? 'Подготовка нового VPS' : 'Provision the replacement VPS'}</span></li>
+          <li><b>{ru ? 'Ответ сайта' : 'Site responds'}</b><span>{ru ? 'После запуска и переключения трафика' : 'After startup and traffic cutover'}</span></li>
+        </ol>}
+        {id === 'case_01' && <div class="gpu-meter">
+          <div class="gpu-bank" aria-hidden="true">{[1,2,3,4].map(n => <svg class:list={{lit:n<=2}} viewBox="0 0 112 38" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 3h98v26H6zm-4-2v32m13-4v5h41v-5m12 0v5h17v-5"/><path d="M78 9h18m-18 5h18m-18 5h18"/>
+            {[24,54].map(x=><g transform={`translate(${x} 16)`}><circle r="10"/><path d="M0-8q7 2 1 8m7 1q-2 7-8 0m-2 7q-7-3 0-8m-6-1q2-7 8 0"/></g>)}
+          </svg>)}</div>
+          <div class="gpu-inputs">
+            <label>{ru ? 'Видеокарты' : 'GPU cards'} <select data-cards>{[1,2,3,4].map(n=><option selected={n===2}>{n}</option>)}</select></label>
+            <label>{ru ? 'Часы' : 'Hours'} <select data-hours>{[1,2,3,4,8,12,24].map(n=><option selected={n===3}>{n}</option>)}</select></label>
+          </div>
+          <output aria-live="polite"><span data-formula>2 × 3 = 6</span> {ru ? 'GPU·ч' : 'GPU·h'}</output>
+        </div>}
+        {id === 'case_03' && <div class="station">
+          <fieldset class="device-map"><legend>{ru ? 'Выберите устройство' : 'Select a device'}</legend>
+            {devices.map((d,i) => <label><input type="radio" name="device" value={String(i)} checked={i===0}/><span>{d.name}</span></label>)}
+          </fieldset>
+          {devices.map((d,i) => <div class="message" data-device={i}>
+            <small>{ru ? 'Пример уведомления · Telegram' : 'Example notification · Telegram'}</small>
+            <b>{d.alert}</b><p>{d.action}</p>
+          </div>)}
+        </div>}
+      </div>
+      <div class="explanation">
+        <h3>{id === 'case_02' ? (ru ? 'Что успели за минуту?' : 'What took less than a minute?') : id === 'case_01' ? (ru ? 'Откуда в счёте GPU-часы?' : 'Where do GPU hours come from?') : (ru ? 'Что увидит дежурный?' : 'What does the responder see?')}</h3>
+        <p>{id === 'case_02' ? (ru ? 'Замер относится только к подготовке сервера. Сайт начинает отвечать позже, когда приложение запущено и запросы идут на новый адрес.' : 'The measurement covers provisioning alone. The site starts responding after the application starts and requests reach the new address.') : id === 'case_01' ? (ru ? 'В этом примере оплачивается выделенное время. Число занятых карт умножается на длительность аренды.' : 'This example bills allocated time. Multiply the number of reserved cards by the duration of the rental.') : (ru ? 'В сообщении есть устройство, признак сбоя и первая проверка. Выберите другой узел схемы, чтобы сравнить уведомления.' : 'The message identifies the device, the symptom and a first check. Choose another device to compare alerts.')}</p>
+        <a class="link-more" href={localeUrl(locale,casePaths[id])}>{t(locale).home.casesRead}: {label} →</a>
+      </div>
+    </article>)}
+  </div>
+</section>
+<script>
+  const meter = document.querySelector<HTMLElement>('.gpu-meter');
+  if (meter) {
+    const cards = meter.querySelector<HTMLSelectElement>('[data-cards]')!;
+    const hours = meter.querySelector<HTMLSelectElement>('[data-hours]')!;
+    const draw = () => {
+      meter.querySelector('[data-formula]')!.textContent = `${cards.value} × ${hours.value} = ${Number(cards.value) * Number(hours.value)}`;
+      meter.querySelectorAll('.gpu-bank svg').forEach((card,i) => card.classList.toggle('lit', i < Number(cards.value)));
+    };
+    meter.addEventListener('change', draw);
+    draw();
+    meter.classList.add('interactive');
+  }
+</script>
+<style>
+  .explorer { background:var(--panel); border-block:1px solid var(--line); }
+  .switches,.device-map { display:flex; flex-wrap:wrap; gap:.4rem; margin:0; padding:0; min-width:0; border:0; }
+  .switches label,.device-map label { position:relative; cursor:pointer; }
+  input,.sr { position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%); overflow:hidden; }
+  label span { display:block; }
+  .switches span { padding:.55em 1em; border-bottom:2px solid var(--line); }
+  .switches .case-choice { display:flex; gap:.55rem; align-items:center; }
+  .case-choice svg { flex:none; color:var(--line2); }
+  .switches :is(input:focus-visible,input:checked) + span .detail,.switches label:hover .detail { stroke:var(--accent); stroke-width:2.6; }
+  @media(hover:none) { .case-choice .detail { stroke:var(--accent); } }
+  .switches input:checked + span { background:var(--accent-dim); border-color:var(--accent); font-weight:650; }
+  label:hover span { color:var(--accent); }
+  input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+  .case-panel { display:none; gap:clamp(24px,5vw,72px); grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; padding-top:clamp(20px,3vw,40px); }
+  .explorer:has([value="case_02"]:checked) #panel-case_02,.explorer:has([value="case_01"]:checked) #panel-case_01,.explorer:has([value="case_03"]:checked) #panel-case_03 { display:grid; }
+  .instrument { background:var(--bg); padding:clamp(18px,3vw,40px); min-width:0; }
+  .explanation h3 { font-size:clamp(1.35rem,2.3vw,2rem); line-height:1.22; margin:0; }
+  .explanation p { max-width:48ch; margin:.7em 0 1em; }
+  .route-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); list-style:none; padding:0; margin:0; }
+  .route-stages li { position:relative; padding:20px .5rem 0 0; border-top:2px solid var(--line2); }
+  .route-stages li::before { content:""; position:absolute; top:-6px; width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .route-stages li:nth-child(2) { border-color:var(--ok); }
+  .route-stages b,.route-stages span { display:block; line-height:1.4; }
+  .route-stages span { margin-top:.5rem; color:var(--muted); }
+  .gpu-bank { display:flex; gap:4px; }
+  .gpu-bank svg { min-width:0; width:25%; color:var(--line2); }
+  .gpu-bank .lit { color:var(--accent); fill:var(--accent-dim); }
+  .gpu-inputs { display:none; gap:1rem; flex-wrap:wrap; margin:1rem 0; }
+  .interactive .gpu-inputs { display:flex; }
+  select { color:var(--text); background:var(--panel); padding:.3rem; font:inherit; border:1px solid var(--line2); }
+  output { display:block; margin-top:.5rem; font:600 clamp(1.2rem,2.4vw,2rem) var(--font-mono); }
+  .device-map { gap:0; position:relative; justify-content:space-between; }
+  .device-map legend { margin-bottom:.5rem; font-size:.9rem; }
+  .device-map label { flex:1; text-align:center; }
+  .device-map label::before { content:""; position:absolute; top:9px; left:0; right:0; border-top:1px solid var(--line2); }
+  .device-map label:first-of-type::before { left:50%; }
+  .device-map label:last-of-type::before { right:50%; }
+  .device-map span::before { content:""; display:block; position:relative; margin:3px auto 4px; border:2px solid var(--line2); background:var(--bg); width:10px; height:10px; border-radius:3px; }
+  .device-map input:checked + span::before,.device-map label:hover span::before { background:var(--accent); border-color:var(--accent); }
+  .message { display:none; background:var(--panel); border-left:3px solid var(--accent); padding:12px 16px; margin-top:.85rem; }
+  .message small,.message b { display:block; }
+  .message small { color:var(--muted); }
+  .message p { margin:.25em 0 0; }
+  .station:has([value="0"]:checked) [data-device="0"],.station:has([value="1"]:checked) [data-device="1"],.station:has([value="2"]:checked) [data-device="2"] { display:block; }
+  @media(max-width:760px) {
+    .case-panel { grid-template-columns:1fr; }
+    .switches span { padding:.45em .65em; }
+  }
+  @media(max-width:480px) {
+    .route-stages { grid-template-columns:1fr; }
+    .route-stages li { padding:0 0 14px 16px; border-top:0; border-left:2px solid var(--line2); }
+    .route-stages li::before { left:-6px; top:.4em; }
+    .route-stages li:last-child { padding-bottom:0; }
+    .route-stages span { margin-top:0; }
+  }
+</style>

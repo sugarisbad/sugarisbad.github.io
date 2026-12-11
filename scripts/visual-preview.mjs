@@ -112,8 +112,17 @@ try {
       const decline = page.locator('#analytics-choice [data-choice="no"]');
       if (await decline.isVisible()) await decline.click();
       await capture('home-hero', 'Главная — первый экран');
-      await capture('home-services', 'Главная — направления DevOps', page.locator('.section').first());
+      await capture('home-services', 'Главная — направления DevOps', page.locator('.practice-list'));
       await capture('home-cases', 'Главная — результаты проектов', page.locator('#selected-cases'));
+      await page.locator('.switches label').nth(1).click();
+      await page.locator('[data-cards]').selectOption('4');
+      await page.locator('[data-hours]').selectOption('8');
+      if (await page.locator('[data-formula]').textContent() !== '4 × 8 = 32') throw new Error('Incorrect GPU usage');
+      await capture('gpu-rental', 'Учёт GPU-часов', page.locator('#selected-cases'));
+      await page.locator('.switches label').nth(2).click();
+      await page.locator('.device-map label').nth(1).click();
+      if (!await page.locator('[data-device="1"]').isVisible()) throw new Error('Wrong device alert');
+      await capture('equipment-alert', 'Выбор устройства и уведомление', page.locator('#selected-cases'));
 
       await visit('/services/kubernetes/');
       await page.locator('.drawing label').nth(1).click();
@@ -126,6 +135,16 @@ try {
       await visit('/services/');
       await capture('services-hero', 'Услуги — первый экран и переходы к заказу');
       await capture('services-details', 'Услуги — новые описания', page.locator('#directions'));
+      await page.locator('[data-task="e"]').click();
+      await page.locator('[data-task="f"]').click();
+      if (!await page.locator('#price-migration input').isChecked() || !await page.locator('#price-backup input').isChecked() ||
+          await page.locator('#calc-count').textContent() !== '2' ||
+          !(await page.locator('.task-quote').innerText()).includes(await page.locator('#calc-total').innerText())) {
+        throw new Error('Task selections did not reach the quote');
+      }
+      await capture('task-picker', 'Смета по задаче', page.locator('.task-picker'));
+      await page.locator('[data-task="e"]').click();
+      await page.locator('[data-task="f"]').click();
       await page.locator('.catalog-index a[href="#group-monitoring"]').click();
       await page.locator('#price-monitoring').click();
       const email = new URL(await page.locator('.quote-email').getAttribute('href'));
@@ -139,6 +158,10 @@ try {
 
       await visit('/blog/');
       await capture('blog', 'Инженерный блог');
+      for (const slug of ['backups-321-restic','vps-setup-quote']) {
+        await visit(`/blog/${slug}/`);
+        await capture(slug, 'Схема в статье', page.locator('.guide-diagram'));
+      }
 
       await visit('/work/');
       await capture('work-faq', 'Процесс — вопросы перед заказом', page.locator('.faq-sec'));
@@ -211,13 +234,14 @@ try {
         await check.keyboard.press('Escape');
       }
       if (await check.locator('.recovery-route :is(button,a)').count()) throw new Error('Unexpected recovery controls');
-      await check.locator('.recovery-route .signal').evaluate(async node => {
+      await check.locator('.recovery-route .primary-pulse').evaluate(async node => {
         const animation = node.getAnimations()[0];
         if (animation?.effect.getTiming().iterations !== Infinity) throw new Error('Recovery signal must loop');
         await animation.ready;
-        const start = getComputedStyle(node).offsetDistance;
-        await new Promise(resolve => setTimeout(resolve, 180));
-        if (getComputedStyle(node).offsetDistance === start) throw new Error('Recovery signal did not move');
+        animation.currentTime = 500;
+        const start = getComputedStyle(node).strokeDashoffset;
+        animation.currentTime = 1400;
+        if (getComputedStyle(node).strokeDashoffset === start) throw new Error('Recovery signal did not move');
       });
       await check.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
       await check.screenshot({ path:join(output,`recovery-${width}-${colorScheme}.jpg`), quality:88 });

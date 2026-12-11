@@ -52,6 +52,16 @@ pg_restore --list /tmp/restore-test/srv/backup/app.dump
 
 ## How to verify the restored data
 
+<figure class="guide-diagram restore-clock">
+<figcaption>A sample restore rehearsal</figcaption>
+<ol>
+<li><b>09:00</b>Latest record in the backup</li>
+<li><b>10:00</b>Restore started</li>
+<li><b>10:15</b>Application read the record</li>
+</ol>
+<p>The data was an hour old when the test began. Restoring it and verifying the application took 15 minutes.</p>
+</figure>
+
 `pg_restore --list` reads the dump catalogue. It does not prove the application will work. Restore into a separate empty database of a compatible version, then run the application with mail and payments disabled. Find a known test record and open its attachment. If the record exists but the file is missing, the database and uploads may have been captured at different times.
 
 Record the age of the newest recovered record and the elapsed time to a successful request. Those two measurements tell you whether a daily backup suffices or a more frequent log archive is needed. Include them in the [support agreement](/en/blog/server-administration-scope/).

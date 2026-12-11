@@ -24,6 +24,15 @@ Ask for separate lines for domain and HTTPS configuration, data migration, appli
 
 ## Plan the write cutoff
 
+<figure class="guide-diagram cutover-map">
+<figcaption>Example: DNS is changing, but there is only one writable database</figcaption>
+<dl>
+<div><dt>Old address still cached</dt><dd>The old VPS forwards the request to the new one</dd></div>
+<div><dt>Updated DNS record</dt><dd>The request goes straight to the new VPS</dd></div>
+</dl>
+<p><b>New VPS → production database</b>Workers on the old host are stopped. Both traffic routes write orders through the new application.</p>
+</figure>
+
 Test the new instance before pointing public DNS at it. Use the intended hostname for HTTPS: a request to a bare IP may reach the wrong virtual host. Agree when the old side stops accepting writes, when the last copy runs and who changes the record.
 
 Lowering DNS TTL only helps once previously cached records expire. During the transition, both addresses can receive requests. Decide which database can accept writes during that interval. Changing DNS back is easy compared with merging two independently updated order histories.
