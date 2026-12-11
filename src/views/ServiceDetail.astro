@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PrivacyLink from '../components/PrivacyLink.astro';
+import RecoveryDrawing from '../components/RecoveryDrawing.astro';
 import { localeUrl, t, type Locale } from '../i18n';
 import { contacts } from '../data/site';
 import { servicePages, type ServiceSlug } from '../data/service-pages';
@@ -57,6 +58,7 @@ const service = {
         <ul><li><a href={p(page.guide)}>{copy.guideLabel}</a></li><li><a href={p(page.example)}>{copy.caseLabel}</a></li></ul>
       </div>
     </section>
+    {slug === 'kubernetes' && <section class="wrap cluster-example"><RecoveryDrawing locale={locale} /></section>}
   </main>
   <Footer locale={locale} />
 </Base>

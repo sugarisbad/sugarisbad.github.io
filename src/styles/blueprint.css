@@ -12,10 +12,17 @@ h1 em, h2 em { font-style: normal; color: inherit; }
 .hero-home { padding: clamp(40px, 6vw, 90px) 0 24px; }
 .hero-home h1 { font-size: clamp(2.7rem, 5.3vw, 5rem); }
 .hero-home .lead { max-width: 44ch; margin-bottom: 30px; }
-.home-status { margin-top: 28px; font-size: .85rem; color: var(--muted); }
-.home-status summary { width: fit-content; cursor: pointer; }
-.home-status .status-panel { max-width: 38rem; margin-top: 16px; }
-.home-status .stats { margin: 16px 0; }
+/* Project results sit beside the brief on desktop, below it on phones. */
+.project-ledger { padding:clamp(18px,3vw,36px); border-block:1px solid var(--line2); background:var(--panel); }
+.project-ledger h2 { margin:0 0 1rem; font-size:1.15rem; }
+.ledger-figures { display:grid; grid-template-columns:1fr 1fr; gap:22px 18px; margin-bottom:20px; }
+.ledger-figures .stat { border:0; padding:0; min-width:0; }
+.ledger-figures .stat b { font-size:clamp(1.7rem,3vw,3rem); line-height:1.1; }
+.practice-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:22px 34px; }
+.practice-list article { border-top:1px solid var(--line2); padding-top:16px; }
+.practice-list h3 { margin:0; font-size:1.25rem; }
+.practice-list p { margin:.5em 0 0; color:var(--muted); }
+.cluster-example { max-width:48rem; margin-block:30px; }
 .section, .principles-sec { padding-block: clamp(44px, 6vw, 84px); }
 .svc-head, .sec-head-row { margin-bottom: 32px; }
 .svc-row, .post-row, .step { background: var(--panel); padding-inline: clamp(14px, 2vw, 28px); }
@@ -51,15 +58,6 @@ h1 em, h2 em { font-style: normal; color: inherit; }
   .hero-home .lead { margin-bottom: 22px; }
 }
 
-/* Dark ink for reading; brighter signal colours belong to the diagrams. */
-:root {
-  --bg:#eff5f4; --text:#152e34; --muted:#405d63; --accent:#10645c;
-  --accent-dim:#dceee9; --line:#c4d5d1; --line2:#809d98; --btn-bg:#10645c;
-}
-:root[data-theme='dark'] {
-  --bg:#112a30; --panel:#18383d; --text:#edf6f3; --muted:#b6ceca;
-  --accent:#90dfcb; --accent-dim:#20463f; --line:#365954; --line2:#698e87; --btn-bg:#90dfcb;
-}
 html { scroll-padding-top:86px; }
 .skip-nav { position:fixed; z-index:110; top:8px; left:16px; transform:translateY(-160%); padding:10px 18px; background:var(--btn-bg); color:var(--btn-fg); border-radius:4px; }
 .skip-nav:focus { transform:none; }

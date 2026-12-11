@@ -38,7 +38,6 @@ const states = [
           return <g>
             {node.active && <>
               <path class="route" d={`M195 67 V84 H${x} V126`}/>
-              <path class="packet" pathLength="100" d={`M195 67 V84 H${x} V126`}/>
             </>}
             <rect class:list={['node', {failed: node.failed}]} x={x - 59} y="102" width="118" height="94" rx="5"/>
             <text class="node-name" x={x} y="186">{node.name}</text>
@@ -53,32 +52,27 @@ const states = [
   })}
 </figure>
 <style>
-  .drawing { margin:0; padding:20px clamp(12px,2vw,24px) 0; background-color:#153a60; color:#edf7ff; background-image:linear-gradient(#98caec15 1px,transparent 1px),linear-gradient(90deg,#98caec15 1px,transparent 1px); background-size:18px 18px; border:1px solid #507597; }
-  figcaption { display:flex; justify-content:space-between; gap:8px; color:#c1d7e8; font:12px var(--font-mono); }
+  .drawing { margin:0; padding:20px clamp(12px,2vw,24px) 0; background:var(--panel); color:var(--text); border:1px solid var(--line2); }
+  figcaption { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font:12px var(--font-mono); }
   h2 { margin:14px 0; font-size:clamp(1.4rem,2vw,1.8rem); letter-spacing:-.03em; }
-  fieldset { display:flex; flex-wrap:wrap; width:fit-content; gap:3px; padding:3px; margin:0; border:1px solid #7396af; border-radius:5px; background:#103252; }
+  fieldset { display:flex; flex-wrap:wrap; width:fit-content; gap:3px; padding:3px; margin:0; border:1px solid var(--line2); border-radius:5px; background:var(--bg); }
   legend, input { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
   label span { display:block; padding:6px 8px; cursor:pointer; font-size:.81rem; border-radius:3px; }
-  input:checked + span { background:#d9edfa; color:#103252; }
-  input:focus-visible + span { outline:2px solid white; outline-offset:2px; }
+  input:checked + span { background:var(--text); color:var(--bg); }
+  input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
   .stage { display:none; }
   .drawing:has(input[value="0"]:checked) [data-stage="0"],
   .drawing:has(input[value="1"]:checked) [data-stage="1"],
   .drawing:has(input[value="2"]:checked) [data-stage="2"] { display:block; }
   svg { display:block; width:100%; margin:20px auto 12px; }
   text { fill:currentColor; text-anchor:middle; font:14px var(--font-mono); }
-  .route { fill:none; stroke:#a8e1ff; stroke-width:2.5; }
-  .packet { fill:none; stroke:none; pointer-events:none; }
-  @media (prefers-reduced-motion:no-preference) {
-    .packet { stroke:#8cf6db; stroke-width:4; stroke-linecap:round; stroke-dasharray:8 110; animation:travel 1.35s ease-in-out 2 both; }
-    @keyframes travel { from {stroke-dashoffset:9} to {stroke-dashoffset:-108} }
-  }
-  .service, .pod { fill:#193f61; stroke:#7892aa; }
-  .active, .service { fill:#205779; stroke:#b9e9ff; }
-  .node { fill:none; stroke:#88a4b7; stroke-dasharray:4 3; }
-  .failed { stroke:#ffa995; }
-  .lost { fill:#ffbfac; font-size:12px; }
-  .node-name { fill:#c5dced; }
-  .note { margin-inline:calc(-1 * clamp(12px,2vw,24px)); padding:12px clamp(12px,2vw,24px); border-top:1px solid #557695; background:#103252; font-size:.84rem; }
+  .route { fill:none; stroke:var(--accent); stroke-width:2.5; }
+  .service, .pod { fill:var(--panel); stroke:var(--line2); }
+  .active, .service { fill:var(--accent-dim); stroke:var(--accent); }
+  .node { fill:none; stroke:var(--line2); stroke-dasharray:4 3; }
+  .failed { stroke:var(--accent); }
+  .lost { fill:var(--text); font-size:12px; }
+  .node-name { fill:var(--muted); }
+  .note { margin-inline:calc(-1 * clamp(12px,2vw,24px)); padding:12px clamp(12px,2vw,24px); border-top:1px solid var(--line2); background:var(--bg); font-size:.84rem; }
   .note p { margin:.35em 0 0; }
 </style>

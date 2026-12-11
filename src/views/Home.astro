@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
-import RecoveryDrawing from '../components/RecoveryDrawing.astro';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -39,11 +38,9 @@ const tasks = [
           <a href="#contact" class="btn btn-ghost">{dict.home.ctaDiscuss}</a>
         </div>
       </div>
-      <RecoveryDrawing locale={locale} />
-    </div>
-    <div class="wrap">
-      <details class="home-status"><summary>{ru ? 'Цифры из наших проектов' : 'Figures from our projects'}</summary>
-      <div class="stats fx-5">
+      <aside class="project-ledger">
+      <h2>{ru ? 'Цифры из наших проектов' : 'Figures from our projects'}</h2>
+      <div class="ledger-figures">
         {dict.home.stats.map((s) => (
           <div class="stat">
             <b class={s.accent ? 'accent' : undefined}>{s.value}</b>
@@ -51,10 +48,24 @@ const tasks = [
           </div>
         ))}
       </div>
-      </details>
+      <a class="link-more" href="#selected-cases">{dict.home.casesAll}</a>
+      </aside>
     </div>
   </section>
 
+  <section class="section">
+    <div class="wrap">
+      <div class="svc-head">
+        <h2 class="h2">{ru ? 'С чем мы работаем' : 'Where we can help'}</h2>
+        <p class="lead">{dict.home.servicesLead}</p>
+      </div>
+      <div class="practice-list">
+        {dict.home.services.map(service => (
+          <article><h3>{service.title}</h3><p>{service.text}</p></article>
+        ))}
+      </div>
+    </div>
+  </section>
   <section class="section" id="service-prices">
     <div class="wrap">
       <div class="svc-head">
