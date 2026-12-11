@@ -20,6 +20,8 @@ h1 em, h2 em { font-style: normal; color: inherit; }
 .practice-list a { text-decoration:underline; text-decoration-color:var(--line2); text-underline-offset:.22em; }
 .practice-list a:hover { text-decoration-color:currentColor; }
 .project-result { color:var(--accent); font-size:1.65rem; }
+.case-highlight { display:flex; align-items:baseline; gap:4px 12px; flex-wrap:wrap; margin-bottom:16px; }
+.case-highlight span { color:var(--muted); font-size:.94rem; }
 .case-metric:first-child b { font-size:clamp(1.9rem,3.2vw,3rem); }
 .theme-choice select { margin-inline-start:.4em; padding:5px; border:1px solid var(--line2); font:inherit; color:var(--text); background:var(--panel); }
 .practice-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:22px 34px; }

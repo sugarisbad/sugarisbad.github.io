@@ -46,6 +46,9 @@ const providers = {
   <nav aria-label={ru ? 'Разделы политики' : 'Policy sections'}>
     <ul>{sections.map(([id, heading]) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
   </nav>
+  <details><summary>{ru ? 'Разделы политики' : 'Policy sections'}</summary>
+    <ul>{sections.map(([id, heading]) => <li><a href={`#${id}`}>{heading}</a></li>)}</ul>
+  </details>
   {sections.map(([id, heading, text]) => <section id={id}>
     <h2>{heading}</h2><p>{text}</p>
     {providers[id] && <a href={providers[id][1]}>{providers[id][0]} ↗</a>}

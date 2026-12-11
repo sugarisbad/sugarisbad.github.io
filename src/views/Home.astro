@@ -95,16 +95,18 @@ const tasks = [
         <a href={p('cases/')} class="link-more">{dict.home.casesAll}</a>
       </div>
       <div class="tiles">
-        {dict.home.casesPreview.map((c) => (
+        {dict.home.casesPreview.map((c) => {
+          const result = dict.casesPage.items.find(item => item.num === c.id)?.metrics[0];
+          return (
           <article class="tile">
-            <b class="project-result">{dict.casesPage.items.find(item => item.num === c.id)?.metrics[0].value}</b>
+            {result && <div class="case-highlight"><b class="project-result">{result.value}</b><span>{result.label}</span></div>}
             <h3>{c.title}</h3>
             <p>{c.text}</p>
             <a href={c.id === 'case_02' ? p('cases/vps-recovery/') : `${p('cases/')}#${c.id}`} class="link-more" aria-label={`${dict.home.casesRead}: ${c.title}`}>
               {dict.home.casesRead}<span aria-hidden="true"> →</span>
             </a>
           </article>
-        ))}
+        )})}
       </div>
     </div>
   </section>

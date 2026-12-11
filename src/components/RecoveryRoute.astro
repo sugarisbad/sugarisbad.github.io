@@ -68,5 +68,8 @@ const ru = locale === 'ru';
   .route-links { display:flex; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; align-items:center; border-top:1px solid var(--line); padding-top:14px; margin-top:20px; }
   a, button { color:var(--accent); text-decoration:underline; text-underline-offset:.22em; }
   button { cursor:pointer; font:inherit; padding:0; border:0; background:none; }
-  @media(max-width:480px) { li { font-size:.92rem; overflow-wrap:anywhere; } }
+  @media(max-width:480px) {
+    li { font-size:.92rem; overflow-wrap:anywhere; }
+    li strong { font-size:1.05rem; white-space:nowrap; }
+  }
 </style>
