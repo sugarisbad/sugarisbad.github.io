@@ -5,6 +5,7 @@ import LogoMark from './LogoMark.astro';
 import Analytics from './Analytics.astro';
 
 interface Props {
+  inlineConsent?: boolean;
   locale?: Locale;
   /** Путь текущей страницы без префикса локали — для переключателя языка. */
   path?: string;
@@ -50,7 +51,7 @@ const p = (s: string) => localeUrl(locale, s, base);
     </div>
   </nav>
 </header>
-<Analytics locale={locale} />
+{!Astro.props.inlineConsent && <Analytics locale={locale} />}
 
 <script>
   // Бургер-меню: тоггл по кнопке, закрытие по ссылке, Escape и клику мимо шапки.

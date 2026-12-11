@@ -40,12 +40,12 @@ const ctaButtons =
     ? [
         { href: botLink, label: dict.workPage.ctaBot, primary: true },
         { href: contacts.calendlyUrl, label: dict.workPage.ctaCall, primary: false },
-        { href: p('services/'), label: dict.workPage.ctaCalc, primary: false },
+        { href: p('services/#calc'), label: dict.workPage.ctaCalc, primary: false },
       ]
     : [
         { href: contacts.calendlyUrl, label: dict.workPage.ctaCall, primary: true },
         { href: botLink, label: dict.workPage.ctaBot, primary: false },
-        { href: p('services/'), label: dict.workPage.ctaCalc, primary: false },
+        { href: p('services/#calc'), label: dict.workPage.ctaCalc, primary: false },
       ];
 ---
 
@@ -57,9 +57,9 @@ const ctaButtons =
 
   <section class="hero-page">
     <div class="wrap">
-      <span class="kicker fx">{dict.workPage.kicker}</span>
       <h1 class="h1 fx-1" set:html={dict.workPage.h1} />
       <p class="lead fx-2">{dict.workPage.sub}</p>
+      <a class="btn btn-primary" href={contacts.calendlyUrl}>{dict.workPage.ctaCall}</a>
     </div>
   </section>
 
@@ -83,7 +83,6 @@ const ctaButtons =
       <div class="tiles">
         {dict.workPage.principles.map((pr) => (
           <div class="principle">
-            <div class="num">{pr.num}</div>
             <h3>{pr.title}</h3>
             <p>{pr.text}</p>
           </div>
@@ -96,7 +95,6 @@ const ctaButtons =
     <div class="wrap">
       <div class="faq-head">
         <div>
-          <span class="kicker">{dict.workPage.faqKicker}</span>
           <h2 class="h2" set:html={dict.workPage.faqH2} />
         </div>
         <span class="faq-hint">{dict.workPage.faqHint} <a href={botLink}>{dict.workPage.faqHintLink}</a></span>
@@ -132,3 +130,15 @@ const ctaButtons =
   </main>
   <Footer locale={locale} />
 </Base>
+<style>
+  .hero-page .btn { margin-top:24px; }
+  .steps-wrap { padding-bottom:clamp(32px,5vw,68px); }
+  .step { border-left:0; margin:0; padding-block:26px; }
+  .step-num { font-weight:700; }
+  .step p { max-width:60ch; font-size:1rem; }
+  @media(max-width:920px) {
+    .step { grid-template-columns:2.5rem 1fr; gap:8px; padding:20px 14px; }
+    .step-num { font-size:1.3rem; }
+    .step p { grid-column:2; }
+  }
+</style>

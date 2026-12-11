@@ -18,7 +18,6 @@ const botLink = `${contacts.botUrl}?start=${source}${locale === 'en' ? '-en' : '
 
 <section id="contact" class="contact-sec">
   <div class="wrap">
-    <span class="kicker">{dict.contact.kicker}</span>
     <h2 set:html={dict.contact.h2} />
     <p class="lead">{locale === 'ru' ? 'Опишите задачу в Telegram. Если проще показать инфраструктуру на экране, выберите время звонка. Техническое задание и документы можно прислать по почте.' : 'Send a brief in Telegram. If a screen share is easier, book a call. You can also email us your requirements and documents.'}</p>
     <div class="cta-row">
@@ -29,3 +28,9 @@ const botLink = `${contacts.botUrl}?start=${source}${locale === 'en' ? '-en' : '
     <PrivacyLink locale={locale} />
   </div>
 </section>
+<style>
+  .contact-sec h2 { font-size:clamp(2rem,4vw,3.55rem); letter-spacing:-.04em; font-weight:730; }
+  .contact-sec .lead { max-width:64ch; margin-bottom:28px; }
+  .cta-row { align-items:center; }
+  .cta-row a:last-child { padding-inline:12px; border-color:transparent; text-decoration:underline; text-underline-offset:4px; }
+</style>

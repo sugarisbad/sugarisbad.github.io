@@ -81,14 +81,14 @@ const slugOf = (id: string) => id.split('/')[1];
 
   <section class="blog-list-wrap">
     <div class="wrap">
-      <div class="blog-cats" role="group">
+      <div class="blog-cats" role="group" aria-label={locale === 'ru' ? 'Темы статей' : 'Article topics'}>
         {dict.blogPage.cats.map((c, i) => (
           <button class={`chip${i === 0 ? ' active' : ''}`} aria-pressed={i === 0 ? 'true' : 'false'} data-cat={c.id}>{c.label}</button>
         ))}
       </div>
       <div class="post-rows">
         {posts.map((post) => (
-          <a class="post-row" data-cat={post.data.cat} href={p(`blog/${slugOf(post.id)}/`)}>
+          <a class="post-row" hidden={post === featured} data-featured={post === featured ? 'true' : undefined} data-cat={post.data.cat} href={p(`blog/${slugOf(post.id)}/`)}>
             <span class="date">{listDate(post.data.pubDate)}</span>
             <span>
               <h3>{post.data.title}</h3>
@@ -114,9 +114,9 @@ const slugOf = (id: string) => id.split('/')[1];
       <p class="lead">{dict.blogPage.ctaText}</p>
       <div class="cta-row">
         <a href={botLink} class="btn btn-primary">{dict.blogPage.ctaBot}</a>
-        <PrivacyLink locale={locale} />
         <a href={p('services/')} class="btn btn-ghost">{dict.blogPage.ctaServices}</a>
       </div>
+      <PrivacyLink locale={locale} />
     </div>
   </section>
 
@@ -128,12 +128,13 @@ const slugOf = (id: string) => id.split('/')[1];
   // Фильтр по темам: мгновенный, на клиенте. Featured виден только на «Все».
   const chips = document.querySelectorAll<HTMLButtonElement>('.blog-cats .chip');
   const rows = document.querySelectorAll<HTMLAnchorElement>('.post-row');
-  const featured = document.getElementById('featured');
+  const featured = document.querySelector<HTMLElement>('.featured-wrap');
   const countEl = document.getElementById('post-count');
   const forms = (countEl?.dataset.forms ?? '').split('|');
   const plural = (n: number) => forms[n === 1 ? 0 : n < 5 ? 1 : 2] ?? '';
-  chips.forEach((chip) =>
-    chip.addEventListener('click', () => {
+  const showTopic = () => {
+      const requested = new URL(location.href).searchParams.get('topic');
+      const chip = [...chips].find(c => c.dataset.cat === requested) ?? chips[0];
       const cat = chip.dataset.cat ?? 'all';
       chips.forEach((c) => {
         c.classList.toggle('active', c === chip);
@@ -142,11 +143,27 @@ const slugOf = (id: string) => id.split('/')[1];
       let shown = 0;
       rows.forEach((row) => {
         const show = cat === 'all' || row.dataset.cat === cat;
-        row.style.display = show ? '' : 'none';
+        row.hidden = !show || (cat === 'all' && !!row.dataset.featured);
         if (show) shown++;
       });
-      if (featured) featured.style.display = cat === 'all' ? '' : 'none';
+      if (featured) featured.hidden = cat !== 'all';
       if (countEl) countEl.textContent = `${shown} ${plural(shown)}`;
-    })
-  );
+  };
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    const url = new URL(location.href);
+    if (chip.dataset.cat === 'all') url.searchParams.delete('topic');
+    else url.searchParams.set('topic', chip.dataset.cat!);
+    if (url.href !== location.href) history.pushState(null,'',url);
+    showTopic();
+    chip.scrollIntoView({block:'nearest'});
+  }));
+  window.addEventListener('popstate',showTopic);
+  showTopic();
 </script>
+<style>
+  .post-row[hidden],.featured-wrap[hidden] { display:none; }
+  .featured-topics { background:#103344; color:#f0fffb; }
+  .featured-topics span { color:#a0f1d8; font-weight:650; }
+  .featured-topics p { color:inherit; }
+  .blog-cats .chip { font:600 .94rem var(--font-body); padding:11px 16px; min-height:44px; }
+</style>

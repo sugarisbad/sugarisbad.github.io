@@ -27,9 +27,9 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
 
   <section class="hero-page">
     <div class="wrap">
-      <span class="kicker fx">{dict.casesPage.kicker}</span>
       <h1 class="h1 fx-1" set:html={dict.casesPage.h1} />
-      <p class="lead fx-2">{dict.casesPage.sub}</p>
+      <p class="lead">{locale === 'ru' ? 'Посмотрите, как платформа считает GPU-часы, что видит дежурный при сбое и сколько времени занимает подготовка нового VPS.' : 'See how the platform tracks GPU hours, what the on-call engineer receives and how long a new VPS takes to provision.'}</p>
+      <a class="btn btn-primary" href="#selected-cases">{locale === 'ru' ? 'Посмотреть схемы' : 'Explore the systems'}</a>
     </div>
   </section>
 
@@ -39,17 +39,14 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
         {dict.casesPage.items.map((c) => (
           <article class="case" id={c.num}>
             <div class="case-main">
-              <div class="case-top">
-                <span class="case-num">{c.num}</span>
-                <span class="badge">{c.badge}</span>
-              </div>
-              <h2>{c.title}</h2>
+              <h2><a href={p(casePaths[c.num])}>{c.title}</a></h2>
               <p><b>{dict.casesPage.problemLabel} </b>{c.problem}</p>
               <p id={`${c.num}-solution`}><b>{dict.casesPage.solutionLabel} </b>{c.solution}</p>
               <div class="tags">
                 {c.stack.map((tag) => <span class="tag">{tag}</span>)}
               </div>
-              {c.num === 'case_02' && <a class="link-more" href={p('cases/vps-recovery/')}>{locale === 'ru' ? 'Этапы восстановления и границы замера' : 'Recovery steps and timing explained'} →</a>}
+              {c.num === 'case_01' && <a class="link-more" href={p('services/docker/')}>{locale === 'ru' ? 'Настройка Docker Compose' : 'Docker Compose setup'}</a>}
+              {c.num === 'case_02' && <a class="link-more" href={p('services/backups/')}>{locale === 'ru' ? 'Резервное копирование' : 'Server backups'}</a>}
               {c.num === 'case_03' && <a class="link-more" href={p('services/monitoring/')}>{locale === 'ru' ? 'Настройка мониторинга: состав и цена' : 'Monitoring setup: scope and pricing'} →</a>}
               {locale === 'en' && c.num === 'case_02' && (
                 <div class="cta-row">
@@ -60,15 +57,13 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
               )}
             </div>
             <div class="case-side">
-              {c.metrics.map((m, index) => (
+              {c.metrics.slice(0,2).map((m) => (
                 <div class="case-metric">
                   <b>{m.value}</b>
                   <span>{m.label}</span>
-                  {index === 0 && <a class="link-more" href={p(casePaths[c.num])}>
-                    {locale === 'ru' ? 'Как это устроено' : 'How it works'}
-                  </a>}
                 </div>
               ))}
+              <a class="link-more" href={p(casePaths[c.num])}>{locale === 'ru' ? 'Читать разбор проекта' : 'Read the case study'} ↗</a>
             </div>
           </article>
         ))}
@@ -93,3 +88,22 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
   </main>
   <Footer locale={locale} />
 </Base>
+<style>
+  .hero-page .btn { margin-top:24px; }
+  .case { border-radius:14px; overflow:hidden; grid-template-columns: minmax(0,1.8fr) minmax(280px,1fr); }
+  .case:hover { background:var(--panel); }
+  .case h2 a:hover { color:var(--accent); }
+  .case-side { background:#103344; color:white; border:0; align-items:start; }
+  .case-metric b { color:#a0f1d8; font-size:clamp(2rem,4vw,3rem); font-weight:650; }
+  .case-metric span { color:#e2f5f2; font-size:1rem; }
+  .case-side a { color:white; border-color:#a0f1d8; }
+  .case-side a:focus-visible { outline-color:white; }
+  .case-main .link-more { margin-top:20px; }
+  @media(max-width:920px) {
+    .case { grid-template-columns:1fr; }
+    .case-side { grid-row:1; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .case-side a { grid-column:1/-1; }
+    .case-metric b { font-size:clamp(1.4rem,5vw,2.4rem); }
+    .case-metric span { font-size:.9rem; }
+  }
+</style>

@@ -1,9 +1,9 @@
 /* Blueprint surfaces follow the existing daylight/night schedule. */
 :root {
   color-scheme: light;
-  --bg: #f5f2ea; --panel: #fbf9f4; --text: #201e19; --muted: #615d53;
-  --accent: #675831; --accent-dim: #eae5d8; --ok: #435c47;
-  --line: #d5cfc0; --line2: #928976; --btn-bg: #675831; --btn-fg: white;
+  --bg: #f5f9f8; --panel: #fff; --text: #102f3c; --muted: #49616a;
+  --accent: #006858; --accent-dim: #def2ec; --ok: #127052;
+  --line: #cededc; --line2: #728d91; --btn-bg: #006858; --btn-fg: white;
   --ease: cubic-bezier(.2,.7,.2,1);
   --font-body: 'Manrope Variable', system-ui, sans-serif;
   --font-head: var(--font-body);
@@ -11,9 +11,9 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #171718; --panel: #212122; --text: #f2ede1; --muted: #c2bdb1;
-  --accent: #d8c9a3; --accent-dim: #302e29; --ok: #afc1ab;
-  --line: #45423d; --line2: #7e786d; --btn-bg: #d8c9a3; --btn-fg: #171718;
+  --bg: #0c202a; --panel: #122e39; --text: #f2fbfa; --muted: #b7cfd2;
+  --accent: #8df1d2; --accent-dim: #193f46; --ok: #89e8bb;
+  --line: #30505a; --line2: #71939b; --btn-bg: #8df1d2; --btn-fg: #092830;
 }
 * { box-sizing: border-box; }
 html { background:var(--bg); scrollbar-gutter:stable; }
@@ -145,7 +145,7 @@ nav.nav-links { display: flex; gap: 38px; align-items: center; }
   font-size: 0.9rem;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  transition: 0.2s;
+  transition: background-color .2s, color .2s;
 }
 .nav-cta:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 
@@ -318,7 +318,7 @@ nav.nav-links { display: flex; gap: 38px; align-items: center; }
 .svc-head {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
-  gap: 70px;
+  gap: 16px 70px;
   margin-bottom: 70px;
 }
 .svc-head .kicker { display: block; margin-bottom: 24px; }

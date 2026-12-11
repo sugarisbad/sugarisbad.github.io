@@ -85,7 +85,7 @@ const breadcrumbLd =
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5f2ea" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     {locale === 'ru' && <link rel="preload" href={manropeCyrillic} as="font" type="font/woff2" crossorigin="anonymous" />}
     <link rel="expect" href="#main-content" blocking="render" />
@@ -100,7 +100,7 @@ const breadcrumbLd =
         function apply() {
           const theme = ['light', 'dark'].includes(preference) ? preference : system.matches ? 'dark' : 'light';
           document.documentElement.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f2ea' : '#171718';
+          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#122e39';
           const picker = document.getElementById('site-theme');
           if (picker) picker.value = preference;
         }

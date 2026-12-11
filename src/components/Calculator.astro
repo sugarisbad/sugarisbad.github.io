@@ -52,19 +52,16 @@ const starters = [
 
 <section class="calc-wrap" id="calc">
   <div class="wrap">
-    <h2 class="h2">{locale === 'ru' ? 'Сколько стоит работа' : 'Estimate the work'}</h2>
-    <p class="catalog-intro">{locale === 'ru' ? 'Перейдите к нужному разделу или выберите готовый набор. Цены и сроки видны сразу. Когда будете готовы обсудить смету, бот получит список выбранных работ.' : 'Jump to a service or choose a package. Each item shows its price and timing. When you request a quote, the bot receives your selection.'}</p>
+    <h2 class="h2">{locale === 'ru' ? 'Калькулятор работ' : 'Project calculator'}</h2>
+    <p class="catalog-intro">{locale === 'ru' ? 'Отметьте работы. Скидки за сочетание услуг учтём автоматически.' : 'Select tasks to see your estimate. Bundle discounts apply automatically.'}</p>
     <div class="task-picker" hidden>
-      <h3>{locale === 'ru' ? 'С чего начнём?' : 'What do you need first?'}</h3>
       <div class="task-buttons">{starters.map(({slug,title}) => <button type="button" data-task={codeBySlug(slug)} aria-pressed="false">
         {title} <small>{priceLabel(itemBySlug.get(slug)!,locale,rate)}</small>
       </button>)}</div>
       <a class="task-quote" href="#quote-summary" hidden>{locale === 'ru' ? 'Ваша предварительная смета' : 'Your preliminary estimate'}: <strong></strong> →</a>
     </div>
-    <nav class="catalog-index" aria-label={locale === 'ru' ? 'Разделы прайса' : 'Price list sections'}>
-      {PRICING.map(g => <a href={`#group-${g.items[0].slug}`}>{locale === 'ru' ? g.title_ru : g.title_en}</a>)}
-    </nav>
-    <h3 class="calc-group-title pkg-title">{dict.servicesPage.packagesKicker}</h3>
+    <details class="packages">
+    <summary>{locale === 'ru' ? 'Готовые пакеты со скидкой' : 'Discounted packages'}</summary>
     <div class="pkg-grid">
       {packages.map((p) => (
         <button class="pkg" data-codes={p.codes} type="button">
@@ -83,11 +80,17 @@ const starters = [
         </button>
       ))}
     </div>
+    </details>
   </div>
   <div class="wrap calc-grid">
     <div>
+      <label class="price-search" hidden>
+        {locale === 'ru' ? 'Поиск по прайсу' : 'Search the price list'}
+        <input type="search" autocomplete="off" name="services" placeholder={locale === 'ru' ? 'Например, Docker или мониторинг…' : 'Try Docker or monitoring…'} />
+      </label>
+      <p class="no-results" role="status" hidden>{locale === 'ru' ? 'Совпадений нет. Попробуйте другое название или опишите задачу ниже.' : 'No matches. Try another name or describe the task below.'}</p>
       {PRICING.map((g) => (
-         <details open class="calc-group" id={`group-${g.items[0].slug}`}>
+         <details class="calc-group" id={`group-${g.items[0].slug}`}>
            <summary class="calc-group-title">{locale === 'ru' ? g.title_ru : g.title_en}</summary>
           {g.items.map((it) => (
             <label class="calc-item" id={`price-${it.slug}`}>
@@ -176,27 +179,39 @@ const starters = [
   const root = document.getElementById('calc');
   if (root) {
     const groups = root.querySelectorAll<HTMLDetailsElement>('details.calc-group');
-    const compact = matchMedia('(max-width:920px)');
+    const search = root.querySelector<HTMLInputElement>('.price-search input')!;
+    const empty = root.querySelector<HTMLElement>('.no-results')!;
+    search.parentElement!.hidden = false;
+    const filter = () => {
+      const query = search.value.toLowerCase().trim();
+      let any = false;
+      groups.forEach(group => {
+        const category = group.querySelector('summary')!.textContent!.toLowerCase();
+        let matches = 0;
+        group.querySelectorAll<HTMLElement>('.calc-item').forEach(row => {
+          const text = `${category} ${row.id} ${row.querySelector('.item-name')!.textContent}`.toLowerCase();
+          row.hidden = !query.split(/\s+/).every(word => text.includes(word));
+          if (!row.hidden) matches++;
+        });
+        group.hidden = matches === 0;
+        group.open = !!query && matches > 0;
+        any ||= matches > 0;
+      });
+      empty.hidden = any;
+    };
+    search.addEventListener('input', filter);
     const openTarget = () => {
       const target = document.getElementById(location.hash.slice(1));
       const group = target?.closest<HTMLDetailsElement>('details.calc-group');
       if (target && group) {
+        if (search.value) { search.value = ''; filter(); }
         group.open = true;
         target.scrollIntoView({ behavior:'instant', block:'start' });
       }
     };
-    const arrange = () => {
-      groups.forEach(group => { group.open = !compact.matches; });
-      openTarget();
-    };
-    arrange();
-    compact.addEventListener('change', arrange);
+    if (search.value) filter();
+    openTarget();
     window.addEventListener('hashchange', openTarget);
-    root.querySelector('.catalog-index')?.addEventListener('click', event => {
-      const link = (event.target as HTMLElement).closest('a');
-      const group = link && document.getElementById(link.hash.slice(1));
-      if (group instanceof HTMLDetailsElement) group.open = true;
-    });
     const summary = root.querySelector<HTMLElement>('.calc-summary')!;
     const locale = summary.dataset.locale ?? 'ru';
     const botUrl = summary.dataset.bot ?? '';
@@ -222,6 +237,10 @@ const starters = [
     const taskQuote = picker.querySelector<HTMLAnchorElement>('.task-quote')!;
     const jump = root.querySelector<HTMLAnchorElement>('.quote-jump')!;
     const selectedList = summary.querySelector<HTMLUListElement>('.quote-items')!;
+    const reset = document.createElement('button');
+    reset.className = 'clear-quote';
+    reset.textContent = locale === 'ru' ? 'Очистить смету' : 'Clear estimate';
+    selectedList.after(reset);
     const email = summary.querySelector<HTMLAnchorElement>('.quote-email')!;
 
     const fmtRub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
@@ -238,6 +257,17 @@ const starters = [
         count++;
         const line = document.createElement('li');
         line.textContent = b.labels?.[0]?.querySelector('.item-name')?.textContent ?? '';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `${locale === 'ru' ? 'Убрать' : 'Remove'}: ${line.textContent}`);
+        const index = count - 1;
+        remove.onclick = () => {
+          b.checked = false;
+          update();
+          const remaining = selectedList.querySelectorAll('button');
+          (remaining[Math.min(index, remaining.length - 1)] ?? search).focus();
+        };
+        line.append(remove);
         selectedList.append(line);
         codes += b.dataset.code ?? '';
         const p = Number(b.dataset.amount) || 0;
@@ -256,6 +286,9 @@ const starters = [
 
       const fmt = locale === 'ru' ? fmtRub : fmtUsd;
       countEl.textContent = String(count);
+      reset.hidden = !count;
+      summary.classList.toggle('empty', !count);
+      totalEl.parentElement!.hidden = count > 0 && itemsSum === 0;
       jump.hidden = count === 0;
       jump.querySelector('span')!.textContent = [
         total ? `${fromPrefix}${fmt(total)}` : '',
@@ -296,9 +329,15 @@ const starters = [
     };
 
     boxes.forEach((b) => b.addEventListener('change', update));
+    reset.addEventListener('click', () => {
+      boxes.forEach(box => { box.checked = false; });
+      update();
+      search.focus();
+    });
     starters.forEach(button => button.addEventListener('click', () => {
       const box = boxByCode.get(button.dataset.task!)!;
       box.checked = !box.checked;
+      if (search.value) { search.value = ''; filter(); }
       const group = box.closest('details');
       if (group && box.checked) group.open = true;
       update();
@@ -322,11 +361,45 @@ const starters = [
   }
 </script>
 <style>
-  .task-picker { margin-block:1.5rem; padding:clamp(16px,2vw,28px); background:var(--panel); border-left:3px solid var(--accent); }
-  .task-picker h3 { margin:0 0 .8rem; }
+  .calc-wrap { padding:clamp(32px,5vw,64px) 0; background:var(--panel); }
+  .task-picker { margin-block:1.25rem; }
   .task-buttons { display:flex; gap:.6rem; flex-wrap:wrap; }
-  .task-buttons button { padding:.65em 1em; font:600 1rem/1.45 var(--font-body); color:var(--text); background:var(--bg); border:1px solid var(--line2); text-align:left; cursor:pointer; }
+  .task-buttons button { padding:.65em 1em; font:600 1rem/1.45 var(--font-body); color:var(--text); background:var(--bg); border:1px solid var(--line2); border-radius:8px; text-align:left; cursor:pointer; }
   .task-buttons button[aria-pressed="true"] { background:var(--accent-dim); border-color:var(--accent); box-shadow:inset 0 -2px var(--accent); }
   .task-buttons small { display:block; color:var(--muted); font-weight:400; }
   .task-quote:not([hidden]) { display:inline-block; margin-top:1em; text-decoration:underline; text-underline-offset:.2em; }
+  .packages { margin-bottom:28px; }
+  .packages summary { cursor:pointer; color:var(--accent); font-weight:650; padding:10px 0; }
+  .pkg-grid { margin:12px 0 0; }
+  .price-search { font-weight:650; }
+  .price-search input { display:block; padding:14px; margin:8px 0 18px; width:100%; border:1px solid var(--line2); border-radius:8px; font:400 1rem var(--font-body); background:var(--bg); color:var(--text); }
+  .price-search input::placeholder { color:var(--muted); }
+  .calc-group { margin:0; border-top:1px solid var(--line); }
+  .calc-group-title { border:0; padding:17px 0; font-size:1.06rem; }
+  .calc-group-title::marker { color:var(--accent); }
+  .calc-group-title:hover, .task-buttons button:hover { color:var(--accent); }
+  .calc-item[hidden],.calc-total[hidden],.calc-summary.empty .calc-note { display:none; }
+  .calc-summary { background:var(--bg); padding:clamp(16px,2.4vw,30px); border-radius:12px; }
+  .calc-summary :global(.clear-quote) { background:none; color:var(--accent); font-size:.94rem; padding:6px 0; margin-bottom:12px; text-decoration:underline; cursor:pointer; border:0; }
+  .quote-items { padding:0; }
+  .quote-items :global(li) { display:flex; gap:8px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding-block:4px; }
+  .quote-items :global(button) { flex:0 0 40px; height:40px; font-size:1.35rem; background:transparent; color:var(--accent); border:0; cursor:pointer; outline-offset:-3px; }
+  .quote-items :global(button)::before { content:'×'; }
+  .quote-items :global(button:hover) { background:var(--accent-dim); }
+  .calc-item:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:-2px; }
+  .calc-total b { font-weight:680; }
+  .calc-line { flex-wrap:wrap; }
+  .calc-grid > * { min-width:0; }
+  @media(max-width:920px) {
+    .calc-grid { gap:16px; }
+    .calc-summary.empty { display:none; }
+    .quote-jump { text-align:center; }
+  }
+  @media(max-width:620px) {
+    .task-buttons button { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; width:100%; font-size:.94rem; padding:10px; }
+    .task-buttons small { font-size:.88rem; }
+    .calc-item { grid-template-columns:20px minmax(0,1fr); gap:5px 10px; }
+    .calc-price { grid-column:2; justify-self:start; }
+    .calc-custom { flex-wrap:wrap; }
+  }
 </style>

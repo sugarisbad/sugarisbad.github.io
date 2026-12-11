@@ -1,0 +1,92 @@
+---
+import { localeUrl, type Locale } from '../i18n';
+const { locale } = Astro.props as { locale: Locale };
+const ru = locale === 'ru';
+const stages = ru ? [
+  ['Сбой', 'Мониторинг замечает, что сайт не отвечает. Скрипт заказывает сервер у провайдера.'],
+  ['Новый VPS', 'От команды запуска до готовности VPS прошло меньше минуты. Переключение трафика в этот замер не входит.'],
+  ['Запуск сайта', 'Ollama заново создаёт содержимое сайта. Затем трафик переключается на новый сервер.'],
+] : [
+  ['Outage', 'Monitoring detects that the site is down. A script orders a replacement server.'],
+  ['New VPS', 'The VPS was ready less than a minute after the provisioning command. That time excludes the traffic switch.'],
+  ['Cutover', 'Ollama regenerates the site content. Traffic then switches to the new server.'],
+];
+---
+<figure class="restore">
+  <figcaption>{ru ? 'Как сайт вернулся в строй после сбоя' : 'How a website recovered after an outage'}</figcaption>
+  <svg viewBox="0 0 480 178" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <g id="machine" stroke="currentColor" stroke-width="1.6">
+        {[44,22,0].map(y => <g transform={`translate(0 ${y})`}>
+          <path fill="#102e40" d="M0 26 48 0l48 26v18L48 70 0 44Z"/>
+          <path fill="#1e4555" d="M0 26 48 0l48 26-48 26Z"/>
+          <path d="M48 52v18M58 54l10-5m6-3 10-5M9 39l3 1.5m5 3 3 1.5m5 3 3 1.5" stroke-width="2.8"/>
+        </g>)}
+      </g>
+      <g id="arrow" stroke="currentColor" stroke-width="2"><path d="M0 0h62m-6-5 6 5-6 5"/></g>
+    </defs>
+    <g class="node fault">
+      <use href="#machine" x="14" y="24"/>
+      <circle cx="96" cy="36" r="15" stroke="currentColor" stroke-width="2" fill="#102e40"/>
+      <path d="m91 31 10 10m0-10-10 10" stroke="currentColor" stroke-width="3"/>
+    </g>
+    <use href="#arrow" x="123" y="89" color="#9fc6cc"/>
+    <g class="node init" stroke="currentColor" stroke-width="2">
+      <path d="m193 96 47 26 47-26v11l-47 26-47-26Z" fill="#173f50"/>
+      <path d="m193 81 47-26 47 26-47 26Z" fill="#205665"/>
+      <rect x="202" y="27" width="76" height="62" rx="6" fill="#102e40"/>
+      <path d="M202 43h76m-67-8h1m6 0h1m6 0h1m-9 20 9 9-9 9m16 0h13" stroke-width="2.6"/>
+    </g>
+    <use href="#arrow" x="297" y="89" color="#9fc6cc"/>
+    <g class="node live">
+      <use href="#machine" x="370" y="24"/>
+      <circle cx="450" cy="36" r="15" fill="currentColor"/>
+      <path d="m443 36 5 5 9-10" stroke="#102e40" stroke-width="3"/>
+    </g>
+    <g fill="#e1f3f5" text-anchor="middle" font-size="16">
+      <text x="62" y="163">{ru ? 'Старый VPS' : 'Old VPS'}</text>
+      <text x="240" y="163">cloud-init</text>
+      <text x="418" y="163">{ru ? 'Новый VPS' : 'New VPS'}</text>
+    </g>
+  </svg>
+  <fieldset>
+    <legend>{ru ? 'Этапы восстановления' : 'Recovery stages'}</legend>
+    {stages.map(([label], i) => <label>
+      <input type="radio" name="restore-stage" checked={i === 1} aria-controls={`stage-${i}`} />
+      <span>{label}</span>
+    </label>)}
+  </fieldset>
+  <div aria-live="polite">
+    {stages.map(([,text],i) => <p id={`stage-${i}`}>{text}</p>)}
+  </div>
+  <a href={localeUrl(locale,'cases/vps-recovery/')}>{ru ? 'Разбор проекта' : 'Read the case study'} <span aria-hidden="true">↗</span></a>
+</figure>
+<style>
+  .restore { margin:0; color:white; background:#103344; padding:clamp(20px,2.4vw,36px); border-radius:16px; }
+  figcaption { font-size:clamp(1.25rem,1rem + .65vw,1.65rem); font-weight:680; letter-spacing:-.02em; line-height:1.24; text-wrap:balance; }
+  svg { display:block; margin:10px auto 18px; width:100%; max-width:480px; background:radial-gradient(#91c6d929 1px, transparent 1px) center/18px 18px; }
+  .node { transform-box:fill-box; transform-origin:center; }
+  .fault { color:#ffb092; }
+  .init { color:#b3e1ff; }
+  .live { color:#78edc6; }
+  fieldset { display:flex; padding:3px; margin:0; border:1px solid #608492; border-radius:9px; min-width:0; }
+  legend,input { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+  label { flex:1 1 auto; text-align:center; cursor:pointer; }
+  label span { display:grid; place-items:center; min-height:40px; font-size:clamp(.8rem,1.1vw,.94rem); font-weight:650; border-radius:6px; }
+  label:hover span { background:#234f5f; }
+  input:checked + span { background:#a0f1d8; color:#082f37; }
+  input:focus-visible + span, a:focus-visible { outline:2px solid white; outline-offset:2px; }
+  p { display:none; margin:14px 0 10px; min-height:3.1em; color:#d5e9ec; font-size:.96rem; line-height:1.55; }
+  .restore:has(label:nth-of-type(1) :checked) #stage-0,
+  .restore:has(label:nth-of-type(2) :checked) #stage-1,
+  .restore:has(label:nth-of-type(3) :checked) #stage-2 { display:block; }
+  a { color:#a0f1d8; font-weight:650; text-underline-offset:.25em; }
+  a:hover { text-decoration:underline; }
+  @media(prefers-reduced-motion:no-preference) {
+    .restore:has(label:nth-of-type(1) :checked) .fault,
+    .restore:has(label:nth-of-type(2) :checked) .init,
+    .restore:has(label:nth-of-type(3) :checked) .live { animation:signal .45s ease-out; }
+    @keyframes signal { 50% { transform:translateY(-5px); } }
+  }
+  @media(max-width:500px) { .restore { padding:18px 14px; } p { min-height:4.65em; font-size:.9rem; } svg text { font-size:19px; } }
+</style>

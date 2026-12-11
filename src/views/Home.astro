@@ -3,137 +3,173 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
+import Analytics from '../components/Analytics.astro';
+import RestoreMap from '../components/RestoreMap.astro';
+import { contacts } from '../data/site';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
+import { servicePages } from '../data/service-pages';
 import { t, localeUrl, type Locale } from '../i18n';
 
-interface Props {
-  locale?: Locale;
-}
+interface Props { locale?: Locale }
 const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
-const base = import.meta.env.BASE_URL;
-const p = (s: string) => localeUrl(locale, s, base);
+const p = (route: string) => localeUrl(locale, route);
 const ru = locale === 'ru';
 const { rate } = await rateFor(locale);
+const price = (slug: string) => priceLabel(itemBySlug.get(slug)!, locale, rate);
+const popular = [
+  { slug:'vps', label:ru ? 'Настройка VPS' : 'VPS setup' },
+  { slug:'ci-cd', label:ru ? 'Настройка CI/CD' : 'CI/CD setup' },
+  { slug:'server-administration', label:ru ? 'Сопровождение' : 'Server support' },
+] as const;
 const practices: Record<string,string> = {
   '01':'services/server-audit/', '02':'services/ci-cd/', '03':'services/kubernetes/',
   '04':'services/#price-iac', '05':'services/monitoring/', '06':'services/ollama/',
 };
-const tasks = [
-  { slug: 'vps-setup', name: ru ? 'Подготовить сервер к запуску' : 'Prepare a server for launch', result: ru ? 'Настроим доступ по SSH, сетевой экран и обновления.' : 'Set up SSH access, a firewall and updates.' },
-  { slug: 'cicd', name: ru ? 'Выпускать обновления из Git' : 'Deploy updates from Git', result: ru ? 'Проверим сборку и покажем, как откатить релиз.' : 'Check the build and practise rolling back a release.' },
-  { slug: 'monitoring', name: ru ? 'Узнавать о сбоях в Telegram' : 'Receive outage alerts in Telegram', result: ru ? 'Настроим метрики и проверим доставку тестового уведомления.' : 'Set up metrics and verify a test alert reaches your team.' },
-  { slug: 'k8s-audit', name: ru ? 'Проверить кластер Kubernetes' : 'Review a Kubernetes cluster', result: ru ? 'Проверим настройки кластера с учётом нагрузки и требований к доступности.' : 'Review cluster configuration against workload and availability needs.' },
+const projects = [
+  {
+    path:'cases/gpu-rental/', service:'docker', label:ru ? 'Настройка Docker Compose' : 'Docker Compose setup',
+    title:ru ? 'Как площадка аренды считает GPU-часы' : 'How a rental platform tracks GPU hours',
+    text:ru ? 'Платформа распределяет задачи между видеокартами и выставляет счёт за время работы каждой из них. Все 10 сервисов запускаются через Docker Compose.' : 'The platform schedules jobs across GPUs and bills customers for the time they use on each card. All 10 services run with Docker Compose.',
+  },
+  {
+    path:'cases/equipment-alerts/', service:'monitoring', label:ru ? 'Настройка мониторинга' : 'Monitoring setup',
+    title:ru ? 'Как дежурный узнаёт о сбое оборудования' : 'How an engineer spots a hardware failure',
+    text:ru ? 'Система следит за десятками устройств на разных площадках. Из сообщения в Telegram инженер узнаёт, где произошёл сбой и насколько он срочный.' : 'The system checks dozens of devices across sites. A Telegram alert tells the on-call engineer where a fault occurred and how urgent it is.',
+  },
 ];
+const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
+  q, a:a.replace(/\{([\w-]+)\}/g, (_, slug) => price(slug)),
+}));
 ---
-
 <Base title={dict.home.title} description={dict.home.desc} locale={locale} path="" bg="home">
-  <Header locale={locale} path="" />
+  <Header {locale} path="" inlineConsent />
   <main id="main-content" tabindex="-1">
-
-  <section class="hero-home">
-    <div class="wrap hero-grid">
-      <div>
-        <h1>{ru ? 'OPSMITH — DevOps-команда на аутсорсинге' : 'OPSMITH, your outsourced DevOps team'}</h1>
-        <p class="lead">{ru ? 'Готовим Linux-серверы и кластеры Kubernetes к запуску приложений. Автоматизируем релизы, настраиваем мониторинг и резервное копирование.' : 'We prepare Linux servers and Kubernetes clusters for your applications, automate releases and set up monitoring and backups.'}</p>
-        <div class="cta-row fx-3">
-          <a href={p('services/')} class="btn btn-primary">{dict.nav.services}</a>
-          <a href="#contact" class="btn btn-ghost">{dict.home.ctaDiscuss}</a>
+    <section class="hero-home">
+      <div class="wrap intro">
+        <div class="pitch">
+          <h1>{ru ? 'DevOps для команд разработки' : 'DevOps for software teams'}</h1>
+          <p class="lead">{ru ? 'Подготовим сервер к запуску, настроим выпуск обновлений из Git и возьмём на себя поддержку после релиза.' : 'We set up your servers, automate releases from Git and keep your application running after launch.'}</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href={`${contacts.botUrl}?start=src-home${ru ? '' : '-en'}`}>{ru ? 'Обсудить в Telegram' : 'Chat on Telegram'}</a>
+            <a class="more" href={p('services/')}>{dict.nav.services}</a>
+          </div>
+        </div>
+        <RestoreMap {locale} />
+        <div id="service-prices">
+          {popular.map(({slug,label}) => <a href={p(`services/${slug}/`)}>
+            <span>{label}</span><strong>{price(servicePages[slug].item)}</strong>
+          </a>)}
         </div>
       </div>
-      <div class="engagements">
+    </section>
+    <Analytics {locale} />
+    <section class="section projects">
+      <div class="wrap">
+        <div class="section-title">
+          <h2 class="h2">{ru ? 'Проекты OPSMITH' : 'Our projects'}</h2>
+          <a class="more" href={p('cases/')}>{ru ? 'Все кейсы' : 'All case studies'}</a>
+        </div>
+        {projects.map(({path, service, label, title, text}, i) => <article>
+          <svg viewBox="0 0 230 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            {i === 0 ? <>
+              {[0,1,2].map(n => <g transform={`translate(${23+n*18} ${12+n*18})`}>
+                <rect width="146" height="50" rx="6" fill="var(--panel)"/>
+                {[29,76].map(x => <g transform={`translate(${x} 25)`}>
+                  <circle r="17"/><circle r="4"/>
+                  {Array.from({length:6},(_,j) => <path transform={`rotate(${j*60})`} d="M0-4Q8-9 4-16"/>)}
+                </g>)}
+                <path d="M110 15h22m-22 10h22m-22 10h22"/>
+              </g>)}
+            </> : <>
+              <path d="M12 61h32l14-36 19 67 15-49 10 18h25l12-29 17 45 12-16h43"/>
+              <path d="M13 18H215M13 96H215" stroke-dasharray="3 5" opacity=".4"/>
+              <circle cx="139" cy="32" r="6" fill="var(--accent)"/><circle cx="139" cy="32" r="15"/>
+            </>}
+          </svg>
+          <div><h3><a href={p(path)}>{title}</a></h3><p>{text}</p></div>
+          <div class="actions">
+            <a class="more" href={p(path)}>{ru ? 'Читать кейс' : 'Read the case study'}</a>
+            <a href={p(`services/${service}/`)}>{label}</a>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="section-title">
+          <h2 class="h2">{ru ? 'Услуги DevOps' : 'DevOps services'}</h2>
+          <a class="more" href={p('services/#calc')}>{ru ? 'Собрать смету' : 'Build an estimate'}</a>
+        </div>
+        <div class="practice-list">
+          {dict.home.services.map(service => (
+            <article><h3><a href={p(practices[service.num])}>{service.title}</a></h3><p>{service.text}</p></article>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="section questions">
+      <div class="wrap">
         <div>
-          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20h9l5-9h12m-12 9h17M9 29h20"/><circle cx="31" cy="11" r="2.5"/><circle cx="31" cy="29" r="2.5"/></svg>
-          <h2>{ru ? 'Разовая задача' : 'Project work'}</h2>
-          <p>{ru ? 'Перенесём сайт или настроим сервер. Заранее договоримся, что должно работать к моменту сдачи, сколько это стоит и когда закончим.' : 'We can move your site or set up a server. Before we start, we agree on what needs to work, the price and the deadline.'}</p>
-          <a class="link-more" href={p('services/vps/')}>{ru ? 'Настройка VPS' : 'VPS setup'} <strong>{priceLabel(itemBySlug.get('vps-setup')!, locale, rate)}</strong></a>
+          <h2 class="h2">{ru ? 'До начала работ' : 'Before we start'}</h2>
+          <p>{ru ? 'Расскажите о задаче на бесплатном получасовом звонке. Состав работ, сроки и цену согласуем письменно.' : 'Tell us about your project on a free 30-minute call. We agree on the scope, schedule and price in writing.'}</p>
+          <a class="more" href={p('work/')}>{ru ? 'Как мы работаем' : 'How we work'}</a>
         </div>
-        <div>
-          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 17a13 13 0 0 1 23-6l3 4m0-8v8h-8M33 23a13 13 0 0 1-23 6l-3-4m0 8v-8h8"/></svg>
-          <h2>{ru ? 'Регулярное сопровождение' : 'Ongoing support'}</h2>
-          <p>{ru ? 'Обновляем серверы и разбираем сбои. В смете фиксируем часы поддержки и время ответа инженера.' : 'We maintain servers and investigate incidents. The quote specifies support hours and response times.'}</p>
-          <a class="link-more" href={p('services/server-administration/')}>{ru ? 'Администрирование' : 'Server support'} <strong>{priceLabel(itemBySlug.get('subscription')!, locale, rate)}</strong></a>
-        </div>
+        <div>{faq.map(({q,a}) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="svc-head">
-        <h2 class="h2">{ru ? 'Услуги OPSMITH' : 'Our DevOps services'}</h2>
-        <p class="lead">{ru ? 'Пришлите задание или опишите, что идёт не так. Если причина сбоя пока неясна, начнём с аудита и предложим, что исправить в первую очередь.' : 'Send us a brief or describe what’s going wrong. If the cause is unclear, we can start with an audit and recommend what to fix first.'}</p>
-      </div>
-      <div class="practice-list">
-        {dict.home.services.map(service => (
-          <article><h3><a href={p(practices[service.num])}>{service.title}</a></h3><p>{service.text}</p></article>
-        ))}
-      </div>
-    </div>
-  </section>
-  <section class="section" id="service-prices">
-    <div class="wrap">
-      <div class="svc-head">
-        <div>
-          <h2 class="h2">{ru ? 'Что у вас за задача?' : 'What do you need to solve?'}</h2>
-        </div>
-        <p class="lead">{ru ? 'Выберите работу, чтобы открыть её в прайсе. Там можно добавить другие услуги и запросить смету.' : 'Open a task in the price list. You can add other services before requesting a quote.'}</p>
-      </div>
-      <div class="svc-rows">
-        {tasks.map(task => {
-          const item = itemBySlug.get(task.slug)!;
-          return <a class="price-entry" href={`${p('services/')}#price-${task.slug}`}>
-            <div><h3>{task.name}</h3><p>{task.result}</p></div>
-            <span>{ru ? item.time_ru : item.time_en}</span>
-            <strong>{priceLabel(item, locale, rate)}</strong>
-          </a>
-        })}
-      </div>
-      <div class="svc-btns">
-        <a href={p('services/')} class="btn btn-primary">{dict.home.btnPrices}</a>
-        <a href={p('work/')} class="btn btn-ghost">{dict.home.btnWork}</a>
-      </div>
-    </div>
-  </section>
-
-
-  <section class="section">
-    <div class="wrap">
-      <h2 class="h2">{ru ? 'Примеры наших проектов' : 'Our projects'}</h2>
-      <div class="practice-list project-links">
-        <article>
-          <h3><a href={p('cases/gpu-rental/')}>{ru ? 'Учёт GPU-часов на площадке аренды' : 'GPU usage and billing'}</a></h3>
-          <p>{ru ? 'На площадке работают десять сервисов в Docker Compose. Они регистрируют машины, распределяют задачи и считают, сколько заказчик заплатит за аренду GPU.' : 'The platform runs ten services with Docker Compose. They register machines, schedule jobs and calculate what each customer owes for GPU time.'}</p>
-          <a href={p('services/docker/')}>{ru ? 'Настройка Docker Compose' : 'Docker Compose setup'}</a>
-        </article>
-        <article>
-          <h3><a href={p('cases/equipment-alerts/')}>{ru ? 'Оповещения для дежурного инженера' : 'Alerts for the on-call engineer'}</a></h3>
-          <p>{ru ? 'Отслеживаем десятки устройств на разных площадках. В Telegram инженер видит, где произошёл сбой и насколько он срочный.' : 'Checks cover dozens of devices across multiple sites. Telegram alerts show the engineer where a fault occurred and how urgent it is.'}</p>
-          <a href={p('services/monitoring/')}>{ru ? 'Настройка мониторинга' : 'Monitoring setup'}</a>
-        </article>
-        <article>
-          <h3><a href={p('cases/vps-recovery/')}>{ru ? 'Восстановление сайта на новом VPS' : 'Website recovery on a replacement VPS'}</a></h3>
-          <p>{ru ? 'После сбоя система заказывает сервер и разворачивает сайт через cloud-init. Разбираем, какие данные можно создать заново, а для каких нужна копия.' : 'After a failure the system provisions a server and rebuilds the site with cloud-init. See which data can be regenerated and which needs a backup.'}</p>
-          <a href={p('services/backups/')}>{ru ? 'Резервное копирование сервера' : 'Server backups'}</a>
-        </article>
-      </div>
-    </div>
-  </section>
-  <Contact locale={locale} source="src-home" />
-
+    </section>
+    <Contact {locale} source="src-home" />
   </main>
-  <Footer locale={locale} />
+  <Footer {locale} />
 </Base>
 <style>
-  .project-links { margin-top:2rem; }
-  .project-links article { display:flex; flex-direction:column; }
-  .project-links article > a { margin-top:auto; padding-top:.75rem; align-self:start; }
-  .engagements { display:grid; gap:1.4rem; }
-  .engagements > div { position:relative; padding:.9rem 0 0 3.2rem; border-top:1px solid var(--line2); }
-  .engagements svg { position:absolute; left:0; top:.9rem; width:2.3rem; stroke:var(--accent); stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-  .engagements h2 { margin:0; font-size:clamp(1.2rem,2vw,1.55rem); line-height:1.3; }
-  .engagements p { margin:.45rem 0 .65rem; max-width:52ch; color:var(--muted); }
-  .engagements .link-more { display:inline; white-space:normal; }
-  .engagements strong { white-space:nowrap; }
-  @media (min-width:650px) and (max-width:920px) { .engagements { grid-template-columns:1fr 1fr; } }
+  .hero-home { padding:0; background:var(--panel); border-bottom:1px solid var(--line); }
+  .intro { display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(32px,5vw,76px); align-items:center; padding-top:clamp(36px,4vw,60px); }
+  .intro > * { min-width:0; }
+  .pitch h1 { font-size:clamp(3.2rem,4.85vw,4.5rem); letter-spacing:-.05em; line-height:1.04; font-weight:740; margin:0 0 24px; }
+  .pitch .lead { max-width:42ch; font-size:clamp(1.1rem,1.5vw,1.29rem); line-height:1.53; }
+  .cta-row,.section-title { align-items:center; gap:12px 26px; }
+  .more { display:inline-flex; align-items:center; min-height:44px; font-weight:650; color:var(--accent); text-decoration:underline; text-decoration-color:var(--line2); text-underline-offset:5px; }
+  a:hover { color:var(--accent); text-decoration-color:currentColor; }
+  .btn-primary:hover { color:var(--btn-fg); }
+  #service-prices { grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:space-between; margin-top:clamp(32px,4vw,54px); border-top:1px solid var(--line); padding-block:15px; }
+  #service-prices a { display:flex; align-items:center; gap:12px; min-height:52px; font-size:clamp(1rem,1.28vw,1.1rem); }
+  #service-prices a:hover span, .projects a:hover { text-decoration:underline; text-underline-offset:4px; }
+  strong { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--accent); }
+  .section-title { display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:28px; }
+  .projects,.questions { background:var(--bg); }
+  .projects + section { background:var(--panel); }
+  .projects article { display:grid; grid-template-columns:1fr 2.6fr 1fr; gap:clamp(24px,4vw,58px); align-items:center; border-top:1px solid var(--line); padding-block:32px; }
+  .projects svg { color:var(--accent); width:100%; }
+  .projects h3 { font-size:clamp(1.24rem,2vw,1.65rem); line-height:1.22; margin:0; letter-spacing:-.02em; }
+  .projects p,.questions p { color:var(--muted); margin:12px 0 0; max-width:62ch; }
+  .actions { display:grid; justify-items:start; }
+  .actions a { padding-block:8px; }
+  .questions .wrap { display:grid; grid-template-columns:2fr 3fr; gap:8vw; }
+  .questions .more { margin-top:14px; }
+  details { border-top:1px solid var(--line2); }
+  details p { padding-bottom:22px; }
+  summary { cursor:pointer; padding:16px 0; font-size:1.1rem; font-weight:650; }
+  summary:hover,summary::marker { color:var(--accent); }
+  @media(max-width:920px) {
+    .intro,.questions .wrap { grid-template-columns:1fr; gap:24px; }
+    .intro { padding-bottom:28px; }
+    .pitch h1 { font-size:clamp(2.2rem,7.6vw,3.8rem); margin-bottom:16px; }
+    .pitch .lead { max-width:52ch; }
+    #service-prices { grid-row:2; margin:0; padding-block:6px; border-bottom:1px solid var(--line); }
+    #service-prices a { flex-direction:column; gap:2px; align-items:start; }
+    .projects article { grid-template-columns:1fr 2fr; }
+    .actions { grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; }
+  }
+  @media(max-width:600px) {
+    .intro { padding-top:30px; gap:18px; }
+    .pitch .lead { font-size:1.04rem; }
+    .pitch .cta-row { gap:8px 16px; font-size:.94rem; }
+    .pitch .btn { padding-inline:12px; }
+    #service-prices a { width:100%; flex-direction:row; align-items:center; justify-content:space-between; min-height:44px; font-size:clamp(.86rem,4vw,1rem); }
+    .projects article { grid-template-columns:1fr; gap:12px; padding-block:22px; }
+    .actions { grid-column:1; font-size:.94rem; }
+    .projects svg { width:142px; }
+    .section-title { gap:0 10px; margin-bottom:16px; }
+  }
 </style>

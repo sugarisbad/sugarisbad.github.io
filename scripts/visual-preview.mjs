@@ -111,7 +111,11 @@ try {
       await visit('/');
       const decline = page.locator('#analytics-choice [data-choice="no"]');
       if (await decline.isVisible()) await decline.click();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await capture('home-hero', 'Главная — первый экран');
+      await page.locator('.restore label').last().click();
+      if (!await page.locator('#stage-2').isVisible()) throw new Error('Recovery diagram did not change stage');
+      await capture('recovery-map', 'Главная — переключение трафика', page.locator('.restore'));
       await capture('home-services', 'Главная — направления DevOps', page.locator('.practice-list'));
       if (await page.locator('#selected-cases,.recovery-route').count()) throw new Error('Case walkthrough on homepage');
       await visit('/cases/');
@@ -147,7 +151,7 @@ try {
       await capture('task-picker', 'Смета по задаче', page.locator('.task-picker'));
       await page.locator('[data-task="e"]').click();
       await page.locator('[data-task="f"]').click();
-      await page.locator('.catalog-index a[href="#group-monitoring"]').click();
+      await page.locator('.price-search input').fill('Telegram');
       await page.locator('#price-monitoring').click();
       const email = new URL(await page.locator('.quote-email').getAttribute('href'));
       if (email.pathname !== 'contact@opsmith.ru' || !email.searchParams.get('body')?.includes('Telegram')) {

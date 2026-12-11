@@ -175,7 +175,7 @@ export const en: Dict = {
       countLabel: 'Items in order:',
       itemsSumLabel: 'items subtotal',
       totalLabel: 'One-time work, from',
-      monthlyLabel: 'plus monthly, from',
+      monthlyLabel: 'Ongoing support',
       comboLabel: 'bundle discounts',
       btnSend: 'Continue in Telegram',
       btnEmpty: 'Select at least one item',
@@ -187,7 +187,7 @@ export const en: Dict = {
     },
     custom: {
       title: "Don't see your task?",
-      text: "Describe it in the bot — we'll return with a quote within a day.",
+      text: 'Tell us on Telegram what you run today and what you want to change.',
       btn: 'Message the bot →',
     },
   },

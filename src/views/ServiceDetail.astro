@@ -19,7 +19,7 @@ const extra = itemBySlug.get(page.extra)!;
 const { rate } = await rateFor(locale);
 const path = `services/${slug}/`;
 const p = (route: string) => localeUrl(locale, route);
-const duration = ru ? item.time_ru : item.time_en;
+const options = slug === 'docker' ? [item, extra] : [item];
 const url = new URL(p(path), Astro.site).href;
 const service = {
   '@context': 'https://schema.org', '@type': 'Service', name: copy.title,
@@ -33,22 +33,24 @@ const service = {
   <Header locale={locale} path={path} active="services" />
   <main id="main-content" tabindex="-1" class="reading-page">
     <section class="hero-page">
-      <div class="wrap">
-        <a class="link-more" href={p('services/')}>← {t(locale).nav.services}</a>
-        <h1 class="h1">{copy.title}</h1>
-        <p class="lead">{copy.description}</p>
-        <dl class="service-facts">
-          <div><dt>{slug === 'docker' ? (ru ? 'Упаковка приложения' : 'Application containerization') : (ru ? 'Стоимость' : 'Estimated price')}</dt><dd>{priceLabel(item, locale, rate)}</dd></div>
-          <div><dt>{item.monthly ? (ru ? 'Формат' : 'Engagement') : (ru ? 'Примерный срок' : 'Typical duration')}</dt><dd>{duration}</dd></div>
-        </dl>
-        {slug === 'docker' && <p>
-          <a class="link-more" href={`${p('services/')}#price-${extra.slug}`}>Docker Compose: {priceLabel(extra, locale, rate)}, {ru ? extra.time_ru : extra.time_en}</a>
-        </p>}
-        <div class="cta-row">
-          <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить задачу' : 'Discuss this project'}</a>
-          <a class="btn btn-ghost" href={`${p('services/')}#price-${item.slug}`}>{ru ? 'Открыть в калькуляторе' : 'View in calculator'}</a>
+      <div class="wrap service-intro">
+        <div>
+          <a class="link-more" href={p('services/')}>← {t(locale).nav.services}</a>
+          <h1 class="h1">{copy.title}</h1>
+          <p class="lead">{copy.description}</p>
         </div>
-        <PrivacyLink locale={locale} />
+        <div class="estimate">
+          {options.map(option => (
+            <a href={`${p('services/')}#price-${option.slug}`}>
+              <span>{option.slug === 'compose' ? 'Docker Compose' : option.slug === 'dockerize' ? (ru ? 'Контейнеризация приложения' : 'Application containerization') : (ru ? 'Стоимость' : 'Estimated price')}</span>
+              <strong>{priceLabel(option, locale, rate)}</strong>
+              <span>{ru ? option.time_ru : option.time_en}</span>
+              <span>{ru ? 'Открыть в калькуляторе' : 'View in calculator'} ↗</span>
+            </a>
+          ))}
+          <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить в Telegram' : 'Discuss on Telegram'}</a>
+          <a class="policy" href={p('privacy/')}>{ru ? 'Как мы обрабатываем данные' : 'How we handle your data'}</a>
+        </div>
       </div>
     </section>
     <section class="section">
@@ -62,8 +64,35 @@ const service = {
         <p>{copy.answer} {copy.extraLabel}: <a href={`${p('services/')}#price-${extra.slug}`}>{priceLabel(extra, locale, rate)}</a>.</p>
         <h2>{ru ? 'Из практики OPSMITH' : 'From our engineering team'}</h2>
         <ul><li><a href={p(page.guide)}>{copy.guideLabel}</a></li><li><a href={p(page.example)}>{copy.caseLabel}</a></li></ul>
+        <div class="cta-row">
+          <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить задачу' : 'Discuss this project'}</a>
+          <a class="btn btn-ghost" href={contacts.calendlyUrl}>{ru ? 'Выбрать время звонка' : 'Book a call'}</a>
+        </div>
+        <PrivacyLink {locale} />
       </div>
     </section>
   </main>
   <Footer locale={locale} />
 </Base>
+<style>
+  .reading-page .hero-page .service-intro { max-width:1240px; display:grid; grid-template-columns:1.55fr 1fr; align-items:center; gap:clamp(28px,5vw,76px); }
+  .service-intro > * { min-width:0; }
+  h1.h1 { font-size:clamp(1.86rem,4vw,3.55rem); letter-spacing:-.035em; overflow-wrap:anywhere; }
+  .estimate { background:var(--bg); padding:clamp(18px,2.4vw,32px); border-radius:14px; border:1px solid var(--line); }
+  .estimate a:not([class]) { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:4px 10px; padding-bottom:18px; }
+  .estimate a + a:not([class]) { padding-top:16px; border-top:1px solid var(--line); }
+  .estimate span:first-child,.estimate span:last-child { grid-column:1/-1; }
+  .estimate span { color:var(--muted); font-size:.94rem; }
+  .estimate span:last-child,.estimate .policy { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .estimate strong { font-size:clamp(1.25rem,2vw,1.8rem); line-height:1.28; }
+  .estimate a:hover strong { color:var(--accent); }
+  .estimate .btn { width:100%; padding-inline:10px; }
+  .estimate .policy { display:block; text-align:center; font-size:.84rem; margin-top:14px; }
+  .article .cta-row { margin-top:36px; }
+  .article a.btn { text-decoration:none; }
+  .article a.btn-primary { color:var(--btn-fg); }
+  @media(max-width:850px) {
+    .reading-page .hero-page .service-intro { grid-template-columns:1fr; max-width:49rem; gap:22px; }
+    .estimate { padding:16px; }
+  }
+</style>

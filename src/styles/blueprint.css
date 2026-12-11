@@ -1,16 +1,21 @@
 /* Navigation, reading surfaces and the service catalogue share the drawing's ink and paper. */
-.brand { letter-spacing: -.055em; font-size: 1.34rem; }
+.brand { letter-spacing: -.05em; font-size: 1.36rem; font-weight:780; }
 .brand-mark { width: 28px; height: 28px; }
 .nav-cta, .btn-primary { background: var(--btn-bg); color: var(--btn-fg); border-color: transparent; }
-.btn, .nav-cta, .calc-send { border-radius: 5px; letter-spacing: 0; }
+.btn, .nav-cta, .calc-send { border-radius: 8px; letter-spacing: 0; }
+.lang-switch,.lang-switch a,.nav-burger { border-radius:6px; }
+.lang-switch { border-color:var(--line); }
+.nav-link { font-weight:600; color:var(--text); }
+.nav-link:hover { color:var(--accent); }
+.nav-cta:hover { opacity:.88; }
 .nav-link.active { border-bottom: 2px solid var(--accent); }
 .kicker { text-transform: none; letter-spacing: .035em; font-weight: 600; }
 .hero-home .kicker { margin-bottom: 20px; }
 h1, h2, h3 { font-weight: 650; }
 h1 em, h2 em { font-style: normal; color: inherit; }
 .hero-home h1, .h1 { font-weight: 680; letter-spacing: -.02em; line-height:1.15; text-wrap: balance; }
-.h1 { font-size:clamp(1.85rem, 1.3rem + 2.8vw, 3.9rem); }
-.h2 { font-size:clamp(1.6rem, 1.2rem + 2.1vw, 2.85rem); line-height:1.18; }
+.h1 { font-size:clamp(1.85rem, 1.3rem + 2.8vw, 3.9rem); letter-spacing:-.04em; font-weight:730; }
+.h2 { font-size:clamp(1.6rem, 1.2rem + 2.1vw, 2.85rem); line-height:1.18; letter-spacing:-.035em; font-weight:710; }
 .hero-home { padding: clamp(40px, 6vw, 90px) 0 24px; }
 .hero-home .lead { max-width: 44ch; margin-bottom: 30px; }
 /* Project results sit beside the brief on desktop, below it on phones. */
@@ -45,14 +50,14 @@ h1 em, h2 em { font-style: normal; color: inherit; }
 .hero-page, .hero-services, .blog-hero {
   background-color: var(--panel);
   border-bottom: 1px solid var(--line);
-  padding-block: clamp(42px, 6vw, 84px);
-  margin-bottom: clamp(26px, 4vw, 58px);
+  padding-block: clamp(36px, 4.5vw, 64px);
+  margin-bottom: clamp(22px, 3vw, 42px);
 }
 .hero-page .kicker, .hero-services .kicker, .blog-hero .kicker { margin-bottom: 16px; }
 .calc-group-title { border-left: 3px solid var(--accent); padding-left: 12px; }
 .calc-item { background: var(--panel); padding-inline: 12px; }
 .contact-sec, .cta-sec { background: var(--accent-dim); padding-block: clamp(44px, 6vw, 80px); }
-.contact-sec + footer, .cta-sec + footer { margin-top: 0; }
+main:has(> :is(.contact-sec,.cta-sec):last-child) + footer { margin-top: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .fx, .fx-1, .fx-2, .fx-3, .fx-4, .fx-5, .status-dot { animation: none; }
 @media (min-width: 921px) {
@@ -86,10 +91,8 @@ main:focus { outline:none; }
 .price-entry:hover, .calc-item:target, .calc-item:has(input:checked) { background:var(--accent-dim); }
 .price-entry:hover h3 { text-decoration:underline; text-underline-offset:4px; }
 .catalog-intro { max-width:65ch; color:var(--muted); }
-.catalog-index, .footer-nav { display:flex; flex-wrap:wrap; gap:8px 16px; }
-.catalog-index { margin:22px 0 42px; }
-.catalog-index a { border:1px solid var(--line2); background:var(--panel); padding:7px 12px; border-radius:5px; }
-.catalog-index a:hover, .footer-nav a:hover { text-decoration:underline; }
+.footer-nav { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.footer-nav a:hover { text-decoration:underline; }
 .pkg-grid { gap:12px; background:none; border:0; }
 .pkg { background:var(--panel); border:1px solid var(--line); border-radius:6px; }
 .calc-summary { border-top:4px solid var(--accent); }
@@ -169,6 +172,10 @@ main:focus { outline:none; }
   .wrap.nav { padding-inline:14px; gap:6px; }
   nav.nav-links { gap:8px; }
   .nav-cta { padding:8px 12px; }
+  .brand { gap:5px; font-size:1.19rem; }
+  .brand-mark { width:23px; }
+  .cta-row { gap:10px; }
+  .cta-sec .cta-row .btn,.contact-sec .cta-row .btn { width:100%; }
   .post-row { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; }
   .post-row .date { grid-column:1/-1; }
   .post-row h3, .case h2, .h1, .article h1, .article h2, .article-hero h1, .featured h2 { overflow-wrap:break-word; }

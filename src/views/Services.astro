@@ -17,11 +17,11 @@ interface Props {
 const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
 const { rate, date: rateDate } = await rateFor(locale);
-const scopeLinks = Object.entries(servicePages).map(([slug, page]) => ({
-  href: localeUrl(locale, `services/${slug}/`),
-  title: page[locale].title,
-  item: itemBySlug.get(page.item)!,
-}));
+const ru = locale === 'ru';
+const scopeLinks = (['vps','server-administration','docker','ci-cd','monitoring','backups','server-migration','server-audit','postfix','kubernetes','ollama'] as const).map(slug => {
+  const page = servicePages[slug];
+  return { href:localeUrl(locale, `services/${slug}/`), title:page[locale].title, item:itemBySlug.get(page.item)! };
+});
 
 // Каталог услуг с ценами для поисковиков.
 const offersLd = {
@@ -44,38 +44,50 @@ const offersLd = {
 
   <section class="hero-services">
     <div class="wrap">
-      <span class="kicker fx">{dict.servicesPage.kicker}</span>
       <h1 class="h1 fx-1" set:html={dict.servicesPage.h1} />
-      <p class="lead fx-2">{dict.servicesPage.sub}</p>
+      <p class="lead">{ru ? 'Выберите услугу, чтобы посмотреть состав работ. Если нужно несколько услуг, соберите их в одной смете.' : 'Open a service to see what’s included, or combine several tasks in one estimate.'}</p>
       <div class="cta-row fx-3">
-        <a href="#calc" class="btn btn-primary">{dict.servicesPage.ctaCalc}</a>
-         <a href="#directions" class="btn btn-ghost">{dict.servicesPage.ctaDetails}</a>
-         <a href={`${contacts.botUrl}?start=custom${locale === 'en' ? '-en' : ''}`} class="link-more">{locale === 'ru' ? 'Описать свою задачу' : 'Describe a custom task'}</a>
+        <a href="#calc" class="btn btn-primary">{ru ? 'Собрать смету' : 'Build an estimate'}</a>
+        <a href={`${contacts.botUrl}?start=custom${ru ? '' : '-en'}`} class="link-more">{ru ? 'Описать задачу в Telegram' : 'Discuss your project on Telegram'}</a>
       </div>
       {locale === 'en' && (
         <p class="rate-note fx-2" id="rate-note">{rateDate ? `${dict.servicesPage.rateNote} (${rateDate})` : dict.servicesPage.rateNoteFallback} · $1 = {rate.toFixed(2)} ₽</p>
       )}
-      <details class="scope-links">
-        <summary>{locale === 'ru' ? 'Что входит в каждую услугу и сколько она стоит' : 'What each service includes and costs'}</summary>
-        <ul>
-          {scopeLinks.map(({href, title, item}) => (
-            <li><a href={href}><span>{title}</span><strong>{priceLabel(item, locale, rate)}</strong></a></li>
-          ))}
-        </ul>
-      </details>
     </div>
   </section>
+  <nav class="wrap scope-links" aria-label={dict.nav.services}>
+    {scopeLinks.map(({href, title, item}) => (
+      <a href={href}>
+        <span>{title}</span>
+        <small>{ru ? item.time_ru : item.time_en}</small>
+        <strong>{priceLabel(item, locale, rate)}</strong>
+        <b aria-hidden="true">↗</b>
+      </a>
+    ))}
+  </nav>
 
   <Calculator locale={locale} rate={rate} />
 
   <style>
-    .scope-links { margin-top:1.5rem; border-block:1px solid var(--line2); }
-    .scope-links summary { padding-block:1rem; cursor:pointer; font-weight:650; }
-    .scope-links ul { margin:0; padding:0; list-style:none; }
-    .scope-links a { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3rem 1rem; padding:.85rem 0; border-top:1px solid var(--line); }
-    .scope-links span { text-decoration:underline; text-underline-offset:.2em; text-decoration-color:var(--line2); }
-    .scope-links strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .scope-links a:hover, .scope-links summary:hover { color:var(--accent); }
+    .hero-services .cta-row { margin-top:22px; gap:12px 24px; }
+    .scope-links { margin-bottom:clamp(36px,5vw,68px); }
+    .scope-links a { display:grid; grid-template-columns:1fr 8rem 11rem 1.5rem; align-items:center; gap:18px; padding:17px 12px; border-bottom:1px solid var(--line); }
+    .scope-links span { font-size:clamp(1rem,1.6vw,1.23rem); line-height:1.35; font-weight:630; }
+    .scope-links small { font-size:.96rem; color:var(--muted); }
+    .scope-links strong { white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
+    .scope-links b,.scope-links strong { color:var(--accent); }
+    .scope-links a:hover { background:var(--accent-dim); }
+    .service-details { display:block; }
+    .service-details details { border-top:1px solid var(--line); padding-bottom:.4rem; }
+    .service-details summary { font-weight:650; cursor:pointer; padding:14px 0; font-size:1.1rem; }
+    .service-details summary::marker { color:var(--accent); }
+    .service-details p { max-width:76ch; margin:0 0 16px; }
+    @media(max-width:740px) {
+      .scope-links a { grid-template-columns:1fr auto 16px; gap:6px; padding:14px 0; }
+      .scope-links span { grid-column:1/3; }
+      .scope-links b { grid-column:3; grid-row:1; }
+      .scope-links small { font-size:.88rem; }
+    }
   </style>
 
   <section class="section" id="directions" aria-labelledby="directions-title">
@@ -87,14 +99,13 @@ const offersLd = {
         </div>
         <p class="lead">{dict.servicesPage.directionsLead}</p>
       </div>
-      <div class="tiles service-details">
+      <div class="service-details">
         {dict.servicesPage.directions.map((service) => (
-          <article class="principle">
-            <span class="num">/ {service.num}</span>
-            <h3>{service.title}</h3>
+          <details>
+            <summary>{service.title}</summary>
              <p>{service.text}</p>
              {service.path && <a class="link-more" href={localeUrl(locale, service.path)}>{locale === 'ru' ? 'Состав работ и цена' : 'Scope and pricing'} →</a>}
-          </article>
+          </details>
         ))}
       </div>
       <div class="svc-btns">

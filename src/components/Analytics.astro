@@ -8,7 +8,7 @@ const ru = locale === 'ru';
 <aside id="analytics-choice" aria-labelledby="analytics-title" data-bot={contacts.botUrl} data-booking={contacts.calendlyUrl} hidden>
   <div class="wrap consent">
   <p><strong id="analytics-title">{ru ? 'Разрешить cookie Яндекс Метрики?' : 'Allow Yandex Metrica cookies?'}</strong>
-    {ru ? 'Считаем посещения и переходы в Telegram и Calendly без записи сеансов.' : 'We count visits and clicks to Telegram and Calendly without recording sessions.'}
+    {ru ? 'Считаем визиты и переходы в Telegram и Calendly.' : 'We count visits and clicks to Telegram and Calendly.'}
     <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{ru ? 'Подробнее' : 'Details'}</a>
   </p>
   <div class="cta-row">
@@ -108,11 +108,11 @@ const ru = locale === 'ru';
 </script>
 <style>
   aside { background:var(--panel); border-bottom:1px solid var(--line); }
-  .consent { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; padding-block:12px; }
-  p { flex:1 1 32rem; margin:0; font-size:.9rem; line-height:1.5; }
+  .consent { display:flex; flex-wrap:wrap; align-items:center; gap:6px 20px; padding-block:8px; }
+  p { flex:1 1 25rem; margin:0; font-size:.86rem; line-height:1.45; color:var(--muted); }
   a { text-decoration:underline; }
   .cta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0; }
-  button.btn { padding:9px 14px; min-height:44px; background:var(--panel); }
+  button.btn { padding:7px 12px; min-height:42px; font-size:.88rem; background:var(--panel); }
   button.btn:hover { background:var(--accent-dim); color:var(--text); }
   @media (max-width:560px) {
     .cta-row { width:100%; }
