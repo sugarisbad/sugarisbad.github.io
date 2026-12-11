@@ -2,6 +2,7 @@
 title: 'Install Remnawave on a VPS with Docker Compose, HTTPS and a separate node'
 description: 'Set up Remnawave Panel on Ubuntu, configure PostgreSQL and HTTPS with Caddy, then connect a Remnawave Node and check the connection between the two servers.'
 pubDate: 2026-12-06
+updatedDate: 2026-12-11
 outcome: 'The panel opens over HTTPS and connects to the node on a second VPS. Only the panel server can reach the node’s management port.'
 cat: docker
 tags: [Remnawave, Docker Compose, VPS]
@@ -106,3 +107,9 @@ docker compose exec -T remnawave-db pg_dump -U postgres -d postgres -Fc \
 ```
 
 Check that `pg_dump` exited successfully. Keep the dump, `.env`, both Compose files and the Caddyfile in an encrypted backup off the VPS. Before changing versions, [test the restore](/en/blog/backups-321-restic/) in a separate database. The PostgreSQL volume survives a container replacement, but it won’t survive losing the host’s disk.
+
+## Distinguish a panel outage from a node outage
+
+A working login page confirms DNS, TLS and the web interface from your address. It says nothing about connectivity between the two servers. After signing in, check the node status and last contact time in the panel. Compare that time with the node log for the same interval. Avoid sharing complete logs: they can contain internal names and service values.
+
+At handover record who controls the panel domain, where the database backup lives and how to restore the node configuration on a replacement host. Repeat both the login check and the connection check after a restore as well as after installation.

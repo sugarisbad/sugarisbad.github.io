@@ -3,6 +3,7 @@ title: 'DIY server monitoring: Prometheus + Grafana in one evening'
 titleHtml: 'DIY server monitoring: Prometheus + Grafana <em>in one evening</em>'
 description: 'Metrics, a dashboard and Telegram alerts — no SaaS subscriptions, no extra agents. One compose file, three services, and you learn about problems before your customers do.'
 pubDate: 2026-06-28
+updatedDate: 2026-12-11
 cat: monitoring
 tags: [monitoring, prometheus]
 minutes: 8
@@ -12,7 +13,7 @@ ctaText: 'We’ll set up Prometheus and Grafana, send a test alert to your Teleg
 
 ## Three services, zero subscriptions
 
-For one or two servers you don't need Datadog or New Relic — a stack of node_exporter (host metrics), Prometheus (collection and rules) and Grafana (dashboards) covers 90% of the job and lives in a single compose file. The whole bundle uses less than 300 MB of RAM.
+Node Exporter reads host metrics, Prometheus scrapes them and Grafana displays the results and sends alerts. This example runs on one machine. If the whole VPS goes down, so does its monitoring; use an external check for that failure.
 
 ```yaml
 services:
@@ -50,7 +51,7 @@ scrape_configs:
       - targets: ['node-exporter:9100']
 ```
 
-<div class="practice"><span>FROM PRACTICE</span>The first thing a freshly deployed monitoring stack catches at client sites is a disk filled 90%+ with Docker logs. Check <code>node_filesystem_avail_bytes</code> before celebrating a green dashboard.</div>
+Set the Grafana data source to `http://prometheus:9090` on the Compose network. From inside Grafana, `localhost` points back to Grafana itself. Check that `up{job="node"}` returns 1 before troubleshooting an empty panel.
 
 ## Alerts in Telegram
 

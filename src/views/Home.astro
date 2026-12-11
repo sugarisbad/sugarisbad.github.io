@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contact from '../components/Contact.astro';
 import RecoveryRoute from '../components/RecoveryRoute.astro';
+import { casePaths } from '../data/case-paths';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -102,7 +103,7 @@ const tasks = [
             {result && <div class="case-highlight"><b class="project-result">{result.value}</b><span>{result.label}</span></div>}
             <h3>{c.title}</h3>
             <p>{c.text}</p>
-            <a href={c.id === 'case_02' ? p('cases/vps-recovery/') : `${p('cases/')}#${c.id}`} class="link-more" aria-label={`${dict.home.casesRead}: ${c.title}`}>
+            <a href={p(casePaths[c.id])} class="link-more" aria-label={`${dict.home.casesRead}: ${c.title}`}>
               {dict.home.casesRead}<span aria-hidden="true"> →</span>
             </a>
           </article>

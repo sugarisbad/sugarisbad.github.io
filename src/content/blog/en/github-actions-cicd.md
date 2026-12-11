@@ -3,6 +3,7 @@ title: 'CI/CD for a small team: GitHub Actions without the pain'
 titleHtml: 'CI/CD for a small team: GitHub Actions <em>without the pain</em>'
 description: 'Deploy on push to main, secrets, rollbacks. One workflow file you can copy — no Jenkins, no dedicated CI server.'
 pubDate: 2026-05-30
+updatedDate: 2026-12-11
 cat: cicd
 tags: [ci/cd, github actions]
 minutes: 6
@@ -12,9 +13,7 @@ ctaText: "We'll build a pipeline for your stack: tests, builds, deploy on push, 
 
 ## One file instead of a CI server
 
-For a team under ten people, Jenkins is a second product you have to administer. GitHub Actions lives in the repository: one YAML and you have tests on every push and production deploys on push to main. The free minutes cover almost every small project.
-
-A working skeleton you can copy:
+This workflow runs on pushes to main. It runs the test environment first and only opens the deployment SSH session if tests pass. Supply your own compose.test.yml and prepare the application directory on the server beforehand.
 
 ```yaml
 # .github/workflows/deploy.yml
@@ -23,6 +22,9 @@ on:
   push:
     branches: [main]
 concurrency: production   # deploys don't overlap
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
@@ -38,14 +40,16 @@ jobs:
           username: deploy
           key: ${{ secrets.SSH_KEY }}
           script: |
+            set -eu
             cd /srv/app
-            git pull --ff-only
+            git fetch origin main
+            git checkout --detach "${{ github.sha }}"
             docker compose up -d --build
 ```
 
 ## Secrets: a dedicated key with minimal rights
 
-In Settings → Secrets you put three things: the server address, a private SSH key and, if needed, a registry token. The key is a dedicated one generated only for deploys, for a user without sudo. Then a leaked secret costs you one key, not the whole server.
+In Settings → Secrets you put three things: the server address, a private SSH key and, if needed, a registry token. The key is a dedicated one generated only for deploys, for a user without sudo. A user with Docker socket access still has extensive host privileges even without sudo. Keep the key separate and verify how to revoke it.
 
 ```bash
 $ ssh-keygen -t ed25519 -f deploy_key -C "gh-actions"
@@ -62,7 +66,7 @@ To roll back, run `git revert` and push the commit. The same pipeline deploys th
 For a team that wants help implementing this, our [CI/CD setup service](/en/services/ci-cd/) lists the scope, estimated price and handover checks.
 
 <div class="checklist">
-  <div>Deploys run only from main; manual runs via workflow_dispatch</div>
+  <div>Deploy the same commit SHA that passed the tests</div>
   <div>Tests gate the deploy: if they fail, nothing ships</div>
   <div>The deploy SSH key is dedicated; its user has no sudo</div>
   <div>concurrency keeps deploys from overlapping</div>

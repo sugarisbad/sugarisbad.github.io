@@ -1,0 +1,23 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { localeUrl, type Locale } from '../i18n';
+interface Props { entry: CollectionEntry<'cases'>; locale: Locale }
+const { entry, locale } = Astro.props;
+const { Content } = await render(entry);
+const path = `cases/${entry.id.split('/')[1]}/`;
+---
+<Base title={`${entry.data.title} — OPSMITH`} description={entry.data.description} {locale} {path}>
+  <Header {locale} {path} active="cases" />
+  <main id="main-content" tabindex="-1">
+    <section class="hero-page"><div class="wrap">
+      <a class="link-more" href={localeUrl(locale, 'cases/')}>{locale === 'ru' ? 'Все кейсы' : 'All case studies'}</a>
+      <h1 class="h1">{entry.data.title}</h1>
+      <p class="lead">{entry.data.description}</p>
+    </div></section>
+    <article class="wrap article"><Content /></article>
+  </main>
+  <Footer {locale} />
+</Base>

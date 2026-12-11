@@ -1,8 +1,9 @@
 ---
 title: 'Failover without Kubernetes: when k8s is overkill'
 titleHtml: 'Failover without Kubernetes: when k8s is <em>overkill</em>'
-description: 'docker compose + healthchecks + a standby server: 99.9% uptime with no cluster. Kubernetes solves problems of a scale most projects never reach.'
+description: 'What Compose can recover on one VPS, when a standby helps and how to check that data survives a switchover.'
 pubDate: 2026-04-19
+updatedDate: 2026-12-11
 cat: docker
 tags: [docker, failover]
 minutes: 6
@@ -10,9 +11,9 @@ ctaTitle: 'Want to survive <em>a dead server</em>?'
 ctaText: "We'll design failover for your budget: from healthcheck-driven restarts to automatic switchover to a standby server."
 ---
 
-## The honest question: what can you survive already
+## Set a downtime budget
 
-99.9% availability is 43 minutes of downtime per month. That level is reachable with a single server, correct restarts and fast recovery from code. Kubernetes earns its keep when you have dozens of services, dozens of deploys a day and a team ready to feed the cluster itself. For 2–5 services on one VPS, k8s adds more failure modes than it removes.
+A 99.9% target allows about 43 minutes of downtime in 30 days. Detection, restoring data, starting the application and switching traffic all count. Time these stages on a test copy before choosing between one machine and a standby. Provisioning can dominate for a static site; reading a large database backup can take longer than provisioning the host.
 
 ## Level 1: containers heal themselves
 
@@ -35,18 +36,18 @@ services:
     volumes: ['/var/run/docker.sock:/var/run/docker.sock']
 ```
 
-<div class="practice"><span>FROM PRACTICE</span>The <code>/health</code> endpoint must check dependencies (database, cache), not just return 200. Otherwise the healthcheck is green while the app serves 500s — a classic in "monitoring said nothing" post-mortems.</div>
+Use the process’s own health to decide when to restart it. Restarting every application will not fix a shared database outage. A separate external check tells you whether a user request succeeds. A controller with Docker socket access has extensive host privileges; account for that when choosing how to restart containers.
 
 ## Level 2: a standby server and switchover
 
-Only a second server saves you from losing the server itself. The cheap, cluster-free scheme: a small standby VPS receiving data every few minutes (restic or rsync), with the stack described by the same compose file. Switchover is an A-record change with a low TTL (60 s) or the provider's floating IP if there is one.
+To shorten switchover time, prepare a second host in advance: a small standby VPS receiving data every few minutes (restic or rsync), with the stack described by the same compose file. Switchover is an A-record change with a low TTL (60 s) or the provider's floating IP if there is one.
 
 ```text
 monitor (external) ── catches down ──▶ standby
   1. restore data from the latest backup
   2. docker compose up -d
   3. switch floating IP / DNS (TTL 60)
-total: minutes of downtime, pennies for standby
+  4. verify the application and a data write from outside
 ```
 
 Our [VPS recovery case study](/en/cases/vps-recovery/) covers a different approach: order the replacement after detection. Provisioning takes under a minute from command to ready server; that figure does not measure total downtime.
@@ -54,7 +55,7 @@ Our [VPS recovery case study](/en/cases/vps-recovery/) covers a different approa
 ## Checklist
 
 <div class="checklist">
-  <div>Every service has a healthcheck that verifies dependencies</div>
+  <div>Process health and external user requests are checked separately</div>
   <div>restart: always + autoheal: hung things restart themselves</div>
   <div>The stack comes up with one command from git on a clean server</div>
   <div>Data leaves the server every N minutes; restore rehearsed</div>

@@ -3,6 +3,7 @@ title: 'Setting up a VPS for Docker: from cloud-init to production'
 titleHtml: 'Setting up a VPS for Docker: from cloud-init <em>to production</em>'
 description: 'Step by step to a server you can be proud of: users and SSH keys via cloud-init, Docker with sane logging, firewall and unattended upgrades. All reproducible, as code.'
 pubDate: 2026-07-12
+updatedDate: 2026-12-11
 cat: vps
 tags: [vps, docker]
 minutes: 9
@@ -69,3 +70,9 @@ The server is ready when you can answer "yes" to every item — and point to whe
   <div>compose files and cloud-init live in a git repository</div>
   <div>Backups configured and restored at least once</div>
 </div>
+
+## Rehearse provisioning on a second VPS
+
+Provision a temporary machine with the same OS and the same cloud-init file, using your own public key. Wait for first boot to finish, open a fresh SSH session, check the Docker version and start a test container. Leave production DNS alone. A clean run reveals manual steps that exist only in the original host’s shell history.
+
+For a supplier handover, ask for the configuration and try this from the owner’s account. Agree on who restores the database and uploaded files: cloud-init reproduces the environment, not those records. See the [VPS handover guide](/en/blog/vps-setup-quote/).

@@ -3,6 +3,7 @@ title: 'Setting up Postfix: practices for reliable email'
 titleHtml: 'Setting up Postfix: practices <em>for reliable email</em>'
 description: 'DNS, relay restrictions, TLS, SPF/DKIM/DMARC and queue monitoring: what to configure before the first message. A practical approach and opsmith setup pricing — from RUB 18,000.'
 pubDate: 2026-11-14
+updatedDate: 2026-12-11
 cat: vps
 tags: [postfix, email]
 minutes: 10
@@ -124,6 +125,12 @@ postqueue -p
 Monitor queue size and the age of the oldest deferred message, free space and inodes, authentication failures and TLS certificate expiry. Set thresholds against normal traffic. Add a full-path probe: application → SMTP → test mailbox. See our [Prometheus and Grafana article](/en/blog/prometheus-grafana-monitoring/) for the alerting approach.
 
 Keep configuration and DNS templates in Git, with passwords and private keys stored separately. Encrypted backups should cover configuration, DKIM keys, user data and mailboxes if you host them. Test restoration on a separate machine; our [restic backup guide](/en/blog/backups-321-restic/) covers the approach.
+
+## Handover: test both directions
+
+Use an external mailbox at a different provider. Send a uniquely titled message to the new domain, find it in the mailbox and reply from the mail client. Note the time and message ID in both directions. A successful SMTP handoff alone does not prove inbox placement.
+
+For a reply filed as spam, read Authentication-Results at the recipient: which domain passed SPF, which DKIM signature passed, and whether either identity aligns with From for DMARC. For a message still in the queue, read the remote server’s last response instead. The two symptoms call for different fixes.
 
 ## Checklist before switching MX
 

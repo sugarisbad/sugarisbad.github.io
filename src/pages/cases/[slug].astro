@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectStory from '../../views/ProjectStory.astro';
+export async function getStaticPaths() {
+  const entries = await getCollection('cases', e => e.id.startsWith('ru/'));
+  return entries.map(entry => ({ params:{ slug:entry.id.split('/')[1] }, props:{ entry } }));
+}
+---
+<ProjectStory entry={Astro.props.entry} locale="ru" />

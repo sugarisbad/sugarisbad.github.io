@@ -14,6 +14,7 @@ const blog = defineCollection({
     description: z.string(),
     outcome: z.string().optional(),
     pubDate: z.date(),
+    updatedDate: z.date().optional(),
     /** Категория для фильтра на списке блога (id из blogPage.cats). */
     cat: z.enum(['vps', 'docker', 'monitoring', 'cicd', 'ai']),
     tags: z.array(z.string()),
@@ -25,4 +26,8 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const cases = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/cases' }),
+  schema: z.object({ title: z.string(), description: z.string() }),
+});
+export const collections = { blog, cases };

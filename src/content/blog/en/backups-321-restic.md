@@ -3,11 +3,12 @@ title: 'Backups that actually restore: 3-2-1 in practice'
 titleHtml: 'Backups that actually <em>restore</em>: 3-2-1 in practice'
 description: "restic + S3-compatible storage, restore checks on cron, and an alert if a backup goes silent. A backup nobody has tested is a lottery ticket."
 pubDate: 2026-05-11
+updatedDate: 2026-12-11
 cat: vps
 tags: [vps, backups]
 minutes: 7
 ctaTitle: 'Backups <em>under watch</em>?'
-ctaText: "We'll set up restic with encryption, restore rehearsals and alerts — and show you how to recover in 10 minutes."
+ctaText: "We'll set up restic with encryption, restore rehearsals and alerts and measure recovery time on a test restore."
 ---
 
 ## The 3-2-1 rule without pedantry
@@ -48,6 +49,12 @@ pg_restore --list /tmp/restore-test/srv/backup/app.dump
 ```
 
 <div class="practice"><span>FROM PRACTICE</span>A silently dead backup is worse than none — it buys false calm. Monitor not "the backup failed" but "the backup hasn't succeeded in a while": a healthcheck ping after every successful run, an alert if there's no ping for 26 hours.</div>
+
+## How to verify the restored data
+
+`pg_restore --list` reads the dump catalogue. It does not prove the application will work. Restore into a separate empty database of a compatible version, then run the application with mail and payments disabled. Find a known test record and open its attachment. If the record exists but the file is missing, the database and uploads may have been captured at different times.
+
+Record the age of the newest recovered record and the elapsed time to a successful request. Those two measurements tell you whether a daily backup suffices or a more frequent log archive is needed. Include them in the [support agreement](/en/blog/server-administration-scope/).
 
 ## Checklist
 

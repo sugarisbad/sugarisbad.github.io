@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
+import { casePaths } from '../data/case-paths';
 import { t, localeUrl, type Locale } from '../i18n';
 
 interface Props {
@@ -62,7 +63,7 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
                 <div class="case-metric">
                   <b>{m.value}</b>
                   <span>{m.label}</span>
-                  {index === 0 && <a class="link-more" href={c.num === 'case_02' ? p('cases/vps-recovery/') : `#${c.num}-solution`}>
+                  {index === 0 && <a class="link-more" href={p(casePaths[c.num])}>
                     {locale === 'ru' ? 'Как это устроено' : 'How it works'}
                   </a>}
                 </div>

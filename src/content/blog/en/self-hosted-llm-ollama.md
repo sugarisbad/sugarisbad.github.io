@@ -3,6 +3,7 @@ title: 'Self-hosted LLMs in production: Ollama, quantization and hardware limits
 titleHtml: 'Self-hosted LLMs in production: Ollama, quantization and <em>hardware limits</em>'
 description: 'Which model fits your server, what it costs, and when an API is actually cheaper. We do the memory math, pick a quant and serve the model over HTTP.'
 pubDate: 2026-06-15
+updatedDate: 2026-12-11
 cat: ai
 tags: [self-hosted ai, ollama]
 minutes: 7
@@ -12,20 +13,19 @@ ctaText: 'We’ll deploy the model on your hardware and set up an HTTP API. Your
 
 ## How much memory you actually need
 
-The rough formula: parameters × bytes per parameter + 1–2 GB for context. In a 4-bit quant (Q4_K_M is the sane default) an 8-billion-parameter model takes ~5 GB, a 27B one ~17 GB. That gives a simple hardware-to-model table:
+Allow memory for weights, active context and the runtime. Use the approximate sizes below to shortlist candidates. The model file size is not the peak memory used during generation.
 
 ```text
 8 GB VRAM/RAM   → 7–8B  (llama3.1:8b, qwen2.5:7b)
 16 GB           → 14B   (qwen2.5:14b)
 24 GB           → 27–32B (gemma2:27b, qwen2.5:32b)
-CPU only        → same models, 5–20× slower
 ```
 
 Models also run on a CPU. Core count alone does not predict speed. Measure time to first token and generation throughput on a representative request, holding the model, quantization, context length and concurrency constant.
 
 ## Quantization: where the free lunch ends
 
-A quant is lossy weight compression. Q4 is nearly indistinguishable from the original on typical tasks, Q3 and below gets noticeably dumber, Q8 is almost lossless but twice the size of Q4. The rule: take the biggest model that fits in Q4, not a small one in Q8 — a 14B-Q4 is consistently smarter than a 7B-Q8.
+Quantisation reduces the size of the weights and changes numerical precision. Compare Q4 and Q8 on the same workload. If two model sizes fit, test both: parameter count alone does not predict answer quality.
 
 ```bash
 $ ollama pull qwen2.5:14b        # Q4_K_M by default
@@ -47,6 +47,12 @@ OLLAMA_KEEP_ALIVE=-1
 OLLAMA_NUM_PARALLEL=1
 OLLAMA_MAX_LOADED_MODELS=1
 ```
+
+## Compare models on one workload
+
+Build a small anonymised workload: a short enquiry, a long conversation and a question the supplied information cannot answer. Write down the expected action for each before comparing outputs. Otherwise a more confident answer can look better even when it is wrong.
+
+Run the same prompts on two candidate quantisations. Measure both a cold request and a request sharing a busy GPU. Record quality on the examples, time to first token and peak memory. Compare renting a GPU, running your own machine and paying for an external API against those measurements.
 
 ## When an API is cheaper after all
 
