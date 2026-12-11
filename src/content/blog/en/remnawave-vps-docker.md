@@ -2,6 +2,7 @@
 title: 'Install Remnawave on a VPS with Docker Compose, HTTPS and a separate node'
 description: 'Set up Remnawave Panel on Ubuntu, configure PostgreSQL and HTTPS with Caddy, then connect a Remnawave Node and check the connection between the two servers.'
 pubDate: 2026-12-06
+outcome: 'The panel opens over HTTPS and connects to the node on a second VPS. Only the panel server can reach the node’s management port.'
 cat: docker
 tags: [Remnawave, Docker Compose, VPS]
 minutes: 7

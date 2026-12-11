@@ -52,13 +52,13 @@ const service = {
         <p>{copy.scope}</p>
         <h2>{ru ? 'Что вы получите и как это проверить?' : 'What will you receive and how can you verify it?'}</h2>
         <p>{copy.result}</p>
+        {slug === 'kubernetes' && <div class="cluster-example"><RecoveryDrawing locale={locale} /></div>}
         <h2>{copy.question}</h2>
         <p>{copy.answer} {copy.extraLabel}: <a href={`${p('services/')}#price-${extra.slug}`}>{priceLabel(extra, locale, rate)}</a>.</p>
         <h2>{ru ? 'Из практики OPSMITH' : 'From our engineering team'}</h2>
         <ul><li><a href={p(page.guide)}>{copy.guideLabel}</a></li><li><a href={p(page.example)}>{copy.caseLabel}</a></li></ul>
       </div>
     </section>
-    {slug === 'kubernetes' && <section class="wrap cluster-example"><RecoveryDrawing locale={locale} /></section>}
   </main>
   <Footer locale={locale} />
 </Base>

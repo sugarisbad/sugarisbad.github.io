@@ -66,8 +66,13 @@ const slugOf = (id: string) => id.split('/')[1];
             <span class="featured-more">{dict.blogPage.readMore}</span>
           </div>
           <div class="featured-topics">
-            <span>{locale === 'ru' ? 'В этой статье' : 'In this article'}</span>
-            {featuredSections.map(section => <b>{section.text}</b>)}
+            {featured.data.outcome ? <>
+              <span>{locale === 'ru' ? 'Что будет работать' : 'What you’ll have running'}</span>
+              <p>{featured.data.outcome}</p>
+            </> : <>
+              <span>{locale === 'ru' ? 'В этой статье' : 'In this article'}</span>
+              {featuredSections.map(section => <b>{section.text}</b>)}
+            </>}
           </div>
         </a>
       </div>

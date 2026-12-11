@@ -173,7 +173,39 @@ try {
   await check.waitForURL('**/services/');
   if (await check.evaluate(() => sessionStorage.getItem('transition-tested')) !== 'true') throw new Error('Missing native page transition');
   await check.goBack();
-  await check.locator('.recovery-route button').click();
+  const decline = check.locator('#analytics-choice [data-choice="no"]');
+  if (await decline.isVisible()) await decline.click();
+  for (const width of [320, 390, 1032]) {
+    await check.setViewportSize({ width, height:840 });
+    for (const colorScheme of ['dark', 'light']) {
+      await check.emulateMedia({ colorScheme, reducedMotion:'no-preference' });
+      await check.goto(origin);
+      if (width <= 390) {
+        await check.locator('.nav-burger').click();
+        await check.locator('#mobile-menu a[href="/services/"]').waitFor({ state:'visible' });
+        await check.keyboard.press('Escape');
+      }
+      await check.locator('.route-links button').click();
+      const signal = check.locator('.recovery-route .signal');
+      await signal.evaluate(async node => {
+        const animation = node.getAnimations()[0];
+        if (!animation) throw new Error('Recovery sequence is not playing');
+        await animation.ready;
+        const start = getComputedStyle(node).offsetDistance;
+        await new Promise(resolve => setTimeout(resolve, 180));
+        if (getComputedStyle(node).offsetDistance === start) throw new Error('Recovery signal did not move');
+        await animation.finished;
+      });
+      for (const stage of await check.locator('.recovery-route .stage').all()) {
+        await stage.click();
+        if (await stage.getAttribute('aria-pressed') !== 'true') throw new Error('Stage selection failed');
+      }
+      await check.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
+      await check.screenshot({ path:join(output,`recovery-${width}-${colorScheme}.jpg`), quality:88 });
+      await check.emulateMedia({ reducedMotion:'reduce' });
+      if (await check.locator('.route-links button').isVisible()) throw new Error('Replay active with reduced motion');
+    }
+  }
   await check.close();
 
   const sections = [];

@@ -43,7 +43,7 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
               </div>
               <h2>{c.title}</h2>
               <p><b>{dict.casesPage.problemLabel} </b>{c.problem}</p>
-              <p><b>{dict.casesPage.solutionLabel} </b>{c.solution}</p>
+              <p id={`${c.num}-solution`}><b>{dict.casesPage.solutionLabel} </b>{c.solution}</p>
               <div class="tags">
                 {c.stack.map((tag) => <span class="tag">{tag}</span>)}
               </div>
@@ -58,10 +58,13 @@ const botLink = `${contacts.botUrl}?start=src-cases${locale === 'en' ? '-en' : '
               )}
             </div>
             <div class="case-side">
-              {c.metrics.map((m) => (
+              {c.metrics.map((m, index) => (
                 <div class="case-metric">
                   <b>{m.value}</b>
                   <span>{m.label}</span>
+                  {index === 0 && <a class="link-more" href={c.num === 'case_02' ? p('cases/vps-recovery/') : `#${c.num}-solution`}>
+                    {locale === 'ru' ? 'Как это устроено' : 'How it works'}
+                  </a>}
                 </div>
               ))}
             </div>

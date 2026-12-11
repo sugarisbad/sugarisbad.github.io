@@ -96,4 +96,7 @@ const offersLd = {
 
 <style>
   .service-details { row-gap: 2rem; }
+  #directions .svc-head { border-top:1px solid var(--line); padding-top:1.5rem; position:relative; }
+  #directions .svc-head::before { content:""; position:absolute; inset:-3px auto auto 0; width:4rem; height:5px;
+    background:radial-gradient(circle at 2.5px center,var(--accent) 2px,transparent 2.5px) 0 0/1rem 5px; }
 </style>

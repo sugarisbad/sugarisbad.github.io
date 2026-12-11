@@ -23,6 +23,11 @@ h1 em, h2 em { font-style: normal; color: inherit; }
 .case-highlight { display:flex; align-items:baseline; gap:4px 12px; flex-wrap:wrap; margin-bottom:16px; }
 .case-highlight span { color:var(--muted); font-size:.94rem; }
 .case-metric:first-child b { font-size:clamp(1.9rem,3.2vw,3rem); }
+.case-metric span { font-size:.96rem; }
+.case-metric .link-more { margin-top:.7rem; }
+.hero-home::after { content:""; pointer-events:none; position:absolute; z-index:-1; inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 160' fill='none' stroke='%23948970'%3E%3Cpath d='M600 30H480l-44 44H285l-44 44H0M600 38H484l-44 44H289l-44 44H0'/%3E%3Ccircle cx='436' cy='74' r='3'/%3E%3C/svg%3E") right center / 52% auto no-repeat;
+  mask-image:linear-gradient(to right,transparent 42%,#000 85%); }
 .theme-choice select { margin-inline-start:.4em; padding:5px; border:1px solid var(--line2); font:inherit; color:var(--text); background:var(--panel); }
 .practice-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:22px 34px; }
 .practice-list article { border-top:1px solid var(--line2); padding-top:16px; }

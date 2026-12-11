@@ -12,6 +12,7 @@ const blog = defineCollection({
     titleHtml: z.string().optional(),
     /** Короткий excerpt: description страницы, лид статьи, текст в списке и RSS. */
     description: z.string(),
+    outcome: z.string().optional(),
     pubDate: z.date(),
     /** Категория для фильтра на списке блога (id из blogPage.cats). */
     cat: z.enum(['vps', 'docker', 'monitoring', 'cicd', 'ai']),
