@@ -26,7 +26,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
 const slugOf = (id: string) => id.split('/')[1];
 const slug = slugOf(entry.id);
-const related = Object.entries(servicePages).find(([, page]) => page.guide === `blog/${slug}/`);
+const related = Object.entries(servicePages).filter(([, page]) => page.guide === `blog/${slug}/`);
 const botLink = `${contacts.botUrl}?start=src-blog${locale === 'en' ? '-en' : ''}`;
 const rssHref = locale === 'ru' ? '/rss.xml' : '/en/rss.xml';
 
@@ -87,12 +87,12 @@ const postingLd = {
           <p>{entry.data.ctaText ?? dict.blogPage.ctaCardText}</p>
           <div class="cta-row">
             <a href={botLink} class="btn btn-primary">{dict.blogPage.ctaCardBot}</a>
-            {related && <a href={p(`services/${related[0]}/`)} class="link-more">{related[1][locale].title}</a>}
-            {slug === 'postfix-production-setup'
-              ? <a href={`${p('services/')}#price-mail`} class="btn btn-ghost">{locale === 'ru' ? 'Стоимость настройки почтового сервера' : 'Mail server setup pricing'}</a>
-              : <a href={`${p('services/')}#calc`} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>}
+            <a href={`${p('services/')}#calc`} class="btn btn-ghost">{dict.blogPage.ctaCardCalc}</a>
           </div>
           <PrivacyLink locale={locale} />
+          {related.length > 0 && <ul>
+            {related.map(([key, page]) => <li><a href={p(`services/${key}/`)}>{page[locale].title}</a></li>)}
+          </ul>}
         </div>
       </article>
 

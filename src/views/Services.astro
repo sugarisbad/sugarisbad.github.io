@@ -7,7 +7,8 @@ import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
 import PrivacyLink from '../components/PrivacyLink.astro';
 import { PRICING } from '../data/pricing';
-import { offerFor, rateFor } from '../data/quotes';
+import { itemBySlug, offerFor, priceLabel, rateFor } from '../data/quotes';
+import { servicePages } from '../data/service-pages';
 import { t, localeUrl, type Locale } from '../i18n';
 
 interface Props {
@@ -16,13 +17,22 @@ interface Props {
 const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
 const { rate, date: rateDate } = await rateFor(locale);
+const scopeLinks = Object.entries(servicePages).map(([slug, page]) => ({
+  href: localeUrl(locale, `services/${slug}/`),
+  title: page[locale].title,
+  item: itemBySlug.get(page.item)!,
+}));
 
 // Каталог услуг с ценами для поисковиков.
 const offersLd = {
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
   name: dict.servicesPage.title,
-  itemListElement: PRICING.flatMap(group => group.items.map(item => offerFor(item, locale, rate))),
+  itemListElement: PRICING.flatMap(group => group.items.map(item => {
+    const detail = scopeLinks.find(link => link.item.slug === item.slug);
+    const url = new URL(detail?.href ?? `${localeUrl(locale, 'services/')}#price-${item.slug}`, Astro.site).href;
+    return { ...offerFor(item, locale, rate), url };
+  })),
 };
 ---
 
@@ -45,10 +55,28 @@ const offersLd = {
       {locale === 'en' && (
         <p class="rate-note fx-2" id="rate-note">{rateDate ? `${dict.servicesPage.rateNote} (${rateDate})` : dict.servicesPage.rateNoteFallback} · $1 = {rate.toFixed(2)} ₽</p>
       )}
+      <details class="scope-links">
+        <summary>{locale === 'ru' ? 'Что входит в каждую услугу и сколько она стоит' : 'What each service includes and costs'}</summary>
+        <ul>
+          {scopeLinks.map(({href, title, item}) => (
+            <li><a href={href}><span>{title}</span><strong>{priceLabel(item, locale, rate)}</strong></a></li>
+          ))}
+        </ul>
+      </details>
     </div>
   </section>
 
   <Calculator locale={locale} rate={rate} />
+
+  <style>
+    .scope-links { margin-top:1.5rem; border-block:1px solid var(--line2); }
+    .scope-links summary { padding-block:1rem; cursor:pointer; font-weight:650; }
+    .scope-links ul { margin:0; padding:0; list-style:none; }
+    .scope-links a { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3rem 1rem; padding:.85rem 0; border-top:1px solid var(--line); }
+    .scope-links span { text-decoration:underline; text-underline-offset:.2em; text-decoration-color:var(--line2); }
+    .scope-links strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .scope-links a:hover, .scope-links summary:hover { color:var(--accent); }
+  </style>
 
   <section class="section" id="directions" aria-labelledby="directions-title">
     <div class="wrap">

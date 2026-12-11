@@ -20,10 +20,12 @@ const { rate } = await rateFor(locale);
 const path = `services/${slug}/`;
 const p = (route: string) => localeUrl(locale, route);
 const duration = ru ? item.time_ru : item.time_en;
+const url = new URL(p(path), Astro.site).href;
 const service = {
   '@context': 'https://schema.org', '@type': 'Service', name: copy.title,
+  '@id': `${url}#service`, url, mainEntityOfPage: url,
   description: copy.description, offers: offerFor(item, locale, rate),
-  provider: { '@type': 'Organization', name: 'OPSMITH', url: Astro.site?.href },
+  provider: { '@id': new URL('/#organization', Astro.site).href },
 };
 ---
 <Base title={`${copy.title} — OPSMITH`} description={copy.description} locale={locale} path={path}>
@@ -36,9 +38,12 @@ const service = {
         <h1 class="h1">{copy.title}</h1>
         <p class="lead">{copy.description}</p>
         <dl class="service-facts">
-          <div><dt>{ru ? 'Стоимость' : 'Estimated price'}</dt><dd>{priceLabel(item, locale, rate)}</dd></div>
-          <div><dt>{ru ? 'Ориентир по сроку' : 'Typical duration'}</dt><dd>{duration}</dd></div>
+          <div><dt>{slug === 'docker' ? (ru ? 'Упаковка приложения' : 'Application containerization') : (ru ? 'Стоимость' : 'Estimated price')}</dt><dd>{priceLabel(item, locale, rate)}</dd></div>
+          <div><dt>{item.monthly ? (ru ? 'Формат' : 'Engagement') : (ru ? 'Примерный срок' : 'Typical duration')}</dt><dd>{duration}</dd></div>
         </dl>
+        {slug === 'docker' && <p>
+          <a class="link-more" href={`${p('services/')}#price-${extra.slug}`}>Docker Compose: {priceLabel(extra, locale, rate)}, {ru ? extra.time_ru : extra.time_en}</a>
+        </p>}
         <div class="cta-row">
           <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить задачу' : 'Discuss this project'}</a>
           <a class="btn btn-ghost" href={`${p('services/')}#price-${item.slug}`}>{ru ? 'Открыть в калькуляторе' : 'View in calculator'}</a>
@@ -48,9 +53,9 @@ const service = {
     </section>
     <section class="section">
       <div class="wrap article">
-        <h2>{ru ? 'Что нужно для оценки?' : 'What do we need for an estimate?'}</h2>
+        <h2>{ru ? 'Что указать в заявке' : 'What to include in your request'}</h2>
         <p>{copy.scope}</p>
-        <h2>{ru ? 'Что вы получите и как это проверить?' : 'What will you receive and how can you verify it?'}</h2>
+        <h2>{ru ? 'Как проверить результат' : 'How to check the work'}</h2>
         <p>{copy.result}</p>
         {slug === 'kubernetes' && <div class="cluster-example"><RecoveryDrawing locale={locale} /></div>}
         <h2>{copy.question}</h2>

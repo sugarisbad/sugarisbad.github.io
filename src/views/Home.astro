@@ -16,8 +16,8 @@ const p = (s: string) => localeUrl(locale, s, base);
 const ru = locale === 'ru';
 const { rate } = await rateFor(locale);
 const practices: Record<string,string> = {
-  '01':'services/#price-audit', '02':'services/ci-cd/', '03':'services/kubernetes/',
-  '04':'services/#price-iac', '05':'services/monitoring/', '06':'services/#price-ollama',
+  '01':'services/server-audit/', '02':'services/ci-cd/', '03':'services/kubernetes/',
+  '04':'services/#price-iac', '05':'services/monitoring/', '06':'services/ollama/',
 };
 const tasks = [
   { slug: 'vps-setup', name: ru ? 'Подготовить сервер к запуску' : 'Prepare a server for launch', result: ru ? 'Настроим доступ по SSH, сетевой экран и обновления.' : 'Set up SSH access, a firewall and updates.' },
@@ -35,7 +35,7 @@ const tasks = [
     <div class="wrap hero-grid">
       <div>
         <h1>{ru ? 'OPSMITH — DevOps-команда на аутсорсинге' : 'OPSMITH, your outsourced DevOps team'}</h1>
-        <p class="lead">{ru ? 'Помогаем командам разработки запускать и обслуживать приложения. Готовим Linux-серверы и кластеры Kubernetes, автоматизируем релизы, настраиваем мониторинг и резервное копирование.' : 'We help development teams launch and run their applications. We set up Linux servers and Kubernetes clusters, automate releases, and put monitoring and backups in place.'}</p>
+        <p class="lead">{ru ? 'Готовим Linux-серверы и кластеры Kubernetes к запуску приложений. Автоматизируем релизы, настраиваем мониторинг и резервное копирование.' : 'We prepare Linux servers and Kubernetes clusters for your applications, automate releases and set up monitoring and backups.'}</p>
         <div class="cta-row fx-3">
           <a href={p('services/')} class="btn btn-primary">{dict.nav.services}</a>
           <a href="#contact" class="btn btn-ghost">{dict.home.ctaDiscuss}</a>
@@ -45,14 +45,14 @@ const tasks = [
         <div>
           <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20h9l5-9h12m-12 9h17M9 29h20"/><circle cx="31" cy="11" r="2.5"/><circle cx="31" cy="29" r="2.5"/></svg>
           <h2>{ru ? 'Разовая задача' : 'Project work'}</h2>
-          <p>{ru ? 'Перенесём сайт, настроим сервер или соберём CI/CD для вашего приложения. До начала работ согласуем результат, срок и цену.' : 'Move a site, configure a server or build a release pipeline for your application. We agree on the deliverable, timeline and price before starting.'}</p>
-          <a class="link-more" href="#service-prices">{ru ? 'Примеры работ и цены' : 'Example tasks and prices'} →</a>
+          <p>{ru ? 'Перенесём сайт или настроим сервер. Заранее договоримся, что должно работать к моменту сдачи, сколько это стоит и когда закончим.' : 'We can move your site or set up a server. Before we start, we agree on what needs to work, the price and the deadline.'}</p>
+          <a class="link-more" href={p('services/vps/')}>{ru ? 'Настройка VPS' : 'VPS setup'} <strong>{priceLabel(itemBySlug.get('vps-setup')!, locale, rate)}</strong></a>
         </div>
         <div>
           <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 17a13 13 0 0 1 23-6l3 4m0-8v8h-8M33 23a13 13 0 0 1-23 6l-3-4m0 8v-8h8"/></svg>
           <h2>{ru ? 'Регулярное сопровождение' : 'Ongoing support'}</h2>
-          <p>{ru ? 'Берём на себя обновления серверов и разбор сбоев. Вместе решаем, что отслеживать, в какие часы нужен инженер и как быстро он должен ответить.' : 'We maintain servers and investigate incidents. Together we agree on what to monitor, when an engineer is available and how quickly they should respond.'}</p>
-          <a class="link-more" href={`${p('services/')}#price-subscription`}>{ru ? 'Стоимость сопровождения' : 'Support pricing'} →</a>
+          <p>{ru ? 'Обновляем серверы и разбираем сбои. В смете фиксируем часы поддержки и время ответа инженера.' : 'We maintain servers and investigate incidents. The quote specifies support hours and response times.'}</p>
+          <a class="link-more" href={p('services/server-administration/')}>{ru ? 'Администрирование' : 'Server support'} <strong>{priceLabel(itemBySlug.get('subscription')!, locale, rate)}</strong></a>
         </div>
       </div>
     </div>
@@ -62,7 +62,7 @@ const tasks = [
     <div class="wrap">
       <div class="svc-head">
         <h2 class="h2">{ru ? 'Услуги OPSMITH' : 'Our DevOps services'}</h2>
-        <p class="lead">{ru ? 'Можно обратиться с готовым заданием. Если пока известна только проблема, начнём с аудита и предложим порядок работ.' : 'Bring us a specific task. If you know the problem but haven’t settled on a fix, we can start with an audit and recommend what to tackle first.'}</p>
+        <p class="lead">{ru ? 'Пришлите задание или опишите, что идёт не так. Если причина сбоя пока неясна, начнём с аудита и предложим, что исправить в первую очередь.' : 'Send us a brief or describe what’s going wrong. If the cause is unclear, we can start with an audit and recommend what to fix first.'}</p>
       </div>
       <div class="practice-list">
         {dict.home.services.map(service => (
@@ -97,16 +97,43 @@ const tasks = [
   </section>
 
 
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h2">{ru ? 'Примеры наших проектов' : 'Our projects'}</h2>
+      <div class="practice-list project-links">
+        <article>
+          <h3><a href={p('cases/gpu-rental/')}>{ru ? 'Учёт GPU-часов на площадке аренды' : 'GPU usage and billing'}</a></h3>
+          <p>{ru ? 'На площадке работают десять сервисов в Docker Compose. Они регистрируют машины, распределяют задачи и считают, сколько заказчик заплатит за аренду GPU.' : 'The platform runs ten services with Docker Compose. They register machines, schedule jobs and calculate what each customer owes for GPU time.'}</p>
+          <a href={p('services/docker/')}>{ru ? 'Настройка Docker Compose' : 'Docker Compose setup'}</a>
+        </article>
+        <article>
+          <h3><a href={p('cases/equipment-alerts/')}>{ru ? 'Оповещения для дежурного инженера' : 'Alerts for the on-call engineer'}</a></h3>
+          <p>{ru ? 'Отслеживаем десятки устройств на разных площадках. В Telegram инженер видит, где произошёл сбой и насколько он срочный.' : 'Checks cover dozens of devices across multiple sites. Telegram alerts show the engineer where a fault occurred and how urgent it is.'}</p>
+          <a href={p('services/monitoring/')}>{ru ? 'Настройка мониторинга' : 'Monitoring setup'}</a>
+        </article>
+        <article>
+          <h3><a href={p('cases/vps-recovery/')}>{ru ? 'Восстановление сайта на новом VPS' : 'Website recovery on a replacement VPS'}</a></h3>
+          <p>{ru ? 'После сбоя система заказывает сервер и разворачивает сайт через cloud-init. Разбираем, какие данные можно создать заново, а для каких нужна копия.' : 'After a failure the system provisions a server and rebuilds the site with cloud-init. See which data can be regenerated and which needs a backup.'}</p>
+          <a href={p('services/backups/')}>{ru ? 'Резервное копирование сервера' : 'Server backups'}</a>
+        </article>
+      </div>
+    </div>
+  </section>
   <Contact locale={locale} source="src-home" />
 
   </main>
   <Footer locale={locale} />
 </Base>
 <style>
+  .project-links { margin-top:2rem; }
+  .project-links article { display:flex; flex-direction:column; }
+  .project-links article > a { margin-top:auto; padding-top:.75rem; align-self:start; }
   .engagements { display:grid; gap:1.4rem; }
   .engagements > div { position:relative; padding:.9rem 0 0 3.2rem; border-top:1px solid var(--line2); }
   .engagements svg { position:absolute; left:0; top:.9rem; width:2.3rem; stroke:var(--accent); stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .engagements h2 { margin:0; font-size:clamp(1.2rem,2vw,1.55rem); line-height:1.3; }
   .engagements p { margin:.45rem 0 .65rem; max-width:52ch; color:var(--muted); }
+  .engagements .link-more { display:inline; white-space:normal; }
+  .engagements strong { white-space:nowrap; }
   @media (min-width:650px) and (max-width:920px) { .engagements { grid-template-columns:1fr 1fr; } }
 </style>

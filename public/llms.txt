@@ -9,6 +9,15 @@
 - [Главная](https://opsmith.ru/): что делает студия — серверы, контейнеры, деплой, мониторинг как единая система
 - [Кейсы](https://opsmith.ru/cases/): реальные проекты — платформа аренды GPU, самовосстанавливающийся сайт, мониторинг оборудования 24/7 — и стек технологий
 - [Услуги и цены](https://opsmith.ru/services/): пакеты, калькулятор, разовые работы и сопровождение
+- [Настройка Docker и Docker Compose](https://opsmith.ru/services/docker/): цена упаковки приложения и отдельная смета на стек с базой данных
+- [Резервное копирование сервера](https://opsmith.ru/services/backups/): хранение и проверка восстановления
+- [Миграция на новый сервер](https://opsmith.ru/services/server-migration/): перенос сайта, базы данных и переключение домена
+- [Аудит Linux-сервера](https://opsmith.ru/services/server-audit/): объём проверки и стоимость исправлений
+- [Настройка Postfix](https://opsmith.ru/services/postfix/): почта на домене, TLS, SPF, DKIM и DMARC
+- [Администрирование Linux-серверов](https://opsmith.ru/services/server-administration/): ежемесячная стоимость, часы поддержки и условия дежурства
+- [Установка Ollama](https://opsmith.ru/services/ollama/): запуск локальной модели, требования к серверу и проверка HTTP API
+- [Настройка VPS](https://opsmith.ru/services/vps/): доступ, сетевой экран и обновления
+- [Настройка Kubernetes](https://opsmith.ru/services/kubernetes/): развёртывание кластера и аудит
 - [Настройка CI/CD](https://opsmith.ru/services/ci-cd/) и [мониторинг серверов](https://opsmith.ru/services/monitoring/): состав работ, сроки и цены
 - [Восстановление сайта на новом VPS](https://opsmith.ru/cases/vps-recovery/): этапы переключения и границы измерения
 - [Как мы работаем](https://opsmith.ru/work/): процесс, гарантии, FAQ (цены, сроки, доступы, оплата)
@@ -19,6 +28,15 @@
 - [Home](https://opsmith.ru/en/): DevOps studio — server setup, Docker, CI/CD, turnkey automation
 - [Case studies](https://opsmith.ru/en/cases/): real infrastructure projects and the technology stack
 - [Services & pricing](https://opsmith.ru/en/services/): full price list, USD estimates and project calculator
+- [Docker and Compose](https://opsmith.ru/en/services/docker/): application image and stack pricing
+- [Server backups](https://opsmith.ru/en/services/backups/): retention and restore testing
+- [Server migration](https://opsmith.ru/en/services/server-migration/): website, database and domain cutover
+- [Linux server audit](https://opsmith.ru/en/services/server-audit/): configuration review and remediation costs
+- [Postfix setup](https://opsmith.ru/en/services/postfix/): domain email, TLS, SPF, DKIM and DMARC
+- [Linux server administration](https://opsmith.ru/en/services/server-administration/): monthly pricing, coverage and incident response
+- [Ollama setup](https://opsmith.ru/en/services/ollama/): self-hosted models and HTTP API testing
+- [VPS setup](https://opsmith.ru/en/services/vps/): access, firewall and updates
+- [Kubernetes setup](https://opsmith.ru/en/services/kubernetes/): cluster deployment and audit
 - [CI/CD setup](https://opsmith.ru/en/services/ci-cd/) and [server monitoring](https://opsmith.ru/en/services/monitoring/): deliverables, timelines and pricing
 - [VPS recovery case study](https://opsmith.ru/en/cases/vps-recovery/): recovery sequence and scope of the timing estimate
 - [How we work](https://opsmith.ru/en/work/): process, fixed written quotes, guarantees, FAQ

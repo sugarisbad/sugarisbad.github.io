@@ -6,7 +6,6 @@ import manropeCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/blueprint.css';
-import Analytics from '../components/Analytics.astro';
 import { brand, contacts } from '../data/site';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -36,6 +35,8 @@ const ogImage = `${site}${ogPath ?? '/og.jpg'}`;
 const websiteLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${site}/#website`,
+  publisher: { '@id': `${site}/#organization` },
   name: dict.seo.siteName,
   url: `${site}/`,
   inLanguage: [{ '@type': 'Language', name: 'Russian', alternateName: 'ru' }, { '@type': 'Language', name: 'English', alternateName: 'en' }],
@@ -43,7 +44,8 @@ const websiteLd = {
 // Бренд как организация: связывает страницы в единый сущностный граф
 const orgLd = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
+  '@type': 'Organization',
+  '@id': `${site}/#organization`,
   name: brand,
   description: dict.home.desc,
   url: `${site}/`,
@@ -172,7 +174,6 @@ const breadcrumbLd =
     <div class="page">
       <slot />
     </div>
-    <Analytics locale={locale} />
 
   </body>
 </html>

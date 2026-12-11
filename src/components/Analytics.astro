@@ -6,20 +6,22 @@ const { locale } = Astro.props;
 const ru = locale === 'ru';
 ---
 <aside id="analytics-choice" aria-labelledby="analytics-title" data-bot={contacts.botUrl} data-booking={contacts.calendlyUrl} hidden>
-  <h2 id="analytics-title">{ru ? 'Разрешить аналитику?' : 'Allow analytics?'}</h2>
-  <p>{ru ? 'С вашего согласия Яндекс Метрика использует cookie, чтобы считать посещения и переходы в Telegram и Calendly. Запись сеансов и карта кликов выключены. Если вы откажетесь, сайт продолжит работать.' : 'With your permission, Yandex Metrica uses cookies to count visits and clicks to our Telegram bot and Calendly. Session replay and click maps are off. You can use the site if you decline.'}
+  <div class="wrap consent">
+  <p><strong id="analytics-title">{ru ? 'Разрешить cookie Яндекс Метрики?' : 'Allow Yandex Metrica cookies?'}</strong>
+    {ru ? 'Считаем посещения и переходы в Telegram и Calendly без записи сеансов.' : 'We count visits and clicks to Telegram and Calendly without recording sessions.'}
     <a href={localeUrl(locale, 'privacy/') + '#analytics'}>{ru ? 'Подробнее' : 'Details'}</a>
   </p>
   <div class="cta-row">
     <button class="btn btn-ghost" data-choice="no">{ru ? 'Отклонить' : 'Decline'}</button>
     <button class="btn btn-ghost" data-choice="yes">{ru ? 'Разрешить' : 'Allow'}</button>
   </div>
+  </div>
 </aside>
 <script is:inline>
   (() => {
     const key = 'opsmith-analytics-v3';
     const panel = document.getElementById('analytics-choice');
-    const settings = document.querySelector('[data-analytics-settings]');
+    let returnFocus;
     let loaded = false;
     function clearSiteCookies() {
       for (const part of document.cookie.split(';')) {
@@ -66,10 +68,17 @@ const ru = locale === 'ru';
     panel.hidden = choice === 'yes' || choice === 'no';
     if (choice === 'yes') start();
     else clearSiteCookies();
-    if (settings) {
+    document.addEventListener('DOMContentLoaded', () => {
+      const settings = document.querySelector('[data-analytics-settings]');
+      if (!settings) return;
       settings.hidden = false;
-      settings.onclick = () => { panel.hidden = false; panel.querySelector('button').focus(); };
-    }
+      settings.onclick = () => {
+        returnFocus = settings;
+        panel.hidden = false;
+        panel.scrollIntoView({ block: 'center' });
+        panel.querySelector('button').focus({ preventScroll: true });
+      };
+    });
     panel.querySelectorAll('button').forEach(button => button.onclick = () => {
       const next = button.dataset.choice;
       const saved = save(next);
@@ -82,7 +91,9 @@ const ru = locale === 'ru';
         clearSiteCookies();
         if (loaded) location.reload();
       }
-      settings?.focus({ preventScroll: true });
+      if (returnFocus) returnFocus.focus();
+      else document.getElementById('main-content')?.focus({ preventScroll: true });
+      returnFocus = undefined;
     });
     window.addEventListener('storage', e => {
       if (e.key === key || e.key === null) location.reload();
@@ -96,16 +107,15 @@ const ru = locale === 'ru';
   })();
 </script>
 <style>
-  aside { position:fixed; z-index:100; bottom:1rem; right:1rem; width:min(27rem, calc(100% - 2rem)); max-height:70vh; overflow:auto; padding:1.25rem; border:1px solid var(--line2); background:var(--bg); color:var(--text); }
-  h2 { margin:.5rem 0; font-size:1.3rem; }
-  p { font-size:.9rem; line-height:1.6; }
+  aside { background:var(--panel); border-bottom:1px solid var(--line); }
+  .consent { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; padding-block:12px; }
+  p { flex:1 1 32rem; margin:0; font-size:.9rem; line-height:1.5; }
   a { text-decoration:underline; }
-  .cta-row { margin-top:1rem; }
+  .cta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0; }
+  button.btn { padding:9px 14px; min-height:44px; background:var(--panel); }
+  button.btn:hover { background:var(--accent-dim); color:var(--text); }
   @media (max-width:560px) {
-    aside { padding:12px 16px; bottom:8px; }
-    h2 { margin:0; font-size:1.05rem; }
-    p { margin:.45rem 0; font-size:.84rem; line-height:1.5; }
-    .cta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .cta-row { width:100%; }
     button.btn { padding:9px 6px; }
   }
 </style>
