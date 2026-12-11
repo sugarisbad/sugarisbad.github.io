@@ -123,6 +123,7 @@ main:focus { outline:none; }
 .article { min-width:0; }
 .article p, .article li { max-width:70ch; }
 .article-grid { max-width:70rem; }
+.article-outline + h2 { margin-top:0; }
 .article-hero .wrap { max-width:70rem; }
 .article-hero .badge { letter-spacing:.035em; padding:2px 8px; }
 .featured-main { padding:clamp(18px,3vw,42px); }
@@ -145,7 +146,6 @@ main:focus { outline:none; }
 @media (max-width:600px) {
   .blog-hero-row { flex-direction:column; align-items:start; }
   .article-grid > .article { max-width:100%; }
-  .article :is(h1,h2,h3), .h1, .article-hero h1, .hero-home h1 { hyphens:auto; }
   .hero-page, .blog-hero, .hero-services { padding-block:30px; margin-bottom:22px; }
   .btn { padding:12px 18px; }
   .toc-title, .article-back { letter-spacing:.035em; }

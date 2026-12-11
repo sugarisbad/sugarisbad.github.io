@@ -979,8 +979,8 @@ footer.flush { margin-top: 0; }
 .article pre code { font-family: inherit; }
 /* Токены shiki (тема css-variables) — палитра Monolith */
 :root {
-  --astro-code-color-text: var(--text);
-  --astro-code-color-background: transparent;
+  --astro-code-foreground: var(--text);
+  --astro-code-background: var(--panel);
   --astro-code-token-comment: var(--muted);
   --astro-code-token-keyword: var(--accent);
   --astro-code-token-string: var(--accent);
