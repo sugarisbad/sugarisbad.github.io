@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
 import PrivacyLink from '../components/PrivacyLink.astro';
 import { PRICING } from '../data/pricing';
-import { itemBySlug, offerFor, priceLabel, rateFor } from '../data/quotes';
+import { offerFor, priceLabel, rateFor } from '../data/quotes';
 import { servicePages } from '../data/service-pages';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -18,21 +18,26 @@ const { locale = 'ru' } = Astro.props;
 const dict = t(locale);
 const { rate, date: rateDate } = await rateFor(locale);
 const ru = locale === 'ru';
-const scopeLinks = (['vps','server-administration','docker','ci-cd','monitoring','backups','server-migration','server-audit','postfix','kubernetes','ollama'] as const).map(slug => {
-  const page = servicePages[slug];
-  return { href:localeUrl(locale, `services/${slug}/`), title:page[locale].title, item:itemBySlug.get(page.item)! };
-});
+const pagesByItem = new Map(Object.entries(servicePages).map(([slug, page]) =>
+  [page.item, { href: localeUrl(locale, `services/${slug}/`), copy: page[locale] }] as const
+));
+const catalog = PRICING.map(group => ({
+  title: ru ? group.title_ru : group.title_en,
+  links: group.items.map(item => {
+    const page = pagesByItem.get(item.slug);
+    if (!page) throw new Error(`Missing service page: ${item.slug}`);
+    return { ...page, item };
+  }),
+}));
 
 // Каталог услуг с ценами для поисковиков.
 const offersLd = {
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
   name: dict.servicesPage.title,
-  itemListElement: PRICING.flatMap(group => group.items.map(item => {
-    const detail = scopeLinks.find(link => link.item.slug === item.slug);
-    const url = new URL(detail?.href ?? `${localeUrl(locale, 'services/')}#price-${item.slug}`, Astro.site).href;
-    return { ...offerFor(item, locale, rate), url };
-  })),
+  itemListElement: catalog.flatMap(group => group.links.map(({item, href}) => ({
+    ...offerFor(item, locale, rate), url: new URL(href, Astro.site).href,
+  }))),
 };
 ---
 
@@ -56,13 +61,18 @@ const offersLd = {
     </div>
   </section>
   <nav class="wrap scope-links" aria-label={dict.nav.services}>
-    {scopeLinks.map(({href, title, item}) => (
-      <a href={href}>
-        <span>{title}</span>
-        <small>{ru ? item.time_ru : item.time_en}</small>
-        <strong>{priceLabel(item, locale, rate)}</strong>
-        <b aria-hidden="true">↗</b>
-      </a>
+    {catalog.map(({title, links}, index) => (
+      <details open={index === 0}>
+        <summary>{title} <small>({links.length})</small></summary>
+        {links.map(({href, copy, item}) => (
+          <a href={href}>
+            <span>{copy.title}<small>{copy.description}</small></span>
+            <small>{ru ? item.time_ru : item.time_en}</small>
+            <strong>{priceLabel(item, locale, rate)}</strong>
+            <b aria-hidden="true">↗</b>
+          </a>
+        ))}
+      </details>
     ))}
   </nav>
 
@@ -71,6 +81,11 @@ const offersLd = {
   <style>
     .hero-services .cta-row { margin-top:22px; gap:12px 24px; }
     .scope-links { margin-bottom:clamp(36px,5vw,68px); }
+    .scope-links details { border-top:1px solid var(--line); }
+    .scope-links summary { cursor:pointer; padding:18px 0; font-size:clamp(1.15rem,2vw,1.5rem); font-weight:700; }
+    .scope-links summary::marker,.scope-links summary:hover { color:var(--accent); }
+    .scope-links span small { display:block; margin-top:6px; font-weight:400; line-height:1.55; max-width:76ch; }
+    .scope-links a:last-child { border-bottom:0; }
     .scope-links a { display:grid; grid-template-columns:1fr 8rem 11rem 1.5rem; align-items:center; gap:18px; padding:17px 12px; border-bottom:1px solid var(--line); }
     .scope-links span { font-size:clamp(1rem,1.6vw,1.23rem); line-height:1.35; font-weight:630; }
     .scope-links small { font-size:.96rem; color:var(--muted); }
@@ -85,6 +100,7 @@ const offersLd = {
     @media(max-width:740px) {
       .scope-links a { grid-template-columns:1fr auto 16px; gap:6px; padding:14px 0; }
       .scope-links span { grid-column:1/3; }
+      .scope-links b { align-self:start; }
       .scope-links b { grid-column:3; grid-row:1; }
       .scope-links small { font-size:.88rem; }
     }
