@@ -7,6 +7,7 @@ import RecoveryDrawing from '../components/RecoveryDrawing.astro';
 import { localeUrl, t, type Locale } from '../i18n';
 import { contacts } from '../data/site';
 import { servicePages, type ServiceSlug } from '../data/service-pages';
+import { serviceQuestions } from '../data/service-questions';
 import { itemBySlug, offerFor, priceLabel, rateFor } from '../data/quotes';
 
 interface Props { slug: ServiceSlug; locale: Locale }
@@ -14,6 +15,7 @@ const { slug, locale } = Astro.props;
 const page = servicePages[slug];
 const copy = page[locale];
 const ru = locale === 'ru';
+const buyer = ru ? serviceQuestions[slug] : null;
 const item = itemBySlug.get(page.item)!;
 const extra = itemBySlug.get(page.extra)!;
 const { rate } = await rateFor(locale);
@@ -55,6 +57,10 @@ const service = {
     </section>
     <section class="section">
       <div class="wrap article">
+        {buyer && <>
+          <h2>{buyer.question}</h2>
+          <p>{buyer.answer}</p>
+        </>}
         <h2>{ru ? 'Что указать в заявке' : 'What to include in your request'}</h2>
         <p>{copy.scope}</p>
         <h2>{ru ? 'Как проверить результат' : 'How to check the work'}</h2>
@@ -63,7 +69,11 @@ const service = {
         <h2>{copy.question}</h2>
         <p>{copy.answer} {copy.extraLabel}: <a href={`${p('services/')}#price-${extra.slug}`}>{priceLabel(extra, locale, rate)}</a>.</p>
         <h2>{ru ? 'Из практики OPSMITH' : 'From our engineering team'}</h2>
-        <ul><li><a href={p(page.guide)}>{copy.guideLabel}</a></li><li><a href={p(page.example)}>{copy.caseLabel}</a></li></ul>
+        <ul>
+          <li><a href={p(page.guide)}>{copy.guideLabel}</a></li>
+          <li><a href={p(page.example)}>{copy.caseLabel}</a></li>
+          {buyer && <li><a href={p(`services/${buyer.related}/`)}>{servicePages[buyer.related].ru.title}</a></li>}
+        </ul>
         <div class="cta-row">
           <a class="btn btn-primary" href={`${contacts.botUrl}?start=calc-${item.code}`}>{ru ? 'Обсудить задачу' : 'Discuss this project'}</a>
           <a class="btn btn-ghost" href={contacts.calendlyUrl}>{ru ? 'Выбрать время звонка' : 'Book a call'}</a>
