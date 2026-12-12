@@ -52,6 +52,7 @@ export async function studioReference(site: URL, full: boolean) {
       `- ${link('services/', ru ? 'Услуги и цены' : 'Services and pricing')}: ${ru ? 'состав работ, начальные цены и сроки' : 'scope, starting prices and typical timelines'}.`,
       `- ${link('services/#calc', ru ? 'Калькулятор сметы' : 'Estimate calculator')}: ${PACKAGES.map(p => p[`name_${locale}`]).join(', ')}.`,
       `- ${link('work/', ru ? 'Как мы работаем' : 'How we work')}: ${ru ? 'доступы, оплата, гарантия и поддержка' : 'access, payment, warranty and support'}.`,
+      `- ${link('reviews/', ru ? 'Отзывы компаний' : 'Client reviews')}: ${ru ? 'как оставить отзыв о проекте' : 'how to submit project feedback'}.`,
     );
 
     section(ru ? 'Услуги DevOps: цены, сроки и результат' : 'DevOps services: estimates and deliverables');

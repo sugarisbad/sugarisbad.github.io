@@ -35,6 +35,7 @@ export const ru = {
     cases: 'Кейсы',
     services: 'Услуги и цены',
     work: 'Процесс',
+    reviews: 'Отзывы',
     blog: 'Блог',
     contact: 'Связаться',
     call: 'Созвон',

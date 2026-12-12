@@ -18,6 +18,7 @@ export const en: Dict = {
     cases: 'Case studies',
     services: 'Services & pricing',
     work: 'Process',
+    reviews: 'Reviews',
     blog: 'Blog',
     contact: 'Contact',
     call: 'Book a call',

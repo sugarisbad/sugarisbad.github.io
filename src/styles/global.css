@@ -107,6 +107,9 @@ header {
 }
 .brand .brand-mark { color: var(--accent); flex-shrink: 0; }
 nav.nav-links { display: flex; gap: 38px; align-items: center; }
+@media (min-width:921px) and (max-width:1150px) {
+  nav.nav-links { gap:clamp(12px, calc(10vw - 80px), 34px); }
+}
 .nav-link {
   color: var(--muted);
   font-size: 0.9rem;
