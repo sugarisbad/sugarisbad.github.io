@@ -76,12 +76,6 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
               ))}
             </div>
           </div>
-          <button type="button" hidden aria-pressed="false" aria-label={ru ? 'Пауза бегущей строки' : 'Pause service ticker'}>
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
-              <path d="M5 3h3v14H5zM12 3h3v14h-3z"/>
-              <path d="M5 2l13 8-13 8z"/>
-            </svg>
-          </button>
         </nav>
       </div>
     </section>
@@ -145,12 +139,73 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
   <Footer {locale} />
 </Base>
 <script>
-  const prices = document.querySelector<HTMLElement>('#service-prices')!;
-  const toggle = prices.querySelector('button')!;
-  toggle.hidden = false;
-  prices.classList.add('ready');
-  toggle.addEventListener('click', () => {
-    toggle.setAttribute('aria-pressed', String(prices.classList.toggle('paused')));
+  const strip = document.querySelector<HTMLElement>('#service-prices .window')!;
+  const track = strip.querySelector<HTMLElement>('.track')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 76000;
+  strip.classList.add('ready');
+  const loop = track.animate(
+    [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }],
+    { duration, iterations: Infinity }
+  );
+  let hovering = false;
+  let pointer: number | null = null;
+  let startX = 0, startTime = 0, cycleWidth = 0;
+  let dragged = false;
+  let resumeTimer: number | undefined;
+
+  function syncMotion() {
+    if (reduced.matches || hovering || pointer !== null || strip.querySelector(':focus-visible') || resumeTimer !== undefined) {
+      loop.pause();
+    } else {
+      loop.play();
+    }
+  }
+  reduced.addEventListener('change', syncMotion);
+  syncMotion();
+  strip.addEventListener('pointerenter', event => {
+    hovering = event.pointerType === 'mouse';
+    syncMotion();
+  });
+  strip.addEventListener('pointerleave', () => {
+    hovering = false;
+    syncMotion();
+  });
+  strip.addEventListener('focusin', syncMotion);
+  strip.addEventListener('focusout', () => queueMicrotask(syncMotion));
+  strip.addEventListener('dragstart', event => event.preventDefault());
+  strip.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
+    pointer = event.pointerId;
+    dragged = false;
+    startX = event.clientX;
+    startTime = Number(loop.currentTime);
+    cycleWidth = track.getBoundingClientRect().width / 2;
+    syncMotion();
+    // Capture on the link so a tap still navigates normally.
+    (event.target as Element).setPointerCapture(pointer);
+  });
+  strip.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointer) return;
+    const dx = event.clientX - startX;
+    if (!dragged && Math.abs(dx) < 6) return;
+    dragged = true;
+    strip.classList.add('dragging');
+    const time = startTime - dx * duration / cycleWidth;
+    loop.currentTime = ((time % duration) + duration) % duration;
+  });
+  strip.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== pointer) return;
+    pointer = null;
+    strip.classList.remove('dragging');
+    clearTimeout(resumeTimer);
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = undefined;
+      syncMotion();
+    }, 1800);
+  });
+  strip.addEventListener('click', event => {
+    if (dragged && event.detail !== 0) event.preventDefault();
   });
 </script>
 <style>
@@ -169,22 +224,16 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
   .sequence[aria-hidden] { display:none; }
   #service-prices a { display:flex; align-items:center; gap:10px; min-height:52px; font-size:clamp(.94rem,1.28vw,1.1rem); white-space:nowrap; outline-offset:-2px; }
   .sequence a::after { content:''; width:6px; height:6px; background:var(--accent); transform:rotate(45deg); margin:0 clamp(20px,3vw,44px) 0 clamp(10px,3vw - 10px,34px); }
-  #service-prices button { display:none; }
-  @keyframes service-scroll { to { transform:translateX(-50%); } }
-  @media(prefers-reduced-motion:no-preference) {
-    #service-prices button:not([hidden]) { display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--line); border-radius:50%; color:var(--accent); background:var(--panel); cursor:pointer; }
-    #service-prices button:hover { background:var(--accent-dim); }
-    button[aria-pressed=false] path:last-child,button[aria-pressed=true] path:first-child { display:none; }
-    .ready .window:not(:has(:focus-visible)) {
-      overflow:clip; mask-image:linear-gradient(90deg,transparent,black 4%,black 96%,transparent);
-    }
-    .ready .window:not(:has(:focus-visible)) .track { margin-left:5%; animation:service-scroll 76s linear infinite var(--motion, running); }
-    .ready .window:not(:has(:focus-visible)) .sequence[aria-hidden] { display:flex; }
-    .paused { --motion:paused; }
-    @media(hover:hover) {
-      .window:hover { --motion:paused; }
-    }
+  .window.ready {
+    overflow:clip; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
+    mask-image:linear-gradient(90deg,transparent,black 4%,black 96%,transparent);
   }
+  .ready .sequence[aria-hidden] { display:flex; }
+  .ready .track { margin-left:4%; }
+  .dragging a { cursor:grabbing; }
+  .window:has(:focus-visible) { overflow-x:auto; mask-image:none; }
+  .window:has(:focus-visible) .track { transform:none !important; margin-left:0; }
+  .window:has(:focus-visible) .sequence[aria-hidden] { display:none; }
   #service-prices a:hover span, .projects a:hover { text-decoration:underline; text-underline-offset:4px; }
   strong { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--accent); }
   .section-title { display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:28px; }
