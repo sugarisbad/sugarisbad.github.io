@@ -57,7 +57,7 @@ const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric',
         </figure>
       ))}
       <section aria-labelledby="examples" data-nosnippet>
-        <h2 id="examples">{ru ? 'Отзывы' : 'Sample reviews'}</h2>
+        <h2 id="examples">{ru ? 'Отзывы' : 'Reviews'}</h2>
         {examples.map(example => (
           <figure>
             <figcaption>{example[locale].company}<span>{example[locale].sector}</span></figcaption>
