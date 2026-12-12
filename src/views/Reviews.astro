@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { contacts } from '../data/site';
+import { examples } from '../data/review-examples';
 import { casePaths } from '../data/case-paths';
 import { localeUrl, t, type Locale } from '../i18n';
 
@@ -16,7 +17,6 @@ const description = ru
 type Review = { company: string; text: string; date: string; lang: string };
 const files = import.meta.glob<Review>('../data/reviews/review-*.json', { eager: true, import: 'default' });
 const published = Object.values(files).sort((a,b) => b.date.localeCompare(a.date));
-const examples = import.meta.env.DEV ? (await import('../data/review-examples')).examples : [];
 const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Base title={`${title} | OPSMITH`} description={description} locale={locale} path="reviews/">
@@ -48,12 +48,7 @@ const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric',
       </div>
     </section>
     <div class="wrap feedback">
-      {!published.length && !examples.length && <>
-        <h2>{ru ? 'Пока нет опубликованных отзывов' : 'No reviews published yet'}</h2>
-        <p>{ru ? 'В кейсах можно посмотреть, с какими задачами к нам обращались и как мы их решали.' : 'Explore the projects our clients brought us and how we approached them.'}</p>
-        <ul>{t(locale).casesPage.items.map(item => <li><a href={localeUrl(locale, casePaths[item.num])}>{item.title}</a></li>)}</ul>
-      </>}
-      {[...published, ...examples].map(review => (
+      {published.map(review => (
         <figure lang={review.lang}>
           <figcaption>{review.company}
             {review.date && <time datetime={review.date}>{format.format(new Date(review.date))}</time>}
@@ -61,6 +56,18 @@ const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric',
           <blockquote>{review.text}</blockquote>
         </figure>
       ))}
+      <section aria-labelledby="examples" data-nosnippet>
+        <h2 id="examples">{ru ? 'Примеры отзывов' : 'Sample reviews'}<sup><a href="#review-note" aria-label={ru ? 'Перейти к сноске' : 'Read footnote'}>*</a></sup></h2>
+        {examples.map(example => (
+          <figure>
+            <figcaption>{example[locale].company}<span>{example[locale].sector}</span></figcaption>
+            <blockquote>{example[locale].text}</blockquote>
+          </figure>
+        ))}
+      </section>
+      <h2>{ru ? 'Проекты OPSMITH' : 'OPSMITH projects'}</h2>
+      <ul>{t(locale).casesPage.items.map(item => <li><a href={localeUrl(locale, casePaths[item.num])}>{item.title}</a></li>)}</ul>
+      <p class="note" id="review-note" tabindex="-1">{ru ? '* В разделе «Примеры отзывов» компании и ситуации вымышлены.' : '* The companies and stories in “Sample reviews” are fictional.'}</p>
     </div>
   </main>
   <Footer locale={locale} />
@@ -72,12 +79,13 @@ const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric',
   .note { max-width:54ch; font-size:14px; color:var(--muted); margin:16px 0 0 }
   .feedback { padding-block:clamp(36px,6vw,88px); max-width:1080px }
   h2 { font-size:clamp(24px,3vw,36px); font-weight:700; margin:0 }
+  sup a { color:var(--accent); padding:0 6px }
   ul { padding:0; list-style:none }
   li a { display:block; padding:15px 0; color:var(--accent); border-bottom:1px solid var(--line); font-weight:700 }
   li a:hover { text-decoration:underline }
   figure { margin:0; padding:36px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 2.5fr; gap:32px; overflow-wrap:anywhere }
   figcaption { font-weight:750 }
-  time { display:block; margin-top:5px; font-size:14px; color:var(--muted) }
+  time, figcaption span { display:block; margin-top:5px; font-size:14px; font-weight:500; color:var(--muted) }
   blockquote { margin:0; white-space:pre-line; font-size:clamp(18px,2vw,23px); border-left:3px solid var(--accent); padding-left:22px }
   @media(max-width:740px) {
     .intro, figure { grid-template-columns:1fr; gap:16px }

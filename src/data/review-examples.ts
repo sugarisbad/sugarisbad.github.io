@@ -1,5 +1,5 @@
-// Fictional layout samples. Never include these in a production build.
-export const examples = [
+// Fictional examples for the writing guide, separate from submissions.
+const originals = [
   ['Интернет-магазин', 'При переезде магазина я больше всего переживала за оплату. Инженер предложил до переключения сайта пройти весь путь покупателя, вплоть до возврата денег. На возврате как раз нашли ошибку и успели её исправить. Очень рада, что проверили это сами, а не узнали от покупателей.'],
   ['Студия разработки', 'Раньше даже ради мелкой правки ребята ждали, пока я доберусь до компьютера. Теперь выпускают обновления сами из GitLab. В отпуске я впервые за долгое время так и не открыл рабочий ноутбук.'],
   ['Бухгалтерский сервис', 'Спасибо за терпение на сдаче. Я попросила показать, как вернуть один случайно удалённый документ, не затронув сегодняшние правки в остальных. Инженер предложил мне самой пройти по инструкции и подсказывал, когда я сомневалась. Получилось с первого раза.'],
@@ -11,4 +11,23 @@ export const examples = [
   ['Оптовая торговля', 'Раньше после отправки счёта менеджеры часто перезванивали клиенту и просили проверить спам. В OPSMITH разобрались с настройками домена и помогли проверить доставку именно на тех адресах, с которыми были проблемы. Теперь счета доходят с первого раза.'],
   ['Дизайн-студия', 'Мы часто показываем заказчикам несколько версий сайта. Раньше каждый раз просили разработчика собрать отдельный стенд. Теперь я сама поднимаю копию по инструкции от OPSMITH. Особенно удобно, что у каждой версии своя ссылка и клиент может спокойно сравнить варианты.'],
   ['Логистическая компания', 'Уже выбрали сервер подороже, потому что к началу смены база начинала тормозить. Инженер попросил сначала посмотреть графики за неделю. Выяснилось, что по утрам одновременно шли резервное копирование и выгрузка отчётов. Поменяли расписание, и диспетчеры снова открывают смену без задержек. На сервере в итоге сэкономили.'],
-].map(([company, text]) => ({ company, text, lang: 'ru', date: '' }));
+] as const;
+
+const translations = [
+  ['МаркетЛайн', 'MarketLine', 'Online store', 'Payments were my biggest worry when we moved the store. Before switching over, the engineer suggested we try everything a customer might do, including asking for a refund. That’s exactly where we found a bug. I’m glad we caught it before a customer had to tell us about it.'],
+  ['КодФлоу', 'CodeFlow', 'Development studio', 'Even the smallest fix used to wait until I could get to my computer. Now the team ships updates straight from GitLab. For the first time in years, I went on vacation and never opened my work laptop.'],
+  ['Баланс Плюс', 'Balance Plus', 'Accounting software', 'Thanks for being so patient during handover. I wanted to recover one document I’d deleted by mistake without losing today’s edits to the others. The engineer let me follow the instructions myself and helped when I wasn’t sure. I got it back on the first try.'],
+  ['Тёплый хлеб', 'Warm Loaf', 'Bakery chain', 'The alert tells us exactly which register went offline and at which bakery. Our technician calls that branch directly. The cashiers really appreciate it when there’s a line out the door in the morning.'],
+  ['Академия роста', 'Growth Academy', 'Online school', 'Our webinar ran late on the evening we were due to move servers. The engineer waited until we’d finished the broadcast and saved the recording. The next morning I signed in as a student and played the lesson as usual. Thanks for working around our schedule!'],
+  ['AppForge', 'AppForge', 'Mobile development', 'I liked how we set up alerts together. We started by looking at what had been waking us up at night. Some warnings could easily wait until morning, so they now go into a daily digest. If users can’t sign in, the on-call engineer still gets a page right away.'],
+  ['Вектор Проект', 'Vector Project', 'Engineering firm', 'Our previous contractor left behind a long list of accounts with cryptic names. OPSMITH helped us work out which ones our software needed and which we could close. We still use the spreadsheet they put together every time someone joins the team.'],
+  ['БроньЛайн', 'BookingLine', 'Booking service', 'We practiced rolling back a release twice during handover. At the time I thought once was enough. A week later an update broke the booking calendar, and I restored the previous version myself from the build dashboard. I’m glad the engineer insisted on that second run.'],
+  ['СеверОпт', 'North Wholesale', 'Wholesale distribution', 'Our sales team used to call customers after sending an invoice to ask them to check their spam folders. OPSMITH sorted out our domain settings and helped test delivery to the very addresses we’d had trouble with. Now the invoices get through on the first try.'],
+  ['Форма Digital', 'Forma Digital', 'Design studio', 'We often show clients several versions of a site. We used to ask a developer to set up a preview for each one. Now I can do it myself with the instructions from OPSMITH. Each version has its own link, so clients can compare them at their own pace.'],
+  ['ТрансМаршрут', 'TransRoute', 'Logistics', 'The database slowed down at the start of every shift. We’d already picked out a more expensive server when the engineer asked to see a week of charts. The morning backup and report export ran at the same time. We staggered them, and now dispatchers start work on time. We saved the cost of the upgrade.'],
+] as const;
+
+export const examples = originals.map(([sector, text], index) => {
+  const [company, name, industry, translation] = translations[index];
+  return { ru: { company, sector, text }, en: { company: name, sector: industry, text: translation } };
+});
