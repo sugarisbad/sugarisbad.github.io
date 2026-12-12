@@ -57,7 +57,7 @@ const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric',
         </figure>
       ))}
       <section aria-labelledby="examples" data-nosnippet>
-        <h2 id="examples">{ru ? 'Примеры отзывов' : 'Sample reviews'}<sup><a href="#review-note" aria-label={ru ? 'Перейти к сноске' : 'Read footnote'}>*</a></sup></h2>
+        <h2 id="examples">{ru ? 'Примеры отзывов' : 'Sample reviews'}</h2>
         {examples.map(example => (
           <figure>
             <figcaption>{example[locale].company}<span>{example[locale].sector}</span></figcaption>
@@ -67,7 +67,6 @@ const format = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric',
       </section>
       <h2>{ru ? 'Проекты OPSMITH' : 'OPSMITH projects'}</h2>
       <ul>{t(locale).casesPage.items.map(item => <li><a href={localeUrl(locale, casePaths[item.num])}>{item.title}</a></li>)}</ul>
-      <p class="note" id="review-note" tabindex="-1">{ru ? '* В разделе «Примеры отзывов» компании и ситуации вымышлены.' : '* The companies and stories in “Sample reviews” are fictional.'}</p>
     </div>
   </main>
   <Footer locale={locale} />
