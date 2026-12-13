@@ -6,6 +6,7 @@ import Contact from '../components/Contact.astro';
 import Analytics from '../components/Analytics.astro';
 import RestoreMap from '../components/RestoreMap.astro';
 import { contacts } from '../data/site';
+import { appUrl } from '../data/opendevops';
 import { itemBySlug, priceLabel, rateFor } from '../data/quotes';
 import { servicePages } from '../data/service-pages';
 import { t, localeUrl, type Locale } from '../i18n';
@@ -56,6 +57,14 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
     <section class="hero-home">
       <div class="wrap intro">
         <div class="pitch">
+          <a class="app-launch" href={appUrl(locale)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5l7 7-7 7m9 0h7"/>
+            </svg>
+            <span>OpenDevOps</span>
+            <span>{ru ? 'Конструктор Kubernetes' : 'Kubernetes builder'}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
           <h1>{ru ? 'DevOps для команд разработки' : 'DevOps for software teams'}</h1>
           <p class="lead">{ru ? 'Подготовим сервер к запуску, настроим выпуск обновлений из Git и возьмём на себя поддержку после релиза.' : 'We set up your servers, automate releases from Git and keep your application running after launch.'}</p>
           <div class="cta-row">
@@ -212,6 +221,15 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
   .hero-home { padding:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .intro { display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(32px,5vw,76px); align-items:center; padding-top:clamp(36px,4vw,60px); }
   .intro > * { min-width:0; }
+  .app-launch { display:inline-flex; align-items:center; gap:9px; max-width:100%; min-height:44px; margin-bottom:16px; font-size:.94rem; font-weight:650; color:var(--accent); }
+  .app-launch svg { width:27px; height:24px; flex:none; padding:3px; border-radius:5px; background:#12353e; color:#8df1d2; }
+  .app-launch span:first-of-type { font:600 .94em var(--font-mono); }
+  .app-launch span:nth-of-type(2) { border-left:1px solid var(--line2); padding-left:10px; }
+  .app-launch:hover span:nth-of-type(2) { text-decoration:underline; text-underline-offset:4px; }
+  @media(prefers-reduced-motion:no-preference) {
+    .app-launch span:last-child { transition:transform .18s; }
+    .app-launch:hover span:last-child { transform:translate(2px,-2px); }
+  }
   .pitch h1 { font-size:clamp(3.2rem,4.85vw,4.5rem); letter-spacing:-.05em; line-height:1.04; font-weight:740; margin:0 0 24px; }
   .pitch .lead { max-width:42ch; font-size:clamp(1.1rem,1.5vw,1.29rem); line-height:1.53; }
   .cta-row,.section-title { align-items:center; gap:12px 26px; }
@@ -261,6 +279,8 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
     .actions { grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; }
   }
   @media(max-width:600px) {
+    .app-launch { gap:6px; font-size:clamp(.77rem,3.55vw,.94rem); margin-bottom:10px; }
+    .app-launch span:nth-of-type(2) { padding-left:7px; }
     .intro { padding-top:30px; gap:18px; }
     .pitch .lead { font-size:1.04rem; }
     .pitch .cta-row { gap:8px 16px; font-size:.94rem; }

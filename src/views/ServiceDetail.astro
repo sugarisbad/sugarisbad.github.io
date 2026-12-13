@@ -8,6 +8,7 @@ import { localeUrl, t, type Locale } from '../i18n';
 import { contacts } from '../data/site';
 import { servicePages, type ServiceSlug } from '../data/service-pages';
 import { serviceQuestions } from '../data/service-questions';
+import { relatedTool } from '../data/opendevops';
 import { itemBySlug, offerFor, priceLabel, rateFor } from '../data/quotes';
 
 interface Props { slug: ServiceSlug; locale: Locale }
@@ -16,6 +17,7 @@ const page = servicePages[slug];
 const copy = page[locale];
 const ru = locale === 'ru';
 const buyer = ru ? serviceQuestions[slug] : null;
+const tool = relatedTool(locale, slug);
 const item = itemBySlug.get(page.item)!;
 const extra = itemBySlug.get(page.extra)!;
 const { rate } = await rateFor(locale);
@@ -65,6 +67,7 @@ const service = {
         <p>{copy.scope}</p>
         <h2>{ru ? 'Как проверить результат' : 'How to check the work'}</h2>
         <p>{copy.result}</p>
+        {tool && <p><a href={tool.href}>{tool.label} · OpenDevOps ↗</a></p>}
         {slug === 'kubernetes' && <div class="cluster-example"><RecoveryDrawing locale={locale} /></div>}
         <h2>{copy.question}</h2>
         <p>{copy.answer} {copy.extraLabel}: <a href={`${p('services/')}#price-${extra.slug}`}>{priceLabel(extra, locale, rate)}</a>.</p>

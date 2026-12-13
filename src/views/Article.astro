@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { servicePages } from '../data/service-pages';
 import { contacts } from '../data/site';
+import { relatedTool } from '../data/opendevops';
 import { t, localeUrl, type Locale } from '../i18n';
 
 interface Props {
@@ -26,6 +27,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
 const slugOf = (id: string) => id.split('/')[1];
 const slug = slugOf(entry.id);
+const tool = relatedTool(locale, slug);
 const related = Object.entries(servicePages).filter(([, page]) => page.guide === `blog/${slug}/`);
 const botLink = `${contacts.botUrl}?start=src-blog${locale === 'en' ? '-en' : ''}`;
 const rssHref = locale === 'ru' ? '/rss.xml' : '/en/rss.xml';
@@ -82,6 +84,7 @@ const postingLd = {
           <ul>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
         </details>}
         <Content />
+        {tool && <p><a href={tool.href}>{tool.label} · OpenDevOps ↗</a></p>}
         <div class="article-cta">
           <h3 set:html={entry.data.ctaTitle ?? dict.blogPage.ctaCardTitle} />
           <p>{entry.data.ctaText ?? dict.blogPage.ctaCardText}</p>

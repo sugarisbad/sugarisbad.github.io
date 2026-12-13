@@ -5,6 +5,7 @@ import { PACKAGES, PRICING } from './pricing';
 import { itemBySlug, priceLabel, rateFor } from './quotes';
 import { servicePages } from './service-pages';
 import { brand, contacts } from './site';
+import { appUrl } from './opendevops';
 
 // Keep both text endpoints in sync with the public pages at build time.
 export async function studioReference(site: URL, full: boolean) {
@@ -50,6 +51,7 @@ export async function studioReference(site: URL, full: boolean) {
       '',
       `- ${link('', ru ? 'Студия OPSMITH' : 'About OPSMITH')}: ${ru ? 'направления работы и примеры проектов' : 'services and project examples'}.`,
       `- ${link('services/', ru ? 'Услуги и цены' : 'Services and pricing')}: ${ru ? 'состав работ, начальные цены и сроки' : 'scope, starting prices and typical timelines'}.`,
+      `- [OpenDevOps](${appUrl(locale)}): ${ru ? 'бесплатный конструктор Kubernetes и проверка файлов в браузере' : 'free Kubernetes builder and local file checks'}.`,
       `- ${link('services/#calc', ru ? 'Калькулятор сметы' : 'Estimate calculator')}: ${PACKAGES.map(p => p[`name_${locale}`]).join(', ')}.`,
       `- ${link('work/', ru ? 'Как мы работаем' : 'How we work')}: ${ru ? 'доступы, оплата, гарантия и поддержка' : 'access, payment, warranty and support'}.`,
       `- ${link('reviews/', ru ? 'Отзывы компаний' : 'Client reviews')}: ${ru ? 'как оставить отзыв о проекте' : 'how to submit project feedback'}.`,
