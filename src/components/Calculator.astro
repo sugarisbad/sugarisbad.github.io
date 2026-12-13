@@ -170,6 +170,9 @@ const starters = [
       </a>
       <PrivacyLink locale={locale} />
       <p class="calc-note">{calc.note}</p>
+      <a class="link-more" href={locale === 'en' ? 'https://app.opsmith.ru/#en' : 'https://app.opsmith.ru/'} target="_blank" rel="noopener noreferrer">
+        {locale === 'ru' ? 'Хотите сделать сами? Бесплатный конструктор Kubernetes ↗' : 'Prefer to do it yourself? Free Kubernetes project builder ↗'}
+      </a>
       <a class="link-more" href={localeUrl(locale, 'offer/')}>{locale === 'ru' ? 'Цены и условия оферты' : 'Prices and quotation terms'}</a>
     </aside>
   </div>
