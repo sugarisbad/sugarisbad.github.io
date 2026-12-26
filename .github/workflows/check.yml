@@ -70,6 +70,8 @@ jobs:
 
           # The existing order bot URL is explicitly kept by the site owner.
           bot_url = re.compile(r"https://t\.me/sugarisbad_bot(?=[?\"'\s<)]|$)")
+          # The owner requested public links to the OpenDevOps project, not a personal profile.
+          project_url = re.compile(r"https://github\.com/sugarisbad/OpenDevOps(?:/releases/tag/v2\.8\.1|/tree/develop/agent)?(?=[\x22\x27\s<)]|$)")
           personal_names = re.compile(r"sugarisbad|danila|данила", re.IGNORECASE)
           text_types = {".html", ".xml", ".txt", ".js", ".css", ".json", ".map", ".svg", ".webmanifest"}
           failures = []
@@ -79,7 +81,7 @@ jobs:
                   continue
               checked += 1
               text = path.read_text(encoding="utf-8")
-              if personal_names.search(bot_url.sub("", text)):
+              if personal_names.search(project_url.sub("", bot_url.sub("", text))):
                   failures.append(path)
                   print(f"::error file={path}::Personal name or handle remains in the generated site")
           print(f"Checked {checked} generated text files; failures: {len(failures)}")
