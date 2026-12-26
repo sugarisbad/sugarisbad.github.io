@@ -89,6 +89,12 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
       </div>
     </section>
     <Analytics {locale} />
+    <section class="section od-project">
+      <div class="wrap od-project-inner">
+        <div><p class="od-project-label">OPSMITH / OPEN SOURCE</p><h2 class="h2">OpenDevOps</h2><p>{ru ? 'Наш открытый инструмент на Go помогает разбирать отчёты CI/CD, Kubernetes и Terraform. Офлайн-терминал работает непосредственно в браузере.' : 'Our open-source Go tool helps inspect CI/CD, Kubernetes and Terraform reports. The offline terminal runs directly in your browser.'}</p></div>
+        <div class="cta-row"><a class="btn btn-primary" href={p('opendevops/')}>{ru ? 'О проекте' : 'About the project'}</a><a class="more" href={p('blog/opendevops-local-diagnostics/')}>{ru ? 'Статья с примерами' : 'Article and examples'}</a></div>
+      </div>
+    </section>
     <section class="section projects">
       <div class="wrap">
         <div class="section-title">
@@ -218,6 +224,12 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
   });
 </script>
 <style>
+  .od-project{background:var(--panel);border-bottom:1px solid var(--line)}
+  .od-project-inner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px}
+  .od-project-label{font:600 .82rem var(--font-mono);color:var(--accent);letter-spacing:.07em;margin:0 0 8px}
+  .od-project-inner p:not(.od-project-label){color:var(--muted);max-width:65ch}
+  @media(max-width:850px){.od-project-inner{grid-template-columns:1fr}}
+
   .hero-home { padding:0; background:var(--panel); border-bottom:1px solid var(--line); }
   .intro { display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(32px,5vw,76px); align-items:center; padding-top:clamp(36px,4vw,60px); }
   .intro > * { min-width:0; }

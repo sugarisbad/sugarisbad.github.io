@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { appUrl } from '../data/opendevops';
+import { localeUrl, type Locale } from '../i18n';
+const { locale = 'ru' } = Astro.props as { locale?: Locale };
+const ru = locale === 'ru';
+const p = (route: string) => localeUrl(locale, route);
+const description = ru
+  ? 'OpenDevOps от OPSMITH: открытый инструмент на Go для диагностики CI/CD, Kubernetes и Terraform. Попробуйте офлайн-терминал прямо в браузере.'
+  : 'OpenDevOps by OPSMITH is an open-source Go tool for CI/CD, Kubernetes and Terraform diagnostics. Try the offline terminal in your browser.';
+const cards = [
+  { title: 'CI/CD', text: ru ? 'Разберите сохранённый отчёт GitHub Actions и найдите задачу и шаг, на которых остановилась сборка.' : 'Read a saved GitHub Actions report to find the failed job and step.', tool:'ci' },
+  { title: 'Kubernetes + Helm', text: ru ? 'Сопоставьте экспортированные сведения pod, событий и релизов. Для диагностики нужны данные одного окружения.' : 'Compare exported pods, events and release data from the same environment.', tool:'cluster' },
+  { title: 'Terraform + OpenTofu', text: ru ? 'Посмотрите, какие ресурсы планируется создать, изменить, заменить или удалить.' : 'Inspect planned resource creation, updates, replacement and deletion.', tool:'plan' },
+] as const;
+---
+<Base title={ru ? 'OpenDevOps — открытый DevOps-инструмент | OPSMITH' : 'OpenDevOps — open-source DevOps tool | OPSMITH'} description={description} locale={locale} path="opendevops/" bg="page">
+  <Header {locale} path="opendevops/" />
+  <main id="main-content" tabindex="-1">
+    <section class="hero-page">
+      <div class="wrap od-hero">
+        <div>
+          <p class="od-label">OPSMITH / OPEN SOURCE</p>
+          <h1 class="h1">OpenDevOps</h1>
+          <p class="lead">{description}</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href={appUrl(locale, 'cli')}>{ru ? 'Открыть терминал' : 'Open the terminal'}</a>
+            <a class="btn btn-ghost" href="https://github.com/sugarisbad/OpenDevOps">GitHub →</a>
+          </div>
+        </div>
+        <div class="od-demo">
+          <div class="od-demo-title"><span>opendevops@browser</span><span>WASM · offline</span></div>
+          <pre><code>help
+demo ci
+demo terraform</code></pre>
+          <p>{ru ? 'Учебные команды. Они не изменяют инфраструктуру.' : 'Sample commands. They do not change infrastructure.'}</p>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <h2 class="h2">{ru ? 'Что можно проверить' : 'What you can check'}</h2>
+        <div class="od-grid">
+          {cards.map(({title,text,tool}) => <article><h3>{title}</h3><p>{text}</p><a href={appUrl(locale,tool)}>{ru ? 'Открыть инструмент' : 'Open tool'} →</a></article>)}
+        </div>
+      </div>
+    </section>
+    <section class="section od-info">
+      <div class="wrap article">
+        <h2>{ru ? 'Где работают проверки' : 'Where checks run'}</h2>
+        <p>{ru ? 'Веб-инструмент обрабатывает подготовленные файлы в текущей вкладке через WebAssembly. Он не подключается к вашим облачным аккаунтам или кластерам, не открывает удалённую оболочку и не выполняет деплой. Не прикладывайте токены, пароли и конфигурации с секретами.' : 'The web tool processes prepared files in the current tab using WebAssembly. It does not connect to your cloud accounts or clusters, open a remote shell or deploy applications. Do not attach tokens, passwords or configuration files containing secrets.'}</p>
+        <p>{ru ? 'Для работы с реальными системами предусмотрен отдельно устанавливаемый CLI. Перед запуском проверяйте целевое окружение, разрешения и команды.' : 'For live systems, use the separately installed command-line tool. Review the target environment, permissions and commands before running them.'}</p>
+        <h2>{ru ? 'Релиз и разработка' : 'Release and development'}</h2>
+        <p>{ru ? 'На 26 декабря 2026 года последний опубликованный нативный релиз ' : 'As of December 26, 2026, the latest published native release is '}<a href="https://github.com/sugarisbad/OpenDevOps/releases/tag/v2.8.1">v2.8.1</a>. {ru ? 'Работа над следующей версией продолжается в ' : 'Work on the next version continues in '}<a href="https://github.com/sugarisbad/OpenDevOps/tree/develop/agent">develop/agent</a>. {ru ? 'Новые функции ветки разработки не следует считать доступными в релизе или веб-сборке до их публикации и проверки.' : 'Development-branch features should not be treated as available in the release or web build until published and verified.'}</p>
+        <a class="link-more" href={p('blog/opendevops-local-diagnostics/')}>{ru ? 'Как пользоваться OpenDevOps: статья с примерами команд' : 'How to use OpenDevOps: article and sample commands'} →</a>
+      </div>
+    </section>
+  </main>
+  <Footer {locale} />
+</Base>
+<style>
+.od-hero {display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:clamp(28px,5vw,60px)}
+.od-hero>*{min-width:0}
+.od-label{font:600 .85rem var(--font-mono);color:var(--accent);letter-spacing:.08em;margin-bottom:12px}
+.od-hero .cta-row{margin-top:24px;flex-wrap:wrap}
+.od-demo{background:#10242e;color:#eef6f4;border-radius:12px;padding:24px;border:1px solid #33525c;min-width:0}
+.od-demo-title{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:.85rem var(--font-mono);color:#9edbce}
+.od-demo pre{background:#07171d;border-radius:8px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font:1rem/2 var(--font-mono);color:#8df1d2}
+.od-demo p{color:#c3d6d5;font-size:.92rem;margin:10px 0 0}
+.od-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.od-grid article{border:1px solid var(--line);background:var(--panel);padding:24px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.od-grid article h3,.od-grid article p{margin:0}
+.od-grid article p{color:var(--muted);flex:1}
+.od-grid article a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.od-info{background:var(--panel)}
+@media(max-width:850px){.od-hero,.od-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.od-demo,.od-grid article{padding:18px}}
+</style>

@@ -68,6 +68,7 @@ const service = {
         <h2>{ru ? 'Как проверить результат' : 'How to check the work'}</h2>
         <p>{copy.result}</p>
         {tool && <p><a href={tool.href}>{tool.label} · OpenDevOps ↗</a></p>}
+        {tool && <p><a href={p("opendevops/")}>{ru ? "О проекте OpenDevOps" : "About OpenDevOps"}</a></p>}
         {slug === 'kubernetes' && <div class="cluster-example"><RecoveryDrawing locale={locale} /></div>}
         <h2>{copy.question}</h2>
         <p>{copy.answer} {copy.extraLabel}: <a href={`${p('services/')}#price-${extra.slug}`}>{priceLabel(extra, locale, rate)}</a>.</p>
