@@ -29,7 +29,7 @@ const p = (s: string) => localeUrl(locale, s, base);
       <a class={`nav-link${active === 'work' ? ' active' : ''}`} data-astro-prefetch href={p('work/')}>{dict.nav.work}</a>
       <a class={`nav-link${active === 'reviews' ? ' active' : ''}`} href={p('reviews/')}>{dict.nav.reviews}</a>
       <a class={`nav-link${active === 'blog' ? ' active' : ''}`} data-astro-prefetch href={p('blog/')}>{dict.nav.blog}</a>
-      <a class="nav-link app-nav" href={p('opendevops/')}>OpenDevOps</a>
+      <a class="nav-link app-nav" href={p('opendevops/')}><img src="/opendevops/mark.svg" width="20" height="20" alt=""> OpenDevOps</a>
       <div class="lang-switch" aria-label={dict.nav.langLabel}>
         <a href={localeUrl('ru', path, base)} data-lang="ru" class={locale === 'ru' ? 'active' : ''} aria-current={locale === 'ru' ? 'true' : undefined}>RU</a>
         <a href={localeUrl('en', path, base)} data-lang="en" class={locale === 'en' ? 'active' : ''} aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
@@ -47,7 +47,7 @@ const p = (s: string) => localeUrl(locale, s, base);
     <a class={`mobile-link${active === 'work' ? ' active' : ''}`} data-astro-prefetch href={p('work/')}>{dict.nav.work}</a>
     <a class={`mobile-link${active === 'reviews' ? ' active' : ''}`} href={p('reviews/')}>{dict.nav.reviews}</a>
     <a class={`mobile-link${active === 'blog' ? ' active' : ''}`} data-astro-prefetch href={p('blog/')}>{dict.nav.blog}</a>
-    <a class="mobile-link app-nav" href={p('opendevops/')}>OpenDevOps</a>
+    <a class="mobile-link app-nav" href={p('opendevops/')}><img src="/opendevops/mark.svg" width="20" height="20" alt=""> OpenDevOps</a>
     <!-- Дубль переключателя языка: на узких экранах верхний скрыт ради места -->
     <div class="mobile-langs lang-switch" aria-label={dict.nav.langLabel}>
       <a href={localeUrl('ru', path, base)} data-lang="ru" class={locale === 'ru' ? 'active' : ''} aria-current={locale === 'ru' ? 'true' : undefined}>RU</a>
@@ -57,6 +57,7 @@ const p = (s: string) => localeUrl(locale, s, base);
 </header>
 <style>
   .app-nav { color:var(--accent); white-space:nowrap; }
+  .app-nav img { vertical-align:middle; border-radius:4px; margin-right:4px; }
   .app-nav:hover { text-decoration:underline; text-underline-offset:4px; }
   @media(min-width:921px) and (max-width:1180px) {
     nav.nav-links { gap:clamp(10px,calc(10vw - 83px),32px); }

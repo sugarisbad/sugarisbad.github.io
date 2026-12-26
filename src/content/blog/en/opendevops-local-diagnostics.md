@@ -9,6 +9,8 @@ ctaTitle: 'Need help with your infrastructure?'
 ctaText: 'Tell us about the problem and we can propose a sequence of checks.'
 ---
 
+**Release update:** [v2.9.0](https://github.com/sugarisbad/OpenDevOps/releases/tag/v2.9.0) is now published. Local diagnostics and the bilingual WASM CLI are available in the release. Hosted-cloud integrations and external runner operations remain previews; live-account tests were deferred. The original publication context follows.
+
 ## Why we built OpenDevOps
 
 After a failed release, an engineer might open the CI history, then Kubernetes events, pod status and Helm release history. Finding the cause can take time because those details live in different places. Comparing them helps connect the failure to a symptom and choose the next check.

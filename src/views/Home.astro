@@ -58,9 +58,7 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
       <div class="wrap intro">
         <div class="pitch">
           <a class="app-launch" href={appUrl(locale, 'cli')}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 5l7 7-7 7m9 0h7"/>
-            </svg>
+            <img src="/opendevops/mark.svg" width="27" height="27" alt="">
             <span>OpenDevOps</span>
             <span>{ru ? 'CLI в браузере' : 'Browser CLI'}</span>
             <span aria-hidden="true">↗</span>
@@ -91,7 +89,7 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
     <Analytics {locale} />
     <section class="section od-project">
       <div class="wrap od-project-inner">
-        <div><p class="od-project-label">OPSMITH / OPEN SOURCE</p><h2 class="h2">OpenDevOps</h2><p>{ru ? 'Наш открытый инструмент на Go помогает разбирать отчёты CI/CD, Kubernetes и Terraform. Офлайн-терминал работает непосредственно в браузере.' : 'Our open-source Go tool helps inspect CI/CD, Kubernetes and Terraform reports. The offline terminal runs directly in your browser.'}</p></div>
+        <div><p class="od-project-label">OPSMITH / OPEN SOURCE</p><h2 class="h2 od-project-title"><img src="/opendevops/mark.svg" width="48" height="48" alt=""> OpenDevOps</h2><p>{ru ? 'Наш открытый инструмент на Go помогает разбирать отчёты CI/CD, Kubernetes и Terraform. Офлайн-терминал работает непосредственно в браузере.' : 'Our open-source Go tool helps inspect CI/CD, Kubernetes and Terraform reports. The offline terminal runs directly in your browser.'}</p></div>
         <div class="cta-row"><a class="btn btn-primary" href={p('opendevops/')}>{ru ? 'О проекте' : 'About the project'}</a><a class="more" href={p('blog/opendevops-local-diagnostics/')}>{ru ? 'Статья с примерами' : 'Article and examples'}</a></div>
       </div>
     </section>
@@ -231,10 +229,11 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
   @media(max-width:850px){.od-project-inner{grid-template-columns:1fr}}
 
   .hero-home { padding:0; background:var(--panel); border-bottom:1px solid var(--line); }
+  .od-project-title {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .intro { display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(32px,5vw,76px); align-items:center; padding-top:clamp(36px,4vw,60px); }
   .intro > * { min-width:0; }
   .app-launch { display:inline-flex; align-items:center; gap:9px; max-width:100%; min-height:44px; margin-bottom:16px; font-size:.94rem; font-weight:650; color:var(--accent); }
-  .app-launch svg { width:27px; height:24px; flex:none; padding:3px; border-radius:5px; background:#12353e; color:#8df1d2; }
+  .app-launch img { width:27px; height:27px; flex:none; border-radius:5px; }
   .app-launch span:first-of-type { font:600 .94em var(--font-mono); }
   .app-launch span:nth-of-type(2) { border-left:1px solid var(--line2); padding-left:10px; }
   .app-launch:hover span:nth-of-type(2) { text-decoration:underline; text-underline-offset:4px; }
