@@ -1,6 +1,7 @@
 import { localeUrl, type Locale } from '../i18n';
 
 const tools = {
+  cli: { path: 'cli/', ru: 'CLI в браузере', en: 'Browser CLI' },
   builder: { path: '', ru: 'Конструктор Kubernetes и K3s', en: 'Kubernetes and K3s builder' },
   ci: { path: 'github-actions/', ru: 'Проверить сборку GitHub Actions', en: 'Check a GitHub Actions run' },
   cluster: { path: 'kubernetes-helm/', ru: 'Проверить деплой Kubernetes и Helm', en: 'Check a Kubernetes and Helm deployment' },

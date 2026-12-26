@@ -57,12 +57,12 @@ const faq = dict.workPage.faq.slice(3).map(({q,a}) => ({
     <section class="hero-home">
       <div class="wrap intro">
         <div class="pitch">
-          <a class="app-launch" href={appUrl(locale)}>
+          <a class="app-launch" href={appUrl(locale, 'cli')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 5l7 7-7 7m9 0h7"/>
             </svg>
             <span>OpenDevOps</span>
-            <span>{ru ? 'Конструктор Kubernetes' : 'Kubernetes builder'}</span>
+            <span>{ru ? 'CLI в браузере' : 'Browser CLI'}</span>
             <span aria-hidden="true">↗</span>
           </a>
           <h1>{ru ? 'DevOps для команд разработки' : 'DevOps for software teams'}</h1>
