@@ -9,7 +9,7 @@ ctaTitle: 'Need help with your infrastructure?'
 ctaText: 'Tell us about the problem and we can propose a sequence of checks.'
 ---
 
-**Release update:** [v2.9.0](https://github.com/sugarisbad/OpenDevOps/releases/tag/v2.9.0) is now published. Local diagnostics and the bilingual WASM CLI are available in the release. Hosted-cloud integrations and external runner operations remain previews; live-account tests were deferred. The original publication context follows.
+[v3.0.0](https://github.com/sugarisbad/OpenDevOps/releases/tag/v3.0.0) · OpenDevOps 3.0.0 adds investigation history, build verification and local monitoring. Hosted integrations and enterprise SSO remain previews. Infrastructure changes require independent approval in disposable labs.
 
 ## Why we built OpenDevOps
 
@@ -39,7 +39,7 @@ Do not attach tokens, passwords or unsanitized configuration files containing se
 
 ## Current release and ongoing development
 
-As of December 26, 2026, the latest published native release is [v2.8.1](https://github.com/sugarisbad/OpenDevOps/releases/tag/v2.8.1). The browser terminal is available separately. New commands from the development branch may be absent from both downloadable binaries and the web build.
+The browser terminal supports a subset of commands. Use the native CLI for infrastructure connections.
 
 We continue development on [develop/agent](https://github.com/sugarisbad/OpenDevOps/tree/develop/agent). The plan includes project context, investigation history, additional diagnostic tools and Russian cloud integrations. Not every integration has been verified: live cloud operations and infrastructure scenarios require separate verification before use.
 
