@@ -12,9 +12,10 @@ const stages = ru ? [
   ['Cutover', 'Ollama regenerates the site content. Traffic then switches to the new server.'],
 ];
 ---
-<figure class="restore">
+<figure class="restore" data-recovery-scene>
+  <div class="diagram-top"><span><span class="diagram-dot" aria-hidden="true"></span>{ru ? 'РАЗБОР ИНЦИДЕНТА' : 'INCIDENT WALKTHROUGH'}</span><span class="diagram-id">CASE / VPS</span></div>
   <figcaption>{ru ? 'Как сайт вернулся в строй после сбоя' : 'How a website recovered after an outage'}</figcaption>
-  <svg viewBox="0 0 480 178" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <svg class="recovery-scene" viewBox="0 0 480 178" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <defs>
       <g id="machine" stroke="currentColor" stroke-width="1.6">
         {[44,22,0].map(y => <g transform={`translate(0 ${y})`}>
@@ -23,21 +24,23 @@ const stages = ru ? [
           <path d="M48 52v18M58 54l10-5m6-3 10-5M9 39l3 1.5m5 3 3 1.5m5 3 3 1.5" stroke-width="2.8"/>
         </g>)}
       </g>
-      <g id="arrow" stroke="currentColor" stroke-width="2"><path d="M0 0h62m-6-5 6 5-6 5"/></g>
+
     </defs>
     <g class="node fault">
       <use href="#machine" x="14" y="24"/>
       <circle cx="96" cy="36" r="15" stroke="currentColor" stroke-width="2" fill="#102e40"/>
       <path d="m91 31 10 10m0-10-10 10" stroke="currentColor" stroke-width="3"/>
     </g>
-    <use href="#arrow" x="123" y="89" color="#9fc6cc"/>
+    <path class="beam beam-first" pathLength="1" d="M123 89H185" stroke="#90bdb4" stroke-width="2"/>
+    <path d="m179 84 6 5-6 5" stroke="#90bdb4" stroke-width="2"/>
     <g class="node init" stroke="currentColor" stroke-width="2">
       <path d="m193 96 47 26 47-26v11l-47 26-47-26Z" fill="#173f50"/>
       <path d="m193 81 47-26 47 26-47 26Z" fill="#205665"/>
       <rect x="202" y="27" width="76" height="62" rx="6" fill="#102e40"/>
       <path d="M202 43h76m-67-8h1m6 0h1m6 0h1m-9 20 9 9-9 9m16 0h13" stroke-width="2.6"/>
     </g>
-    <use href="#arrow" x="297" y="89" color="#9fc6cc"/>
+    <path class="beam beam-next" pathLength="1" d="M297 89H359" stroke="#90bdb4" stroke-width="2"/>
+    <path d="m353 84 6 5-6 5" stroke="#90bdb4" stroke-width="2"/>
     <g class="node live">
       <use href="#machine" x="370" y="24"/>
       <circle cx="450" cy="36" r="15" fill="currentColor"/>
@@ -53,7 +56,7 @@ const stages = ru ? [
     <legend>{ru ? 'Этапы восстановления' : 'Recovery stages'}</legend>
     {stages.map(([label], i) => <label>
       <input type="radio" name="restore-stage" checked={i === 1} aria-controls={`stage-${i}`} />
-      <span>{label}</span>
+      <span><small aria-hidden="true">0{i+1}</small>{label}</span>
     </label>)}
   </fieldset>
   <div aria-live="polite">
@@ -62,34 +65,43 @@ const stages = ru ? [
   <a href={localeUrl(locale,'cases/vps-recovery/')}>{ru ? 'Разбор проекта' : 'Read the case study'} <span aria-hidden="true">↗</span></a>
 </figure>
 <style>
-  .restore { margin:0; color:white; background:radial-gradient(ellipse at 80% 34%,#135263,transparent 60%),linear-gradient(135deg,#102f47,#071c30); padding:clamp(20px,2.4vw,36px); border-radius:16px; }
-  figcaption { font-size:clamp(1.25rem,1rem + .65vw,1.65rem); font-weight:680; letter-spacing:-.02em; line-height:1.24; text-wrap:balance; }
-  svg { display:block; margin:10px auto 18px; width:100%; max-width:480px; background:radial-gradient(#91c6d929 1px, transparent 1px) center/18px 18px; }
-  .node { transform-box:fill-box; transform-origin:center; }
-  .fault { color:#ffb092; }
-  .init { color:#b3e1ff; }
-  .live { color:#78edc6; }
-  fieldset { display:flex; padding:3px; margin:0; border:1px solid #608492; border-radius:9px; min-width:0; }
-  legend,input { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
-  label { flex:1 1 auto; text-align:center; cursor:pointer; }
-  label span { display:grid; place-items:center; min-height:40px; font-size:clamp(.8rem,1.1vw,.94rem); font-weight:650; border-radius:6px; }
-  label:hover span { background:#234f5f; }
-  input:checked + span { background:#a0f1d8; color:#082f37; }
-  input:focus-visible + span, a:focus-visible { outline:2px solid white; outline-offset:2px; }
-  p { display:none; margin:14px 0 10px; min-height:3.1em; color:#d5e9ec; font-size:.96rem; line-height:1.55; }
+  .restore{margin:0;color:#eaf6f0;background:#112b31;border:1px solid #52736d;padding:clamp(20px,3vw,34px);border-radius:11px;position:relative;overflow:hidden}
+  .diagram-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font:600 .68rem var(--font-mono);letter-spacing:.035em;color:#a8c0bc;margin-bottom:19px}
+  .diagram-top > span:first-child{display:flex;align-items:center;gap:7px}
+  .diagram-dot{width:7px;height:7px;border-radius:50%;background:#a5f4d0;display:inline-block}
+  .diagram-id{color:#7d9d97}
+  figcaption{font-size:clamp(1.35rem,1rem + .9vw,1.82rem);font-weight:680;letter-spacing:-.03em;line-height:1.25;text-wrap:pretty;margin-bottom:6px}
+  svg{display:block;margin:20px auto;width:100%;max-width:480px;background:linear-gradient(90deg,#91c6d916 1px,transparent 1px),linear-gradient(#91c6d916 1px,transparent 1px);background-size:18px 18px;border:1px solid #325258;border-radius:6px}
+  .node{transform-box:fill-box;transform-origin:center;opacity:.65}
+  .fault{color:#ffb092}.init{color:#bbe5f6}.live{color:#a5f4d0}
+  .restore:has(label:nth-of-type(1) :checked) .fault,
+  .restore:has(label:nth-of-type(2) :checked) .init,
+  .restore:has(label:nth-of-type(3) :checked) .live{opacity:1}
+  fieldset{display:flex;gap:4px;padding:4px;margin:0;border:1px solid #557671;border-radius:7px;min-width:0}
+  legend,input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  label{flex:1 1 0;text-align:center;cursor:pointer}
+  label span{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:49px;font-size:clamp(.77rem,1.1vw,.94rem);font-weight:650;border-radius:4px}
+  label small{font:.65rem var(--font-mono);opacity:.72}
+  label:hover span{background:#234f50}
+  input:checked + span{background:#a5f4d0;color:#102926}
+  input:focus-visible + span,a:focus-visible{outline:2px solid #a5f4d0;outline-offset:3px}
+  p{display:none;margin:17px 0 13px;min-height:4.7em;color:#d0e3de;font-size:.95rem;line-height:1.55}
   .restore:has(label:nth-of-type(1) :checked) #stage-0,
   .restore:has(label:nth-of-type(2) :checked) #stage-1,
-  .restore:has(label:nth-of-type(3) :checked) #stage-2 { display:block; }
-  a { color:#a0f1d8; font-weight:650; text-underline-offset:.25em; }
-  a:hover { text-decoration:underline; }
-  @media(prefers-reduced-motion:no-preference) {
-    .restore svg > use { stroke-dasharray:12 5; animation:flow 1.4s linear infinite; }
-    @keyframes flow { to { stroke-dashoffset:-34; } }
-    .live { filter:drop-shadow(0 0 6px #65ffcd55); }
+  .restore:has(label:nth-of-type(3) :checked) #stage-2{display:block}
+  a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#a5f4d0;font-weight:650;text-underline-offset:.25em}
+  a:hover{text-decoration:underline}
+  @media(prefers-reduced-motion:no-preference){
+    .beam{stroke-dasharray:1;stroke-dashoffset:0}
+    .restore:has(label:nth-of-type(2) :checked) .beam-first,
+    .restore:has(label:nth-of-type(3) :checked) .beam-next{stroke:#a5f4d0}
     .restore:has(label:nth-of-type(1) :checked) .fault,
     .restore:has(label:nth-of-type(2) :checked) .init,
-    .restore:has(label:nth-of-type(3) :checked) .live { animation:signal .45s ease-out; }
-    @keyframes signal { 50% { transform:translateY(-5px); } }
+    .restore:has(label:nth-of-type(3) :checked) .live{animation:signal .42s ease-out}
+    @keyframes signal{from{transform:translateY(3px);opacity:.65}to{transform:none;opacity:1}}
+    .restore:has(label:nth-of-type(2) :checked) .beam-first,
+    .restore:has(label:nth-of-type(3) :checked) .beam-next{animation:beam-draw .55s ease-out}
+    @keyframes beam-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   }
-  @media(max-width:500px) { .restore { padding:18px 14px; } p { min-height:4.65em; font-size:.9rem; } svg text { font-size:19px; } }
+  @media(max-width:500px){.restore{padding:18px 14px}.diagram-top{font-size:.64rem;margin-bottom:12px}p{min-height:5.5em;font-size:.9rem}svg text{font-size:19px}svg{margin:16px auto}}
 </style>

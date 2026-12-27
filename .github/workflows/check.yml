@@ -71,7 +71,7 @@ jobs:
           # The existing order bot URL is explicitly kept by the site owner.
           bot_url = re.compile(r"https://t\.me/sugarisbad_bot(?=[?\"'\s<)]|$)")
           # The owner requested public links to the OpenDevOps project, not a personal profile.
-          project_url = re.compile(r"https://github\.com/sugarisbad/OpenDevOps(?:/releases/tag/v2\.(?:8\.1|9\.0)|/tree/develop/agent)?(?=[\x22\x27\s<)]|$)")
+          project_url = re.compile(r"https://github\.com/sugarisbad/OpenDevOps(?:/releases/tag/(?:v2\.(?:8\.1|9\.0)|v3\.1\.0)|/tree/develop/agent|/blob/v3\.1\.0/docs/(?:features|operations)(?:\.ru)?\.md)?(?=[\x22\x27\s<)]|$)")
           personal_names = re.compile(r"sugarisbad|danila|данила", re.IGNORECASE)
           text_types = {".html", ".xml", ".txt", ".js", ".css", ".json", ".map", ".svg", ".webmanifest"}
           failures = []

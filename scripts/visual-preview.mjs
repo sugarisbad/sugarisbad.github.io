@@ -112,10 +112,26 @@ try {
       const decline = page.locator('#analytics-choice [data-choice="no"]');
       if (await decline.isVisible()) await decline.click();
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      if (await page.locator('#service-prices .price-grid a').count() !== 11 ||
+          await page.locator('#service-prices .sequence[aria-hidden]').count() !== 0 ||
+          await page.locator('.project-grid article').count() !== 2) {
+        throw new Error('Homepage service catalogue or selected work is incomplete');
+      }
       await capture('home-hero', 'Главная — первый экран');
       await page.locator('.restore label').last().click();
       if (!await page.locator('#stage-2').isVisible()) throw new Error('Recovery diagram did not change stage');
       await capture('recovery-map', 'Главная — переключение трафика', page.locator('.restore'));
+      if (await page.locator('.restore').evaluate(el => el.getAnimations({subtree:true}).length) !== 0) {
+        throw new Error('Reduced motion must pause non-essential recovery animation');
+      }
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.locator('.restore label').nth(1).click();
+      const timings = await page.locator('.restore').evaluate(el =>
+        el.getAnimations({subtree:true}).map(a => a.effect.getTiming()));
+      if (!timings.length || timings.some(t => t.iterations !== 1 || Number(t.duration) > 600)) {
+        throw new Error('Recovery animation must be brief and finite');
+      }
+      await page.emulateMedia({reducedMotion:'reduce'});
       await capture('home-services', 'Главная — направления DevOps', page.locator('.practice-list'));
       if (await page.locator('#selected-cases,.recovery-route').count()) throw new Error('Case walkthrough on homepage');
       await visit('/cases/');

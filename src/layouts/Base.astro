@@ -6,6 +6,7 @@ import manropeCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/blueprint.css';
+import '../styles/studio.css';
 import { brand, contacts } from '../data/site';
 import { t, localeUrl, type Locale } from '../i18n';
 
@@ -100,7 +101,7 @@ const breadcrumbLd =
         function apply() {
           const theme = ['light', 'dark'].includes(preference) ? preference : system.matches ? 'dark' : 'light';
           document.documentElement.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#122e39';
+          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f7f4' : '#101c20';
           const picker = document.getElementById('site-theme');
           if (picker) picker.value = preference;
         }

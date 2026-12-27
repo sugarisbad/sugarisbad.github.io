@@ -1,0 +1,66 @@
+/* O P S M I T H — studio surfaces, contrast, restrained motion. */
+:root {
+  --bg: #f3f5f2; --panel: #fff; --text: #172b2c; --muted: #435b5a;
+  --accent: #006952; --accent-dim: #e5f4ed; --ok: #157052;
+  --line: #d7e1db; --line2: #839b96; --btn-bg: #006952; --btn-fg: #fff;
+}
+:root[data-theme='dark'] {
+  --bg: #111d20; --panel: #17282b; --text: #f2f8f6; --muted: #b6ceca;
+  --accent: #a5f4d0; --accent-dim: #1d3836; --ok: #a5f4d0;
+  --line: #35504f; --line2: #6b8d85; --btn-bg: #a5f4d0; --btn-fg: #102926;
+}
+html {scrollbar-gutter:auto}
+body{background-image:none}
+.wrap{max-width:1280px;padding-inline:clamp(20px,4vw,38px)}
+header{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}
+.nav{height:74px}
+.brand{font-weight:780;letter-spacing:-.045em;font-size:1.35rem}
+.nav-link{font-size:.88rem;font-weight:650;letter-spacing:0}
+.nav-link.active{border-bottom:2px solid var(--accent)}
+.lang-switch{border-color:var(--line);padding:4px;border-radius:5px}
+.lang-switch a{min-height:28px;display:grid;place-items:center}
+.nav-cta,.btn-primary,.calc-send{box-shadow:none;background:var(--btn-bg);color:var(--btn-fg);border-color:transparent}
+.btn,.nav-cta{border-radius:6px}
+.btn{padding:13px 22px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:730}
+.nav-cta:hover,.btn:hover{box-shadow:none}
+.btn-ghost{border-color:var(--line2);font-weight:650}
+.kicker{font-size:.76rem;letter-spacing:.07em;font-weight:600}
+.h1,.hero-home h1{font-weight:730;letter-spacing:-.05em;line-height:1.08}
+.h2{font-weight:710;letter-spacing:-.04em;line-height:1.15;margin:0}
+.hero-page,.hero-services,.blog-hero,.article-hero{background:var(--panel);border-bottom:1px solid var(--line)}
+.hero-page,.hero-services,.blog-hero{padding-block:clamp(42px,5.5vw,72px);margin-bottom:clamp(24px,3vw,40px)}
+main :is(.hero-home,.hero-page,.hero-services,.blog-hero,.article-hero,.contact-sec,.cta-sec,.explorer){background-image:none}
+main :is(.hero-home,.hero-page,.hero-services,.blog-hero,.article-hero,.contact-sec,.cta-sec,.explorer)::before,
+main :is(.hero-home,.hero-page,.hero-services,.blog-hero,.article-hero,.contact-sec,.cta-sec,.explorer)::after{display:none!important;animation:none!important}
+.hero-page .lead,.hero-services .lead,.blog-hero .lead{max-width:66ch;color:var(--muted)}
+main .restore,main .estimate{box-shadow:none}
+.section,.principles-sec{padding-block:clamp(40px,6.6vw,88px)}
+.case,.tile,.principle,.featured,.featured-card,.calc-summary,.pkg{border-color:var(--line);border-radius:10px;overflow:hidden}
+.case,.tile,.featured{background:var(--panel)}
+.case-side,.featured-topics{background:var(--accent-dim)}
+.case-main,.case-side{padding:clamp(20px,3.8vw,48px)}
+.case-num,.step-num,.calc-price{color:var(--accent)}
+.scope-links details{margin-bottom:10px;background:var(--panel);border-radius:7px;overflow:hidden}
+.scope-links summary{padding-inline:clamp(12px,2vw,24px)}
+.scope-links details a{padding-inline:clamp(12px,2vw,24px)}
+.svc-row,.post-row,.step{border-color:var(--line)}
+.post-row{margin-bottom:6px;border-radius:6px}
+.steps .step{border-left-color:var(--accent);border-radius:5px}
+.calc-summary{border-top:3px solid var(--accent)}
+.article{line-height:1.72}
+.contact-sec,.cta-sec{background:#10282d;color:#eef8f3;border-top:0}
+.contact-sec p,.cta-sec p,.contact-sec .lead,.cta-sec .lead{color:#b6ceca}
+.contact-sec a:not(.btn),.cta-sec a:not(.btn){color:#a5f4d0}
+.contact-sec .btn-primary,.cta-sec .btn-primary{background:#a5f4d0;color:#102926}
+.contact-sec .btn-ghost,.cta-sec .btn-ghost{border-color:#6b8d85;color:#effaf7}
+.contact-sec .btn-ghost:hover,.cta-sec .btn-ghost:hover{border-color:#a5f4d0;color:#a5f4d0}
+footer{background:var(--panel);border-top:1px solid var(--line)}
+.foot .brand{font-weight:760}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero-home :focus-visible,.contact-sec :focus-visible,.cta-sec :focus-visible{outline-color:#a5f4d0}
+@media(min-width:921px) and (max-width:1120px){nav.nav-links{gap:12px}.nav-cta{padding-inline:12px}.brand{font-size:1.15rem}}
+@media(max-width:600px){.wrap{padding-inline:19px}.nav{height:64px}.btn{padding-inline:15px}.hero-page,.hero-services,.blog-hero{padding-block:32px}.scope-links summary{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+  .btn,.nav-cta,.tile,.case,.featured{transition:none!important;animation:none!important;transform:none!important}
+}
