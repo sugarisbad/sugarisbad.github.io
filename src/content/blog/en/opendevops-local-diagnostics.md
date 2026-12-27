@@ -9,7 +9,9 @@ ctaTitle: 'Need help with your infrastructure?'
 ctaText: 'Tell us about the problem and we can propose a sequence of checks.'
 ---
 
-[v3.0.0](https://github.com/sugarisbad/OpenDevOps/releases/tag/v3.0.0) · OpenDevOps 3.0.0 adds investigation history, build verification and local monitoring. Hosted integrations and enterprise SSO remain previews. Infrastructure changes require independent approval in disposable labs.
+[v3.1.0](https://github.com/sugarisbad/OpenDevOps/releases/tag/v3.1.0) · OpenDevOps 3.1.0 introduces a self-hosted preview with PostgreSQL, email verification, investigation history and independent approvals. Changes are limited to disposable labs. The public console runs locally in your browser.
+
+[Operator guide](https://github.com/sugarisbad/OpenDevOps/blob/v3.1.0/docs/operations.md)
 
 ## Why we built OpenDevOps
 
